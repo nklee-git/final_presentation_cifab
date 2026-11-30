@@ -16,6 +16,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = {s["n"]: s for s in json.load(open(os.path.join(ROOT, "data", "slides.json"), encoding="utf-8"))}
 VIDEO_SRC = os.environ.get("SIFAB_VIDEO", "assets/video/opening.mp4")
 
+# 시연 영상 누락 상태로 Pages에 배포되지 않도록 사전 검증.
+for demo_name in ("fab-agent-ai.mp4", "fab-timize.mp4"):
+    demo_path = os.path.join(ROOT, "assets", "video", demo_name)
+    if not os.path.isfile(demo_path) or os.path.getsize(demo_path) < 1024:
+        raise SystemExit(f"필수 시연 영상 누락: assets/video/{demo_name}")
+    with open(demo_path, "rb") as demo_file:
+        if demo_file.read(8)[4:8] != b"ftyp":
+            raise SystemExit(f"올바른 MP4 파일이 아닙니다: assets/video/{demo_name}")
+
 # 막(ACT): (id, 번호, 제목, 한 줄, 상단 바 짧은 이름)
 ACTS = [
     ("open", "00", "콜드 오픈", "", ""),
@@ -51,9 +60,11 @@ SCENES = [
     ("trace", "demo", "LOT 7:355 수사", [17, 18, 19, 20, 21]),
     ("predict", "demo", "두 가지 ML 예측", [22, 23, 24, 25]),
     ("agent", "demo", "질문 하나로", [26, 27, 28]),
+    ("agent-demo", "demo", "FAB Agent AI 실제 시연", []),
     ("act-future", "future", "ACT 04", []),
     ("bmpm", "future", "BM vs PM", [29, 30, 31]),
-    ("fabtimize", "future", "FAB-timize 시연", [33]),
+    ("fabtimize", "future", "FAB-timize 정책 비교", [33]),
+    ("fabtimize-demo", "future", "FAB-timize 화면 시연", []),
     ("result", "future", "+62 LOT", [32]),
     ("report", "future", "보고서로 결정", [33]),
     ("autosend", "future", "보고서 자동 발송", [34, 35]),
@@ -169,6 +180,9 @@ def placeholder(label, refs):
             f'<p class="todo-r">덱 {html.escape(titles)}</p></div>')
 
 
+# 장면별 노트는 원본 덱 참조보다 우선한다. 다른 장면의 노트는 그대로 유지.
+note_override_path = os.path.join(ROOT, "data", "demo-notes.json")
+note_overrides = json.load(open(note_override_path, encoding="utf-8")) if os.path.exists(note_override_path) else {}
 acts = {a[0]: a for a in ACTS}
 parts, made = [], 0
 total = sum(1 for s in SCENES if s[0] != "faq")
@@ -187,6 +201,7 @@ for sid, act, label, refs in SCENES:
     if not hidden:
         pos += 1
     notes = "\n\n".join(S[n]["notes"] for n in refs if S[n]["notes"])
+    notes = note_overrides.get(sid, notes)
     notes_html = html.escape(notes).replace("\n", "<br>")
     cls = ["scene"] + (["is-act"] if sid.startswith("act-") else []) + \
         (["is-todo"] if frag is None and not sid.startswith("act-") else []) + \
