@@ -584,7 +584,7 @@
   function onLeave(s) {
     $$('canvas[data-wafer]', s).forEach(cv => wafers.get(cv)?.stop());
     $$('canvas[data-fab]', s).forEach(cv => floors.get(cv)?.stop());
-    $$('video[data-bg]', s).forEach(v => v.pause());
+    $('video[data-bg], video[data-demo-video]', s).forEach(v => v.pause());
     $$('canvas[data-rx]', s).forEach(cv => rxs.get(cv)?.stop());
     if (s.dataset.steps) stopSteps(s);
   }
@@ -662,6 +662,7 @@
   function exit() {
     if (!body.classList.contains('present')) return;
     const s = deck[cur];
+    $('video[data-demo-video]', s).forEach(v => v.pause());
     body.classList.remove('present', 'notes-open', 'hud-on');
     notesPanel.hidden = true;
     deck.forEach(x => x.classList.remove('is-current'));
@@ -730,6 +731,9 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key, presenting = body.classList.contains('present');
     const inRange = e.target.matches?.('input[type="range"]');
+    // 영상에 포커스가 있을 때 Space/방향키는 네이티브 영상 제어에 맡긴다.
+    if (e.target.matches?.('video[data-demo-video]') &&
+        [' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter'].includes(k)) return;
     if ((k === 'p' || k === 'P' || k === 'ㅔ') && !inRange) { e.preventDefault(); presenting ? exit() : enter(); return; }
     if (!presenting) return;
     if (inRange && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(k)) return; // 슬라이더 조작 우선
@@ -750,6 +754,26 @@
     }
   });
   addEventListener('mousemove', () => body.classList.contains('present') && pokeHud(), { passive: true });
+
+  /* 담당자 시연: 수동 재생·일시정지·재시작, 발표 장면과 분리 */
+  if (!isPresenter) {
+    $('video[data-demo-video]').forEach(v => {
+      const frame = v.closest('[data-demo-frame]');
+      const status = frame.querySelector('[data-demo-status]');
+      const button = frame.querySelector('[data-demo-toggle]');
+      button.addEventListener('click', () => {
+        if (v.paused || v.ended) {
+          if (v.ended) v.currentTime = 0;
+          v.play().catch(() => { status.textContent = '재생 실패 · 영상 파일 또는 브라우저 설정을 확인하세요.'; });
+        } else v.pause();
+        button.blur();
+      });
+      v.addEventListener('play', () => { button.textContent = '일시정지'; status.textContent = '재생 중 · PgDn 또는 하단 화살표로 다음 장면'; });
+      v.addEventListener('pause', () => { button.textContent = '영상 재생'; });
+      v.addEventListener('ended', () => { button.textContent = '다시 재생'; status.textContent = '시연 종료 · 다음 장면으로 이동'; v.blur(); });
+      v.addEventListener('error', () => { status.textContent = '영상 파일을 찾을 수 없습니다. 로컬 백업 영상으로 진행하세요.'; });
+    });
+  }
 
   /* 영상: 버튼을 눌러야 내려받음 */
   document.addEventListener('click', e => {
