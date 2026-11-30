@@ -80,7 +80,7 @@ def main():
             popup=info.value
             popup.on("pageerror",lambda err: errors.append("prompter: "+str(err)))
             popup.wait_for_selector(".pv-prompter",state="attached",timeout=15000)
-            popup.wait_for_function("document.querySelector('.pv-notes').textContent.includes('공장 전체 현황')")
+            popup.wait_for_function("(title)=>document.querySelector('.pv-cue')?.textContent.startsWith(title)",arg=cues["agent-demo"][0]["title"])
             assert popup.locator(".pv-cur").is_hidden()
             popup.keyboard.press("t")
             assert popup.locator(".pv-cur").is_visible()
