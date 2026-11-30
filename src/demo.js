@@ -12,39 +12,46 @@
     for (let j = i; j < d.cues.length; j++) if (d.cues[j].at <= t + .03) i = j;
     return i;
   }
+  function boundsOf(boxes) {
+    const valid=boxes.filter(b=>Array.isArray(b)&&b.length===4);
+    if(!valid.length)return [0,0,1,1];
+    const x=Math.max(0,Math.min(...valid.map(b=>b[0]))),y=Math.max(0,Math.min(...valid.map(b=>b[1])));
+    const r=Math.min(1,Math.max(...valid.map(b=>b[0]+b[2]))),b=Math.min(1,Math.max(...valid.map(b=>b[1]+b[3])));
+    return [x,y,r-x,b-y];
+  }
   function layout(d) {
     const cw=d.viewport.clientWidth,ch=d.viewport.clientHeight,v=d.video;
     const w=v.videoWidth,h=v.videoHeight;
     if(!cw||!ch||!w||!h)return;
-    const c=d.cues[d.idx], box=d.zoom&&!c.intro?c.box:null, focus=box?(c.focus||box):null;
+    const c=d.cues[d.idx];
+    // Moving or arbitrary paused frames must not use annotations calibrated for a different frame.
+    const exact=v.paused&&!v.seeking&&Math.abs(v.currentTime-Math.max(0,c.at))<.85;
+    const box=d.zoom&&!c.intro&&exact?c.box:null;
     const fit=Math.min(cw/w,ch/h);
-    let scale=fit,tx=(cw-w*fit)/2,ty=(ch-h*fit)/2,hl=null;
-    if(focus){
-      const [fx,fy,fw,fh]=focus;
-      scale=Math.max(fit,Math.min(fit*3.2,cw*.92/(fw*w),ch*.57/(fh*h)));
-      const W=w*scale,H=h*scale;
-      tx=W>=cw?Math.min(0,Math.max(cw-W,cw/2-(fx+fw/2)*W)):(cw-W)/2;
-      ty=H>=ch?Math.min(ch*.23,Math.max(ch-H,ch*.54-(fy+fh/2)*H)):Math.max(ch*.10,Math.min(ch*.25,ch*.54-(fy+fh/2)*H));
-      const [x,y,bw,bh]=box;
-      Object.assign(d.highlight.style,{left:x*100+'%',top:y*100+'%',width:bw*100+'%',height:bh*100+'%'});
-      d.highlight.hidden=false;d.highlight.classList.toggle('sig',c.tone==='sig');d.highlight.classList.add('on');
-      hl={l:tx+x*W,t:ty+y*H,r:tx+(x+bw)*W,b:ty+(y+bh)*H};
-    }else{d.highlight.hidden=true;d.highlight.classList.remove('on');}
-    Object.assign(d.plane.style,{width:w+'px',height:h+'px',transform:'translate('+tx+'px,'+ty+'px) scale('+scale+')'});
-    // Exactly the same floating-card visual language as the team scenes: choose a free position
-    // rather than dedicating an entire column to notes. Keep header and chapter dots clear.
-    const card=d.card, u=cw/1600, cw2=card.offsetWidth, ch2=card.offsetHeight, m=80*u;
-    const bottom=ch-ch2-112*u, middle=ch*.42, lower=ch*.58;
-    const right=cw-cw2-m;
-    const candidates=[[m,bottom],[right,bottom],[m,middle],[right,middle],[m,lower],[right,lower]];
-    const overlap=(r,l,t,w,h)=>r?Math.max(0,Math.min(l+w,r.r+12*u)-Math.max(l,r.l-12*u))*Math.max(0,Math.min(t+h,r.b+12*u)-Math.max(t,r.t-12*u)):0;
-    let best=[m,bottom],score=Infinity;
-    for(const [l,top] of candidates){
-      const t=Math.max(ch*.30,Math.min(bottom,top));
-      const cost=overlap(hl,l,t,cw2,ch2)+(bottom-t)*.08;
-      if(cost<score){best=[l,t];score=cost;}
+    const pad=Math.max(5,Math.min(cw,ch)*.024);
+    let scale=Math.min((cw-2*pad)/w,(ch-2*pad)/h),tx,ty;
+    const f=box?boundsOf([box,c.focus]):[0,0,1,1];
+    const [fx,fy,fw,fh]=f;
+    if(box){
+      scale=Math.min(fit*3.2,(cw-2*pad)/(fw*w),(ch-2*pad)/(fh*h));
     }
-    Object.assign(card.style,{left:best[0]+'px',top:best[1]+'px',bottom:'auto',right:'auto'});
+    const W=w*scale,H=h*scale;
+    const clamp=(n,l,r)=>Math.max(l,Math.min(r,n));
+    function position(n,size,lo,span){
+      const l=pad-lo*size,r=n-pad-(lo+span)*size;
+      const centered=n/2-(lo+span/2)*size;
+      // Prefer covering the viewport where feasible without sacrificing the protected target.
+      const a=Math.max(l,Math.min(0,n-size)),b=Math.min(r,Math.max(0,n-size));
+      return a<=b?clamp(centered,a,b):clamp(centered,l,r);
+    }
+    tx=position(cw,W,fx,fw);ty=position(ch,H,fy,fh);
+    Object.assign(d.plane.style,{width:w+'px',height:h+'px',transform:'translate('+tx+'px,'+ty+'px) scale('+scale+')'});
+    if(box){
+      const [x,y,bw,bh]=box;
+      Object.assign(d.highlight.style,{left:x*100+'%',top:y*100+'%',width:bw*100+'%',height:bh*100+'%',borderWidth:(2.4/scale)+'px'});
+      d.highlight.hidden=false;d.highlight.classList.toggle('sig',c.tone==='sig');d.highlight.classList.add('on');
+    }else{d.highlight.hidden=true;d.highlight.classList.remove('on');}
+    d.frame.dataset.focusState=box?'verified-frame':c.intro?'intro':'full';
   }
   function refreshTime(d,force=false) {
     const v=d.video;
@@ -103,7 +110,7 @@
     d.seek.addEventListener('input',()=>{d.video.pause();const t=+d.seek.value;d.idx=indexAt(d,t);seek(d,t);render(d,true);});
     d.video.addEventListener('loadedmetadata',()=>{if(d.pending!==null)seek(d,d.pending);render(d,true);});
     d.video.addEventListener('timeupdate',()=>{if(!d.video.paused){const i=indexAt(d,d.video.currentTime);if(i!==d.idx){d.idx=i;render(d,true);return;}}refreshTime(d);});
-    ['play','pause','ended','seeked'].forEach(e=>d.video.addEventListener(e,()=>render(d,true)));
+    ['play','pause','ended','seeking','seeked'].forEach(e=>d.video.addEventListener(e,()=>render(d,true)));
     const err=()=>{d.status.textContent='영상 파일을 읽지 못했습니다. 원본 MP4로 진행하세요.';};
     d.video.addEventListener('error',err);q(d.video,'source')?.addEventListener('error',err);
     new ResizeObserver(()=>layout(d)).observe(d.viewport);

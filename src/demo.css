@@ -41,3 +41,27 @@ body.present:not(.hud-on) .cinematic-demo .gd-footer:not(:focus-within) {opacity
 .pv-prompter .pv-notes {padding:clamp(16px,4vw,64px);border:0;background:#000;color:#fff}
 .pv-mirrored .pv-notes {transform:scaleX(-1)}
 @media(prefers-reduced-motion:reduce){.gd-plane{transition:none}}
+
+/* Safe-area v2: the team palette remains; no title, caption, scrim or controls can cover the live image. */
+.guided-demo.cinematic-demo {background:var(--void);--gd-side:calc(var(--u)*48);--gd-top:calc(var(--u)*116);--gd-bottom:calc(var(--u)*181)}
+.cinematic-demo .gd-viewport {inset:var(--gd-top) var(--gd-side) var(--gd-bottom);border:1px solid var(--line);border-radius:calc(var(--u)*12);background:#071119}
+.cinematic-demo .gd-plane {transition:none!important}
+.cinematic-demo .gd-highlight {box-shadow:none!important;transition:none!important;border-radius:calc(var(--u)*4);box-sizing:border-box}
+.cinematic-demo .zscrim {display:none!important}
+.cinematic-demo .zhead {left:var(--gd-side);right:var(--gd-side);top:calc(var(--u)*19);height:calc(var(--u)*87);overflow:hidden}
+.cinematic-demo .zhead .k {font-size:calc(var(--u)*18);line-height:1.3}
+.cinematic-demo .zhead h2 {font-size:calc(var(--u)*43);line-height:1.14;margin-top:calc(var(--u)*7)!important;max-width:none;white-space:nowrap;text-shadow:none}
+.cinematic-demo .gd-watermark {top:calc(var(--u)*18);right:var(--gd-side);font-size:calc(var(--u)*14);padding:calc(var(--u)*4) calc(var(--u)*9)}
+.cinematic-demo .gd-caption {left:var(--gd-side)!important;right:auto!important;top:calc(100% - var(--gd-bottom) + var(--u)*11)!important;bottom:calc(var(--u)*55)!important;width:calc(var(--u)*1000);max-width:none;height:auto;box-sizing:border-box;padding:calc(var(--u)*12) calc(var(--u)*20);backdrop-filter:none;box-shadow:none;transition:none;overflow:hidden}
+.cinematic-demo .gd-caption .zn {font-size:calc(var(--u)*15);letter-spacing:.06em}
+.cinematic-demo .gd-caption b {font-size:calc(var(--u)*31);margin-top:calc(var(--u)*4);line-height:1.12;letter-spacing:-.025em}
+.cinematic-demo .gd-caption p {font-size:calc(var(--u)*20);margin-top:calc(var(--u)*5);line-height:1.24}
+.cinematic-demo .gd-steps {left:calc(var(--u)*1065);right:var(--gd-side);bottom:calc(var(--u)*107);gap:calc(var(--u)*4);justify-content:flex-end;align-items:center;flex-wrap:nowrap}
+.cinematic-demo .gd-steps button {min-width:0;min-height:0;width:calc(var(--u)*32);height:calc(var(--u)*32);font-size:calc(var(--u)*14);flex-shrink:0}
+.cinematic-demo .gd-footer {left:calc(var(--u)*1065);right:var(--gd-side);bottom:calc(var(--u)*58);max-width:none;padding:calc(var(--u)*4);gap:calc(var(--u)*5);box-sizing:border-box}
+.cinematic-demo .gd-footer button {font-size:calc(var(--u)*13);padding:calc(var(--u)*3) calc(var(--u)*6);white-space:nowrap}
+.cinematic-demo .gd-time {font-size:calc(var(--u)*12)}
+.cinematic-demo .gd-footer input {min-width:calc(var(--u)*48);width:calc(var(--u)*70)}
+.cinematic-demo .gd-intro {inset:var(--gd-top) var(--gd-side) var(--gd-bottom);padding:calc(var(--u)*40);border:1px solid var(--line);border-radius:calc(var(--u)*12)}
+.cinematic-demo.is-intro .gd-caption {visibility:visible}
+.cinematic-demo.is-intro .gd-watermark {visibility:hidden}
