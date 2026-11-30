@@ -584,7 +584,7 @@
   function onLeave(s) {
     $$('canvas[data-wafer]', s).forEach(cv => wafers.get(cv)?.stop());
     $$('canvas[data-fab]', s).forEach(cv => floors.get(cv)?.stop());
-    $('video[data-bg], video[data-demo-video]', s).forEach(v => v.pause());
+    $$('video[data-bg], video[data-demo-video]', s).forEach(v => v.pause());
     $$('canvas[data-rx]', s).forEach(cv => rxs.get(cv)?.stop());
     if (s.dataset.steps) stopSteps(s);
   }
@@ -662,7 +662,7 @@
   function exit() {
     if (!body.classList.contains('present')) return;
     const s = deck[cur];
-    $('video[data-demo-video]', s).forEach(v => v.pause());
+    $$('video[data-demo-video]', s).forEach(v => v.pause());
     body.classList.remove('present', 'notes-open', 'hud-on');
     notesPanel.hidden = true;
     deck.forEach(x => x.classList.remove('is-current'));
@@ -759,7 +759,7 @@
 
   /* 담당자 시연: 수동 재생·일시정지·재시작, 발표 장면과 분리 */
   if (!isPresenter) {
-    $('video[data-demo-video]').forEach(v => {
+    $$('video[data-demo-video]').forEach(v => {
       const frame = v.closest('[data-demo-frame]');
       const status = frame.querySelector('[data-demo-status]');
       const button = frame.querySelector('[data-demo-toggle]');
