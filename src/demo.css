@@ -43,14 +43,14 @@ body.present:not(.hud-on) .cinematic-demo .gd-footer:not(:focus-within) {opacity
 @media(prefers-reduced-motion:reduce){.gd-plane{transition:none}}
 
 /* Safe-area v2: the team palette remains; no title, caption, scrim or controls can cover the live image. */
-.guided-demo.cinematic-demo {background:var(--void);--gd-side:calc(var(--u)*48);--gd-top:calc(var(--u)*116);--gd-bottom:calc(var(--u)*201)}
+.guided-demo.cinematic-demo {background:var(--void);--gd-side:calc(var(--u)*48);--gd-top:calc(var(--u)*132);--gd-bottom:calc(var(--u)*201)}
 .cinematic-demo .gd-viewport {inset:var(--gd-top) var(--gd-side) var(--gd-bottom);border:1px solid var(--line);border-radius:calc(var(--u)*12);background:#071119}
 .cinematic-demo .gd-plane {transition:none!important}
 .cinematic-demo .gd-highlight {box-shadow:none!important;transition:none!important;border-radius:calc(var(--u)*4);box-sizing:border-box}
 .cinematic-demo .zscrim {display:none!important}
-.cinematic-demo .zhead {left:var(--gd-side);right:var(--gd-side);top:calc(var(--u)*19);height:calc(var(--u)*87);overflow:hidden}
+.cinematic-demo .zhead {left:var(--gd-side);right:var(--gd-side);top:calc(var(--u)*19);height:calc(var(--u)*105);overflow:hidden}
 .cinematic-demo .zhead .k {font-size:calc(var(--u)*18);line-height:1.3}
-.cinematic-demo .zhead h2 {font-size:calc(var(--u)*43);line-height:1.14;margin-top:calc(var(--u)*7)!important;max-width:none;white-space:nowrap;text-shadow:none}
+.cinematic-demo .zhead h2 {font-size:calc(var(--u)*40);line-height:1.12;margin-top:calc(var(--u)*7)!important;max-width:none;white-space:nowrap;text-shadow:none}
 .cinematic-demo .gd-watermark {top:calc(var(--u)*18);right:var(--gd-side);font-size:calc(var(--u)*14);padding:calc(var(--u)*4) calc(var(--u)*9)}
 .cinematic-demo .gd-caption {left:var(--gd-side)!important;right:auto!important;top:calc(100% - var(--gd-bottom) + var(--u)*11)!important;bottom:calc(var(--u)*55)!important;width:calc(var(--u)*1000);max-width:none;height:auto;box-sizing:border-box;padding:calc(var(--u)*10) calc(var(--u)*20);backdrop-filter:none;box-shadow:none;transition:none;overflow:hidden}
 .cinematic-demo .gd-caption .zn {display:block;font-size:calc(var(--u)*15);line-height:1.15;letter-spacing:.06em}
