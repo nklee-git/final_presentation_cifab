@@ -65,3 +65,8 @@ body.present:not(.hud-on) .cinematic-demo .gd-footer:not(:focus-within) {opacity
 .cinematic-demo .gd-intro {inset:var(--gd-top) var(--gd-side) var(--gd-bottom);padding:calc(var(--u)*40);border:1px solid var(--line);border-radius:calc(var(--u)*12)}
 .cinematic-demo.is-intro .gd-caption {visibility:visible}
 .cinematic-demo.is-intro .gd-watermark {visibility:hidden}
+
+/* A visible HUD must also stay in its own bottom strip; Korean text uses real local glyphs when CDN fonts are unavailable. */
+.cinematic-demo,.presenter-view {--font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;--mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"Noto Sans CJK KR","Malgun Gothic",monospace;font-family:var(--font)}
+body.present:has(.scene.is-current .cinematic-demo) .hud-bar {bottom:2px;padding:2px 5px;gap:2px}
+body.present:has(.scene.is-current .cinematic-demo) .hud-bar button {min-height:30px;padding:3px 8px;font-size:12px}

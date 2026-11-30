@@ -66,6 +66,8 @@ def check_layout(page, sid, cue, focus):
       const within=(a,b,t=2)=>a.left>=b.left-t&&a.top>=b.top-t&&a.right<=b.right+t&&a.bottom<=b.bottom+t;
       const valid=within(area,stage)&&within(card,stage)&&within(dots,stage)&&within(ctrl,stage)&&within(head,stage)
           &&[head,card,dots,ctrl].every(x=>sep(area,x))&&[dots,ctrl].every(x=>sep(card,x))&&sep(dots,ctrl);
+      const hud=document.querySelector('.hud-bar'), hudBox=hud?B(hud):null;
+      const hudSafe=!hudBox||[area,card,dots,ctrl].every(x=>sep(x,hudBox));
       const b=q('[data-demo-card]');
       const noClip=b.scrollHeight<=b.clientHeight+2&&b.scrollWidth<=b.clientWidth+2;
       const focusBox=cue.focus||cue.box;
@@ -73,9 +75,9 @@ def check_layout(page, sid, cue, focus):
       const exact=focus?(!hl.hidden&&within(B(hl),area)&&within(mapBox(focusBox),area)&&within(mapBox(cue.box),area)):(hl.hidden&&within(plane,area));
       const h2=q('.zhead h2'),range=document.createRange();range.selectNodeContents(h2);
       const titleFits=within(range.getBoundingClientRect(),head,3);
-      return {valid,noClip,exact,titleFits,focusState:q('[data-demo-frame]').dataset.focusState,stage:[stage.width,stage.height],video:[area.width,area.height],card:[card.width,card.height],cardScroll:b.scrollHeight,cardClient:b.clientHeight};
+      return {valid,noClip,exact,titleFits,hudSafe,focusState:q('[data-demo-frame]').dataset.focusState,stage:[stage.width,stage.height],video:[area.width,area.height],card:[card.width,card.height],cardScroll:b.scrollHeight,cardClient:b.clientHeight};
     }""",[cue,focus])
-    assert all(result[k] for k in ("valid","noClip","exact","titleFits")), f"{sid} {cue['at']}: {result}"
+    assert all(result[k] for k in ("valid","noClip","exact","titleFits","hudSafe")), f"{sid} {cue['at']}: {result}"
 def audit_team(page,jump):
     import json
     ids=page.locator(".scene:not([data-hidden])").evaluate_all("(xs)=>xs.filter(x=>x.querySelector('[data-zoom]')).map(x=>({id:x.id,steps:Number(x.dataset.steps||0)}))")
