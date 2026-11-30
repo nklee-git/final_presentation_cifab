@@ -248,13 +248,36 @@
       const f = (shot.dataset['f' + k] || shot.dataset.f || '0 0 1 1').split(/\s+/).map(Number);
       const [fx, fy, fw, fh] = f;
       const fit = Math.min(cw / iw, ch / ih);
-      let sc = Math.min(cw * 0.9 / (fw * iw), ch * 0.74 / (fh * ih));
-      sc = Math.max(fit, Math.min(sc, fit * 3.2));
+      // 보여줄 영역은 제목 아래~화면 아래 사이(안전 영역)에 꽉 차게 맞춘다
+      const u = cw / 1600, sceneEl = z.closest('.scene'), head = $('.zhead', sceneEl);
+      let top = ch * 0.2;
+      if (head) {
+        const hideAt = head.dataset.only;   // 제목이 data-only 단계에서만 보이면, 그 밖의 단계는 화면을 위까지 넓게 쓴다
+        if (hideAt && !hideAt.split(',').map(Number).includes(k)) top = 36 * u;
+        else { const hb = head.getBoundingClientRect(), zb = z.getBoundingClientRect(); top = Math.max(0, hb.bottom - zb.top) + 14 * u; }
+      }
+      const left = cw * 0.04, right = cw * 0.96, bottom = ch - 18 * u;
+      const sw = right - left, sh = Math.max(bottom - top, ch * 0.4);
+      // 보여줄 영역이 화면 가로를 꽉 채우도록 확대한다(좌우에 캡처 여백이 남지 않게)
+      let sc = sw / (fw * iw);
+      sc = Math.max(fit * 0.5, Math.min(sc, fit * 5));
       const W = iw * sc, H = ih * sc;
-      let tx = cw / 2 - (fx + fw / 2) * W, ty = ch * 0.56 - (fy + fh / 2) * H;
+      const hs = shot.dataset['h' + k], hb = hs ? hs.split(/\s+/).map(Number) : null;
+      // 가로: 영역 중심을 화면 중앙에, 이미지 가장자리 밖(어두운 여백)은 보이지 않게 고정
+      const cxf = hb ? hb[0] + hb[2] / 2 : fx + fw / 2;
+      let tx = cw / 2 - cxf * W;
       tx = W >= cw ? Math.min(0, Math.max(cw - W, tx)) : (cw - W) / 2;
-      // 위쪽은 제목 그늘(scrim) 아래로 여백이 생겨도 되므로 화면 높이의 30%까지 내려 준다
-      ty = H >= ch ? Math.min(ch * 0.3, Math.max(ch - H, ty)) : Math.max((ch - H) / 2 + ch * 0.04, Math.min(ch * 0.3, ty));
+      // 세로: 영역이 안전 영역에 들어가면 영역 중심, 넘치면 강조 박스(없으면 영역) 중심을 안전 영역 중앙에
+      const cyv = (hb ? hb[1] + hb[3] / 2 : fy + fh / 2) * H;
+      let ty = top + sh / 2 - cyv;
+      if (H >= ch) ty = Math.min(ty, top - 0, ch * 0.3);
+      if (H >= ch) ty = Math.max(ch - H, ty);
+      // 제목 뒤로 화면이 비쳐 보이지 않게 위쪽을 부드럽게 지운다(선으로 끊기지 않도록 그라데이션 마스크)
+      const mk = `linear-gradient(180deg, transparent ${Math.max(0, top - 30 * u)}px, #000 ${top + 56 * u}px)`;
+      shot.style.webkitMaskImage = mk; shot.style.maskImage = mk;
+      sceneEl.style.setProperty('--ztop', top + 'px');
+      const zo = (shot.dataset.zout || '').split(',').filter(Boolean).map(Number);
+      shot.classList.toggle('zout', zo.includes(k));
       inner.style.width = iw + 'px'; inner.style.height = ih + 'px';
       inner.style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
       const hl = $('.zhl', shot), h = shot.dataset['h' + k];
