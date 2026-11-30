@@ -193,7 +193,7 @@
 .zhl { position: absolute; border: 4px solid var(--cyan); border-radius: 10px; box-shadow: 0 0 0 4000px rgb(4 8 12 / .42), 0 0 30px var(--cyan-glow); opacity: 0; transition: opacity .4s .7s, left .9s, top .9s, width .9s, height .9s; pointer-events: none; }
 .zhl.on { opacity: 1; }
 .zhl.sig { border-color: var(--signal); box-shadow: 0 0 0 4000px rgb(4 8 12 / .42), 0 0 30px var(--signal-glow); }
-.zscrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(4 8 12 / .92) 0%, rgb(4 8 12 / .55) 22%, transparent 40%, transparent 68%, rgb(4 8 12 / .75) 100%); }
+.zscrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(4 8 12 / .94) 0, rgb(4 8 12 / .9) calc(var(--ztop, 240px) * .25), rgb(4 8 12 / .72) calc(var(--ztop, 240px) * .5), rgb(4 8 12 / .42) calc(var(--ztop, 240px) * .72), rgb(4 8 12 / .16) calc(var(--ztop, 240px) * .9), transparent calc(var(--ztop, 240px) * 1.12), transparent 72%, rgb(4 8 12 / .75) 100%); }
 .zhead { position: absolute; left: calc(var(--u) * 80); top: calc(var(--u) * 52); right: calc(var(--u) * 80); }
 .zhead h2 { text-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 30) rgb(0 0 0 / .8); }
 .zcap { position: absolute; left: calc(var(--u) * 80); bottom: calc(var(--u) * 60); max-width: calc(var(--u) * 760); padding: calc(var(--u) * 26) calc(var(--u) * 32); border-radius: calc(var(--u) * 18); background: rgb(6 18 26 / .88); border: 1px solid var(--line); backdrop-filter: blur(14px); box-shadow: 0 calc(var(--u) * 24) calc(var(--u) * 60) rgb(0 0 0 / .55); }
@@ -291,3 +291,30 @@
 .cap-right .zsteps { right: calc(var(--u) * 80); }
 /* 설명 상자 이동 애니메이션 */
 .zcap { transition: left .7s cubic-bezier(.65, 0, .35, 1), top .7s cubic-bezier(.65, 0, .35, 1), opacity .45s var(--ease), transform .45s var(--ease); }
+
+/* 목록에서 LOT 칩을 눌러 상세로 들어가는 장면 */
+.zshot.zout { opacity: 0; transition: opacity .5s ease .7s; }
+.zshot.zlate.on { transition: opacity .6s ease .55s; }
+.zcur { position: absolute; width: 30px; height: 30px; opacity: 0; pointer-events: none; z-index: 3;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 2l7.5 19 2.6-7.9L21 10.5z' fill='white' stroke='%23102632' stroke-width='1.6' stroke-linejoin='round'/></svg>") no-repeat center / contain;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / .45)); }
+.zcur::after { content: ""; position: absolute; left: -9px; top: -9px; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--cyan); opacity: 0; }
+.zcur.on { animation: zcurgo 1.1s cubic-bezier(.4, 0, .2, 1) 1.3s both; }
+.zcur.on::after { animation: zcurclick .75s ease-out 2.45s both; }
+@keyframes zcurgo { 0% { opacity: 0; transform: translate(90px, 70px); } 25% { opacity: 1; } 100% { opacity: 1; transform: translate(0, 0); } }
+@keyframes zcurclick { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.6); } }
+
+/* 단계 사이를 잇는 중간 장표(남은 의심 두 가지) */
+.zsus { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: calc(var(--ztop, 240px) * .8); gap: calc(var(--u) * 28); background: rgb(4 8 12 / .74); backdrop-filter: blur(6px); transition: opacity .55s var(--ease); }
+.zsus[data-only]:not(.on) { opacity: 0; pointer-events: none; }
+.zsus-k { margin: 0; font: 700 calc(var(--u) * 20)/1 var(--mono); letter-spacing: .14em; color: var(--cyan); }
+.zsus h3 { margin: 0; text-align: center; font-size: calc(var(--u) * 52); font-weight: 800; letter-spacing: -.03em; line-height: 1.25; }
+.zsus-row { display: flex; gap: calc(var(--u) * 36); margin-top: calc(var(--u) * 10); }
+.zsus-c { width: calc(var(--u) * 520); padding: calc(var(--u) * 30) calc(var(--u) * 34); border-radius: calc(var(--u) * 20); background: rgb(6 18 26 / .92); border: 1px solid var(--line); box-shadow: 0 calc(var(--u) * 24) calc(var(--u) * 60) rgb(0 0 0 / .5); }
+.zsus-c span { font: 700 calc(var(--u) * 24)/1 var(--mono); color: var(--cyan); }
+.zsus-c b { display: block; margin-top: calc(var(--u) * 12); font-size: calc(var(--u) * 38); font-weight: 800; letter-spacing: -.025em; }
+.zsus-c p { margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 26); color: var(--ink-2); }
+.zsus-c i { display: block; margin-top: calc(var(--u) * 16); font: 600 calc(var(--u) * 20)/1.2 var(--mono); font-style: normal; color: var(--ink-3); }
+
+.zhead[data-only] { transition: opacity .5s var(--ease); }
+.zhead[data-only]:not(.on) { opacity: 0; pointer-events: none; }

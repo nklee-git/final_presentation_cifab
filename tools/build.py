@@ -21,7 +21,7 @@ ACTS = [
     ("open", "00", "콜드 오픈", "", ""),
     ("pressure", "01", "왜 지금, 반도체 공장인가", "AI가 칩을 빨아들이는데, 새 공장은 2028년에야 돈다", "시장"),
     ("enemy", "02", "공장을 더 빨리 돌리기는 왜 어려운가", "1,000단계 공정에는 정답이 없다", "난제"),
-    ("demo", "03", "멈춘 LOT을 끝까지 쫓아가 보면", "대시보드와 AI 에이전트로 원인을 찾는다", "추적"),
+    ("demo", "03", "공장 모니터링, 대시보드 하나로 끝까지", "공장 현황부터 지연 원인, 품질 예측까지 한 흐름으로 시연합니다", "추적"),
     ("future", "04", "결정하기 전에, 미래를 먼저 돌려 본다", "같은 가상 공장에서 정비 정책 A와 B를 비교한다", "시뮬레이션"),
     ("build", "05", "어떻게 만들었나", "시뮬레이터부터 클라우드까지, 하나의 데이터 흐름", "설계"),
     ("close", "06", "마무리", "", ""),
@@ -47,9 +47,11 @@ SCENES = [
     ("twin", "enemy", "미리 돌려보고 고른다", [12, 13]),
     ("act-demo", "demo", "ACT 03", []),
     ("factory3d", "demo", "3D 가상 공장", [14]),
-    ("overview", "demo", "공장 현황", [15, 16]),
+    ("overview", "demo", "공장 현황", [15]),
+    ("qtime", "demo", "Q-time 위반 상세", [16]),
     ("trace", "demo", "LOT 7:355 수사", [17, 18, 19, 20, 21]),
     ("predict", "demo", "두 가지 ML 예측", [22, 23, 24, 25]),
+    ("recap", "demo", "정리", [26]),
     ("agent", "demo", "질문 하나로", [26, 27, 28]),
     ("act-future", "future", "ACT 04", []),
     ("bmpm", "future", "BM vs PM", [29, 30, 31]),
@@ -187,6 +189,9 @@ for sid, act, label, refs in SCENES:
     if not hidden:
         pos += 1
     notes = "\n\n".join(S[n]["notes"] for n in refs if S[n]["notes"])
+    _nf = os.path.join(ROOT, "src", "notes", f"{sid}.txt")
+    if os.path.exists(_nf):  # 장면별 발표자 노트 파일이 있으면 덱 노트 대신 사용
+        notes = open(_nf, encoding="utf-8").read().strip()
     notes_html = html.escape(notes).replace("\n", "<br>")
     cls = ["scene"] + (["is-act"] if sid.startswith("act-") else []) + \
         (["is-todo"] if frag is None and not sid.startswith("act-") else []) + \
