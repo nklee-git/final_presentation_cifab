@@ -1,17 +1,25 @@
-<div class="pad" style="padding:calc(var(--u)*35) calc(var(--u)*44) calc(var(--u)*58);gap:calc(var(--u)*10)" data-demo-frame>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*12)">
-    <p class="k" style="margin:0">03 · 추적 · ACTUAL DEMO</p>
-    <span class="chip mono">2:50 · 무음 · 현장 설명</span>
+<div class="guided-demo" data-demo-frame data-demo-id="agent-demo">
+  <header class="gd-head"><div><p class="k">03 · 추적 · ACTUAL DEMO</p><h2 class="h-m">FAB Agent AI · 최장 처리 LOT 조사</h2></div><span class="gd-tag mono">2:50 · 실제 녹화 · 무음</span></header>
+  <div class="gd-grid">
+    <div class="gd-viewport" data-demo-viewport>
+      <div class="gd-plane" data-demo-plane>
+        <video data-demo-video preload="metadata" playsinline muted aria-label="FAB Agent AI · 최장 처리 LOT 조사 영상"><source src="assets/video/fab-agent-ai.mp4" type="video/mp4"></video>
+        <div data-demo-highlight class="gd-highlight" hidden></div>
+      </div>
+      
+      <div class="gd-watermark mono">REC · DATASET 4</div>
+    </div>
+    <aside class="gd-rail">
+      <p class="mono gd-k" data-demo-count>DEMO</p><h3 data-demo-title></h3><p data-demo-caption></p>
+      <div class="gd-rail-line"></div><div class="gd-list" data-demo-chapters aria-label="시연 단계"></div>
+      <p class="gd-caution">처리 상태 지속 시간과 실제 가공 시간, 정지 중첩률과 확정 지연 기여도를 구분합니다.</p>
+    </aside>
   </div>
-  <h2 class="h-m">FAB Agent AI · 최장 처리 LOT 조사</h2>
-  <div style="flex:1;min-height:0;position:relative;overflow:hidden;display:grid;place-items:center;border:1px solid var(--line);border-radius:calc(var(--u)*12);background:#02060A">
-    <video data-demo-video controls playsinline muted preload="metadata" aria-label="FAB Agent AI 최장 처리 LOT 실제 화면 시연" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block">
-      <source src="assets/video/fab-agent-ai.mp4" type="video/mp4">
-      브라우저에서 MP4 재생을 지원하지 않습니다.
-    </video>
-  </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*14)">
-    <p class="mono" style="margin:0;color:var(--ink-2);font-size:calc(var(--u)*18)">Dataset 4 · 95일차 23:59:59 · 녹화된 실제 분석 · 인과관계 확정 아님<br><span data-demo-status role="status">영상 재생 버튼을 눌러 시작하세요.</span></p>
-    <button type="button" data-demo-toggle style="flex:none;border:1px solid var(--cyan);border-radius:99px;background:transparent;color:var(--ink);padding:calc(var(--u)*10) calc(var(--u)*22);font-size:calc(var(--u)*23);cursor:pointer">영상 재생</button>
-  </div>
+  <footer class="gd-footer">
+    <button type="button" data-demo-action="toggle" data-demo-toggle aria-label="영상 재생 또는 일시정지">▶ 재생 <kbd>V</kbd></button>
+    <button type="button" data-demo-action="restart" aria-label="영상 처음으로">↺ <kbd>R</kbd></button>
+    <button type="button" data-demo-action="zoom" aria-pressed="true">확대 <kbd>Z</kbd></button>
+    <span class="gd-time mono" data-demo-time>00:00 / 2:50</span><input type="range" data-demo-seek min="0" max="1" step="0.1" value="0" aria-label="영상 위치">
+    <span data-demo-status role="status" class="gd-status">← → 단계 이동 · V 재생/정지</span>
+  </footer>
 </div>
