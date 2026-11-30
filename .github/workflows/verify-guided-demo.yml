@@ -7,7 +7,7 @@ permissions:
 jobs:
   acceptance:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,3 +25,10 @@ jobs:
           python -m pip install playwright
           google-chrome --version
           python tools/check_demo_playback.py
+      - name: Upload actual Chrome review screenshots and team audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sifab-presentation-review
+          path: review-output/
+          if-no-files-found: warn
