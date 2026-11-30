@@ -1,0 +1,27 @@
+name: Verify guided demos and prompter
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify original recordings and build
+        run: |
+          python tools/prepare_demo_media.py --check
+          python tools/gen_appendix.py
+          python tools/build.py
+          node --check src/app.js
+          node --check src/demo.js
+      - name: Chrome playback and two-window prompter tests
+        run: |
+          python -m pip install playwright
+          google-chrome --version
+          python tools/check_demo_playback.py

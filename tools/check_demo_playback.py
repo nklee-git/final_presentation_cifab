@@ -55,72 +55,126 @@ class Handler(SimpleHTTPRequestHandler):
             pass
 
 def main():
+    import json
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(ROOT)))
     Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/index.html"
+    cues = json.loads((ROOT/"data/demo-cues.json").read_text(encoding="utf-8"))
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel="chrome", headless=True)
-            page = browser.new_page(viewport={"width": 1600, "height": 900}, reduced_motion="reduce")
+            ctx = browser.new_context(viewport={"width": 1600, "height": 900}, reduced_motion="reduce")
+            ctx.route("**/*", lambda route: route.continue_() if route.request.url.startswith(("http://127.0.0.1:", "data:")) else route.abort())
+            page = ctx.new_page()
             errors = []
             page.on("pageerror", lambda err: errors.append(str(err)))
-            # Make the check independent of external font/CDN availability.
-            page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(("http://127.0.0.1:", "data:")) else route.abort())
-            page.goto(url, wait_until="domcontentloaded")
-            page.keyboard.press("p")
-            page.wait_for_selector("body.present", state="attached", timeout=10000)
-            for sid, prev, next_id, duration, filename, note in (
-                ("agent-demo", "agent", "act-future", 169.77, "fab-agent-ai.mp4", "Regular_Lot_7:355"),
-                ("fabtimize-demo", "fabtimize", "result", 70.93, "fab-timize.mp4", "모의 실행"),
-            ):
-                scene = page.locator(f"#{sid}")
-                pos = scene.get_attribute("data-pos")
-                for digit in pos:
-                    page.keyboard.press(digit)
+            page.goto(url+"#agent-demo", wait_until="domcontentloaded")
+            page.wait_for_selector("#agent-demo.is-current", state="attached", timeout=15000)
+            assert page.locator(".scene").count()==59
+            assert page.locator("#fabtimize").count()==0
+            assert page.locator("#agent").count()==1
+            assert page.locator("#act-future").count()==1
+            assert page.locator("#bmpm").count()==1
+            with page.expect_popup() as info:
+                page.keyboard.press("g")
+            popup=info.value
+            popup.on("pageerror",lambda err: errors.append("prompter: "+str(err)))
+            popup.wait_for_selector(".pv-prompter",state="attached",timeout=15000)
+            popup.wait_for_function("document.querySelector('.pv-notes').textContent.includes('공장 전체 현황')")
+            assert popup.locator(".pv-cur").is_hidden()
+            popup.keyboard.press("t")
+            assert popup.locator(".pv-cur").is_visible()
+            popup.keyboard.press("t")
+            old_size=popup.locator(".pv-notes").evaluate("(x)=>parseFloat(getComputedStyle(x).fontSize)")
+            popup.keyboard.press("+")
+            assert popup.locator(".pv-notes").evaluate("(x)=>parseFloat(getComputedStyle(x).fontSize)")>old_size
+            popup.keyboard.press("m")
+            assert popup.locator(".pv-mirrored").count()==1
+            popup.keyboard.press("m")
+            print("PASS prompter window, text-only view, preview, font and mirror",flush=True)
+            def jump(sid):
+                pos=page.locator("#"+sid).get_attribute("data-pos")
+                for digit in pos: page.keyboard.press(digit)
                 page.keyboard.press("Enter")
-                page.wait_for_selector(f"#{sid}.is-current", state="attached", timeout=10000)
-                video = scene.locator("video")
-                button = scene.locator("[data-demo-toggle]")
-                assert video.locator("source").get_attribute("src") == f"assets/video/{filename}"
-                page.wait_for_function("(id) => document.querySelector('#' + id + ' video').readyState >= 1", arg=sid, timeout=30000)
-                assert abs(video.evaluate("(v) => v.duration") - duration) < 0.5
-                assert video.evaluate("(v) => v.videoWidth > 1000 && v.videoHeight > 700 && v.muted")
-                assert video.evaluate("(v) => getComputedStyle(v).objectFit") == "contain"
-                # Play, decode real frames, pause and resume using the provided button.
-                button.click()
-                page.wait_for_function("(id) => {const v=document.querySelector('#'+id+' video'); return !v.paused && v.currentTime > .25 && v.readyState >= 2;}", arg=sid, timeout=20000)
-                button.click()
-                assert video.evaluate("(v) => v.paused")
-                # Seek near the end, then check the end/replay path.
-                video.evaluate("(v) => {v.currentTime = v.duration - .45;}")
-                button.click()
-                page.wait_for_function("(id) => document.querySelector('#'+id+' video').ended", arg=sid, timeout=10000)
-                assert "다시 재생" in button.inner_text()
-                button.click()
-                page.wait_for_function("(id) => {const v=document.querySelector('#'+id+' video'); return !v.paused && v.currentTime < 3;}", arg=sid, timeout=10000)
-                # Notes should display the scene's overridden narration.
-                page.keyboard.press("n")
-                assert note in page.locator(".np-body").inner_text()
-                page.keyboard.press("n")
-                # PageDown works even when a video was focused; leaving must pause.
-                video.focus()
-                page.keyboard.press("PageDown")
-                page.wait_for_selector(f"#{next_id}.is-current", state="attached", timeout=10000)
-                assert video.evaluate("(v) => v.paused")
-                video.evaluate("(v) => v.blur()")
+                page.wait_for_selector("#"+sid+".is-current",state="attached")
+            for sid, next_id, duration, filename in (
+                ("agent-demo","act-future",169.77,"fab-agent-ai.mp4"),
+                ("fabtimize-demo","result",70.93,"fab-timize.mp4"),
+            ):
+                jump(sid)
+                scene=page.locator("#"+sid)
+                video=scene.locator("video")
+                assert video.locator("source").get_attribute("src")=="assets/video/"+filename
+                page.wait_for_function("(id)=>document.querySelector('#'+id+' video').readyState>=1",arg=sid,timeout=30000)
+                assert abs(video.evaluate("(v)=>v.duration")-duration)<.5
+                assert video.evaluate("(v)=>v.videoWidth>1800 && v.videoHeight>800 && v.muted")
+                def expect_cue(i):
+                    c=cues[sid][i]
+                    page.wait_for_function("([id,i,title])=>{const f=document.querySelector('#'+id);return f.querySelector('[data-demo-title]').textContent===title&&f.querySelector('[data-demo-chapter=\"'+i+'\"]').getAttribute('aria-current')==='true';}",arg=[sid,i,c["title"]],timeout=15000)
+                    popup.wait_for_function("(title)=>document.querySelector('.pv-cue')?.textContent.startsWith(title)",arg=c["title"],timeout=15000)
+                    assert c["note"].splitlines()[0] in popup.locator(".pv-notes").inner_text()
+                    if c["at"]>=0: page.wait_for_function("([id,t])=>Math.abs(document.querySelector('#'+id+' video').currentTime-t)<.8",arg=[sid,c["at"]],timeout=15000)
+                # Step from the beginning using remote control in the prompter.
+                expect_cue(0)
+                popup.keyboard.press("ArrowRight")
+                expect_cue(1)
+                assert video.evaluate("(v)=>v.paused")
+                popup.keyboard.press("ArrowLeft")
+                expect_cue(0)
+                if sid=="fabtimize-demo":
+                    assert scene.locator("[data-demo-intro]").is_visible()
+                    page.keyboard.press("ArrowRight")
+                    expect_cue(1)
+                    assert scene.locator("[data-demo-intro]").is_hidden()
+                page.keyboard.press("v")
+                page.wait_for_function("(id)=>{const v=document.querySelector('#'+id+' video');return !v.paused && v.currentTime>.25 && v.readyState>=2;}",arg=sid,timeout=20000)
+                page.keyboard.press("v")
+                assert video.evaluate("(v)=>v.paused")
+                page.keyboard.press("r")
+                expect_cue(0 if sid=="agent-demo" else 1)
+                # All chapter buttons seek to the original video frame and update notes.
+                for i,c in enumerate(cues[sid]):
+                    scene.locator(f'[data-demo-chapter="{i}"]').click()
+                    expect_cue(i)
+                    assert video.evaluate("(v)=>v.paused")
+                    if c["box"]:
+                        assert scene.locator("[data-demo-highlight]").is_visible()
+                zoom=scene.locator('[data-demo-action="zoom"]')
+                page.keyboard.press("z")
+                assert zoom.get_attribute("aria-pressed")=="false"
+                assert scene.locator("[data-demo-highlight]").is_hidden()
+                page.keyboard.press("z")
+                assert zoom.get_attribute("aria-pressed")=="true"
+                # Ensure playback advances cue and prompter automatically.
+                target=next(i for i,c in enumerate(cues[sid]) if c["at"]>0)
+                scene.locator(f'[data-demo-chapter="{target-1}"]').click()
+                video.evaluate("(v)=>{v.currentTime="+str(cues[sid][target]["at"]-.3)+";}")
+                page.keyboard.press("v")
+                popup.wait_for_function("(t)=>document.querySelector('.pv-cue')?.textContent.startsWith(t)",arg=cues[sid][target]["title"],timeout=15000)
+                page.keyboard.press("v")
+                assert video.evaluate("(v)=>v.paused")
+                # Screen dimensions and no overlap between audience video and caption.
+                bounds=scene.locator(".gd-viewport").bounding_box()
+                rail=scene.locator(".gd-rail").bounding_box()
+                assert bounds["width"]>750 and bounds["height"]>420
+                assert bounds["x"]+bounds["width"]<=rail["x"]+.5
+                # Next scene bypass and previous enters last chapter.
+                page.keyboard.press("v")
+                popup.keyboard.press("Shift+ArrowRight")
+                page.wait_for_selector("#"+next_id+".is-current",state="attached")
+                assert video.evaluate("(v)=>v.paused")
                 page.keyboard.press("PageUp")
-                page.wait_for_selector(f"#{sid}.is-current", state="attached", timeout=10000)
-                page.keyboard.press("PageUp")
-                page.wait_for_selector(f"#{prev}.is-current", state="attached", timeout=10000)
-                print(f"PASS {sid}: metadata, decode, play, pause, replay, notes, navigation", flush=True)
+                page.wait_for_selector("#"+sid+".is-current",state="attached")
+                expect_cue(len(cues[sid])-1)
+                print(f"PASS {sid}: real frames, {len(cues[sid])} chapters, focus, playback, remote prompter sync, navigation",flush=True)
             page.keyboard.press("p")
-            assert not page.locator("body").evaluate("(b) => b.classList.contains('present')")
-            assert not errors, f"JavaScript errors: {errors}"
+            assert not page.locator("body").evaluate("(b)=>b.classList.contains('present')")
+            assert not errors, f"JS errors: {errors}"
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
-    print("PASS: Chrome presentation acceptance")
+    print("PASS: guided demo and prompter acceptance",flush=True)
 
-if __name__ == "__main__":
+if __name__=="__main__":
     main()
