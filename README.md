@@ -1,0 +1,63 @@
+# Si:FAB 최종 발표 합본
+
+반도체 FAB 디지털 트윈 운영 플랫폼 **Si:FAB** (Microsoft Data School 5기 2팀) 최종 발표를 웹 페이지 하나로 만든 저장소입니다.
+
+- **보기:** https://nklee-git.github.io/final_presentation_cifab/
+- 스크롤하면 문서처럼 읽히고, **P** 키를 누르면 발표 모드가 됩니다.
+
+| 키 | 동작 |
+|---|---|
+| `P` | 발표 시작 / 끝내기 |
+| `→` `Space` `PgDn` / `←` `PgUp` | 다음 / 이전 (단계가 있는 장면은 단계부터) |
+| `F` | 전체화면 |
+| `N` | 발표자 노트 |
+| 숫자 + `Enter` | 해당 장면으로 이동 |
+| `Esc` | 문서 모드로 |
+
+발표자 창(노트 + 다음 장면 미리보기)은 발표 모드 하단 메뉴의 **발표자 창** 버튼으로 엽니다. 듀얼 모니터용입니다.
+
+## 고치는 법 (팀원용)
+
+`index.html`은 빌드 결과물이라 저장소에 없습니다. **장면 파일을 고쳐 `main`에 올리면 GitHub Actions가 자동으로 빌드해서 몇 분 뒤 링크에 반영합니다.**
+
+### 웹에서 바로 고치기
+1. `src/scenes/` 에서 고칠 장면 파일을 엽니다 (아래 표 참고).
+2. 연필 아이콘으로 고치고 **Commit changes**.
+3. 상단 **Actions** 탭에서 초록 체크가 뜨면 반영 완료 (2~3분).
+
+### 내 PC에서 보기
+```bash
+git clone https://github.com/nklee-git/final_presentation_cifab.git
+cd final_presentation_cifab
+python tools/gen_appendix.py   # 부록 장면 생성
+python tools/build.py          # index.html 생성
+```
+만들어진 `index.html`을 크롬·엣지로 엽니다. 파이썬 표준 라이브러리만 씁니다.
+
+## 폴더 구조
+
+| 경로 | 내용 |
+|---|---|
+| `src/scenes/*.html` | 본편 장면 하나당 파일 하나 (예: `hook.html` 첫 장면, `trace.html` LOT 수사) |
+| `src/scenes/app-*.html` | 부록 장면 — **직접 고치지 말고** `tools/gen_appendix.py`를 고친 뒤 다시 생성 |
+| `src/style.css`, `src/scenes*.css` | 디자인 |
+| `src/app.js` | 발표 모드, 애니메이션, 인터랙션 |
+| `src/shell.html` | 페이지 뼈대 |
+| `tools/build.py` | 장면 순서(`SCENES`), 막(ACT) 제목, 빌드 |
+| `tools/gen_appendix.py` | 부록 내용 |
+| `data/slides.json` | 원본 덱에서 뽑은 발표자 노트·제목 |
+| `assets/media`, `assets/logos` | 이미지 (빌드 때 index.html 안에 들어감) |
+| `assets/video` | 영상 (옆 파일로 배포) |
+| `assets/sim/fab_map.html` | 부록 시뮬레이터 장면의 OHT 운송 재생 지도 |
+
+### 장면 순서 바꾸기·추가하기
+`tools/build.py`의 `SCENES` 목록 순서가 발표 순서입니다. 새 장면은 `src/scenes/<id>.html` 파일을 만들고 `SCENES`에 한 줄 추가합니다.
+
+### 장면 파일에 쓸 수 있는 표시
+- `{{ICON:kafka}}` — 덱의 서비스 아이콘 (이름 목록은 `build.py`의 `ICONS`)
+- `{{LOGO:samsung:Samsung}}` — 회사 로고 (`assets/logos/`)
+- 파일 맨 위 `<!-- steps: 3 -->` — 발표 중 → 키로 넘기는 단계 수
+
+## 출처
+- 회사 로고: Wikimedia Commons (`assets/logos/SOURCES.md`)
+- 수치·연구 출처는 각 장면 하단 SOURCE 줄에 적혀 있습니다.

@@ -1,0 +1,40 @@
+<div class="pad">
+  <p class="k rv">02 · 난제 · 가동률의 함정</p>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">공장을 꽉 채워 돌릴수록,<br>제품은 <span class="hl-sig">더 늦게</span> 나옵니다.</h2>
+  <div class="stack-sm" style="flex:1;min-height:0;display:grid;grid-template-columns:1fr calc(var(--u)*420);gap:calc(var(--u)*60);align-items:stretch;margin-top:calc(var(--u)*24)">
+    <div class="kg-chart rv" style="--i:2">
+      <svg class="curve" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="가동률이 높아질수록 대기 시간이 급격히 늘어나는 곡선: 50%에서 처리 시간의 1배, 80%에서 4배, 90%에서 9배">
+        <defs>
+          <linearGradient id="kg" x1="0" x2="1"><stop offset="0" stop-color="#12A3B0"/><stop offset=".65" stop-color="#3CDBE9"/><stop offset="1" stop-color="#FF6B5E"/></linearGradient>
+          <linearGradient id="ka" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(60,219,233,.28)"/><stop offset="1" stop-color="rgba(60,219,233,0)"/></linearGradient>
+        </defs>
+        <g transform="translate(70 10)">
+          <rect class="danger-zone" x="0" y="0" width="0" height="340"/>
+          <g class="grid"></g>
+          <path class="area"/><path class="lineq"/>
+          <line class="guide" x1="0" x2="0" y1="0" y2="340"/>
+          <circle class="dot" r="10" cx="0" cy="340"/>
+          <g class="tip"><rect x="-58" y="-50" width="116" height="36" rx="8"/><text x="0" y="-26" text-anchor="middle">×1.0</text></g>
+          <line class="axis" x1="0" x2="800" y1="340" y2="340"/><line class="axis" x1="0" x2="0" y1="0" y2="340"/>
+          <g class="xt"></g><g class="yt"></g>
+          <text class="ax" x="400" y="398" text-anchor="middle">장비 가동률 →</text>
+          <text class="ax" x="14" y="18">대기 시간 (처리 시간의 ×배)</text>
+        </g>
+      </svg>
+    </div>
+    <div class="rv" style="--i:3;display:flex;flex-direction:column;justify-content:center">
+      <p class="p-s" style="margin:0">가동률 <b class="u num" style="color:var(--ink)">50</b>%일 때 대기 시간은</p>
+      <p class="readout num" style="margin:calc(var(--u)*6) 0 0">×<b>1.0</b></p>
+      <p class="p-s" style="margin:calc(var(--u)*4) 0 0">처리 시간의 몇 배를 줄 서서 기다리는지</p>
+      <label style="display:block;margin-top:calc(var(--u)*30)">
+        <span class="mono" style="font-size:calc(var(--u)*21);color:var(--ink-3);letter-spacing:.06em">직접 움직여 보세요 · 가동률</span>
+        <input class="range" type="range" min="50" max="95" value="50" aria-label="장비 가동률 (%)">
+      </label>
+      <div class="kg-table mono">
+        <span>50%</span><b>×1</b><span>80%</span><b>×4</b><span>90%</span><b class="hl-sig">×9</b>
+      </div>
+    </div>
+  </div>
+  <p class="sowhat rv" style="--i:4;margin-top:calc(var(--u)*22)"><span class="mono">SO WHAT</span>많이 만들기와 빨리 만들기는 부딪힙니다. 정답이 없으니, 결정마다 미리 돌려보고 골라야 합니다.</p>
+</div>
+<p class="src">SOURCE · Kingman (1961) 근사식 wait ≈ V·u/(1−u)·T, V = 1 · Hopp &amp; Spearman, Factory Physics (VUT); FabTime</p>

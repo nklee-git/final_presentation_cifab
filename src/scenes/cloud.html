@@ -1,0 +1,42 @@
+<!--
+steps: 2
+every: 3800
+-->
+<div class="pad">
+  <p class="k rv">05 · 설계 · 배포</p>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">로컬에서 끝까지 검증하고,<br><span class="hl">검증된 것만</span> 클라우드로 올립니다.</h2>
+  <div class="zones rv" style="--i:2">
+    <div class="zone panel" data-step="0">
+      <span class="sk">01 · LOCAL</span>
+      <h3>팀원 모두 같은 환경</h3>
+      <div class="devs"><span>{{ICON:laptop}}</span><span>{{ICON:laptop}}</span><span>{{ICON:laptop}}</span></div>
+      <div class="ichip big">{{ICON:docker}}Docker Compose</div>
+      <div class="loopy"><span class="spin" aria-hidden="true"></span>개발 → 재생 → 검증 <b>× N</b></div>
+      <p class="zone-note">반복 검증에 <b class="hl">클라우드 비용 0원</b></p>
+    </div>
+    <div class="pipe" aria-hidden="true"><i class="pkt" style="--d:0s">{{ICON:docker}}</i><i class="pkt" style="--d:1.2s">{{ICON:docker}}</i><span>검증 완료 이미지</span></div>
+    <div class="zone panel" data-step="1" style="flex:1.35">
+      <span class="sk">02 · MICROSOFT AZURE</span>
+      <h3>AKS에서 서비스 실행</h3>
+      <div class="chips"><span class="ichip">{{ICON:acr}}ACR</span><span class="ichip">{{ICON:files}}Azure Files</span><span class="ichip">{{ICON:postgres}}Azure DB</span></div>
+      <div class="pods">
+        <span class="pods-h">{{ICON:aks}} AKS 클러스터</span>
+        <span>{{ICON:sim}}Simulator</span><span>{{ICON:kafka}}Kafka</span><span>{{ICON:flink}}Flink</span>
+        <span>{{ICON:fastapi}}FastAPI</span><span>{{ICON:react}}React</span><span>{{ICON:ml}}Poller</span>
+      </div>
+    </div>
+    <div class="pipe" aria-hidden="true"><i class="pkt" style="--d:.6s">{{ICON:k8s}}</i><span>Kubernetes 표준</span></div>
+    <div class="zone panel" data-step="2">
+      <span class="sk">03 · ANYWHERE</span>
+      <h3>어디로든 옮겨 가게</h3>
+      <div class="chips"><span class="ichip">AKS · Azure</span><span class="ichip">EKS · AWS</span><span class="ichip">GKE · Google</span><span class="ichip">On-prem</span></div>
+      <div class="nodes2"><span>{{ICON:node}}</span><span>{{ICON:node}}</span><span class="grow">{{ICON:node}}</span><span class="grow">{{ICON:node}}</span></div>
+      <p class="zone-note">노드 2대 → 필요하면 <b class="hl">수평 확장</b></p>
+    </div>
+  </div>
+  <div class="stack cloud-cap" style="margin-top:calc(var(--u)*22)">
+    <p class="bigwhat" data-only="0"><span class="mono">STEP 1</span>팀원 셋이 같은 Docker 환경에서 개발하고, 로컬에서 몇 번이든 재생·검증합니다.</p>
+    <p class="bigwhat" data-only="1"><span class="mono">STEP 2</span>검증된 이미지만 ACR에 올려 AKS에서 돌립니다. DB는 AKS 밖 관리형 PostgreSQL.</p>
+    <p class="bigwhat" data-only="2"><span class="mono">STEP 3</span>Kubernetes 위에 있으니 다른 클라우드나 고객 사내 서버로도 옮길 수 있습니다.</p>
+  </div>
+</div>

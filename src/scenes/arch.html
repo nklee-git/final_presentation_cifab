@@ -1,0 +1,49 @@
+<div class="pad">
+  <p class="k rv">05 · 설계 · 아키텍처</p>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*16);font-size:calc(var(--u)*60.7)">세 가지 서비스가 <span class="hl">하나의 데이터 흐름</span> 위에서 움직입니다.</h2>
+  <div class="arch rv" style="--i:2" role="img" aria-label="Si:FAB 아키텍처: 반도체 공장 시뮬레이터가 Kafka와 Flink를 거쳐 Azure PostgreSQL에 쌓이고, FastAPI를 통해 웹 대시보드와 FAB Agent AI, 장애관리 앱이 사용하며, Fabric과 Power BI로 A/B 보고서를 만들고 Power Automate가 SharePoint와 Teams로 보냅니다.">
+    <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <g vector-effect="non-scaling-stroke">
+        <path class="wire w-gen" vector-effect="non-scaling-stroke" d="M13 45 H15.5 M28.5 45 H31 M44 45 H46.5 M22 52 V68"/>
+        <path class="wire w-viz" vector-effect="non-scaling-stroke" d="M6.5 38 V6 H46.5 M22 38 V11 H46.5"/>
+        <path class="wire w-web" vector-effect="non-scaling-stroke" d="M61 41 H62 M69 38 V14 M75 45 H79 M86 38 V14 M77 9 H81 V38"/>
+        <path class="wire w-app" vector-effect="non-scaling-stroke" d="M61 72 H62 M75 75 H79"/>
+        <path class="wire w-ab" vector-effect="non-scaling-stroke" d="M38 52 V68 M44 75 H46.5 M50 84 V94 H28.5 M28.5 94 H31 M44 94 H46.5 M61 94 H62"/>
+      </g>
+    </svg>
+    <div class="arch-legend" style="left:0;bottom:0;width:14%;flex-direction:column;gap:calc(var(--u)*8)">
+      <span><i style="background:#8FA3AC"></i>생성·실시간 처리·저장</span>
+      <span><i style="background:#FF6B5E"></i>3D 배치·운송 시각화</span>
+      <span><i style="background:#3CDBE9"></i>웹 대시보드·AI 분석</span>
+      <span><i style="background:#3DDC84"></i>장애·정비 관리</span>
+      <span><i style="background:#A78BFA"></i>A/B 분석·보고서</span>
+    </div>
+    <!-- 위 줄 -->
+    <div class="box" style="left:46.5%;top:0;width:14.5%;height:14%">{{ICON:unity}}<span><b>Unity WebGL</b><small>공장 3D 배치·운송</small></span></div>
+    <div class="box main" style="left:62%;top:0;width:15%;height:14%"><span class="badge">1</span>{{ICON:react}}<span><b>웹 대시보드</b><small>React · 현황·원인 분석</small></span></div>
+    <div class="box" style="left:79%;top:0;width:14%;height:14%">{{ICON:aoai}}<span><b>Azure OpenAI</b><small>원인 분석·답변 생성</small></span></div>
+    <!-- 가운데 줄 -->
+    <div class="box" style="left:0;top:38%;width:13%;height:14%">{{ICON:factory}}<span><b>반도체 공장</b><small>시뮬레이터 이벤트</small></span></div>
+    <div class="box" style="left:15.5%;top:38%;width:13%;height:14%">{{ICON:kafka}}<span><b>Kafka</b><small>실시간 수집·전달</small></span></div>
+    <div class="box" style="left:31%;top:38%;width:13%;height:14%">{{ICON:flink}}<span><b>Flink</b><small>실시간 상태·이력</small></span></div>
+    <div class="box db" style="left:46.5%;top:24%;width:14.5%;height:60%">
+      <span class="dbh">{{ICON:postgres}}<b style="font-size:calc(var(--u)*22.4)">Azure Database for PostgreSQL</b></span>
+      <span class="t">fab_ops<br><small>실시간 운영 데이터</small></span>
+      <span class="t">fab_rag<br><small>SOP·매뉴얼·분석 이력</small></span>
+      <span class="t">incident_app<br><small>장애·유지보수</small></span>
+      <span class="t">fab_ab<br><small>A/B 분석 데이터</small></span>
+    </div>
+    <div class="box" style="left:62%;top:38%;width:13%;height:14%">{{ICON:fastapi}}<span><b>FastAPI (Web)</b><small>조회·AI 분석</small></span></div>
+    <div class="box" style="left:79%;top:38%;width:14%;height:14%">{{ICON:agent}}<span><b>FAB Agent AI</b><small>근거 기반 원인 분석</small></span></div>
+    <!-- 아래 줄 -->
+    <div class="box" style="left:15.5%;top:68%;width:13%;height:14%">{{ICON:ml}}<span><b>ML</b><small>이상 탐지·결함 분류</small></span></div>
+    <div class="box" style="left:31%;top:68%;width:13%;height:14%">{{ICON:fabric}}<span><b>Fabric</b><small>가공·A/B 비교</small></span></div>
+    <div class="box" style="left:62%;top:68%;width:13%;height:14%">{{ICON:fastapi}}<span><b>FastAPI (App)</b><small>장애·정비 관리</small></span></div>
+    <div class="box main" style="left:79%;top:68%;width:14%;height:14%"><span class="badge">2</span>{{ICON:phone}}<span><b>장애관리 앱</b><small>설비 장애·정비</small></span></div>
+    <!-- 보고서 줄 -->
+    <div class="box main" style="left:15.5%;top:88%;width:13%;height:13%"><span class="badge">3</span>{{ICON:powerbi}}<span><b>Power BI</b><small>A/B 보고서</small></span></div>
+    <div class="box" style="left:31%;top:88%;width:13%;height:13%">{{ICON:automate}}<span><b>Power Automate</b><small>배포 자동화</small></span></div>
+    <div class="box" style="left:46.5%;top:88%;width:14.5%;height:13%">{{ICON:sharepoint}}<span><b>SharePoint</b><small>저장·공유</small></span></div>
+    <div class="box" style="left:62%;top:88%;width:13%;height:13%">{{ICON:teams}}<span><b>Teams</b><small>알림</small></span></div>
+  </div>
+</div>

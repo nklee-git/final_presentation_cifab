@@ -1,0 +1,53 @@
+<svg font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-weight="430" data-d-component="svg" fill="currentColor" style="color:rgb(26, 28, 31)" viewBox="0 0 720 448" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect x="205" y="43" width="98" height="371" fill="currentColor" opacity="0.035" />
+  <line x1="205" y1="43" x2="205" y2="414" stroke="currentColor" opacity=".13" />
+  <rect x="303" y="43" width="98" height="371" fill="currentColor" opacity="0.075" />
+  <line x1="303" y1="43" x2="303" y2="414" stroke="currentColor" opacity=".13" />
+  <rect x="401" y="43" width="98" height="371" fill="currentColor" opacity="0.035" />
+  <line x1="401" y1="43" x2="401" y2="414" stroke="currentColor" opacity=".13" />
+  <rect x="499" y="43" width="98" height="371" fill="currentColor" opacity="0.075" />
+  <line x1="499" y1="43" x2="499" y2="414" stroke="currentColor" opacity=".13" />
+  <rect x="597" y="43" width="98" height="371" fill="currentColor" opacity="0.035" />
+  <line x1="597" y1="43" x2="597" y2="414" stroke="currentColor" opacity=".13" />
+  <text x="254" y="31" text-anchor="middle" font-size="10.5" fill="currentColor">10/29~11/04</text>
+  <text x="352" y="31" text-anchor="middle" font-size="10.5" fill="currentColor">11/05~11/11</text>
+  <text x="450" y="31" text-anchor="middle" font-size="10.5" fill="currentColor">11/12~11/18</text>
+  <text x="548" y="31" text-anchor="middle" font-size="10.5" fill="currentColor">11/19~11/25</text>
+  <text x="646" y="31" text-anchor="middle" font-size="10.5" fill="currentColor">11/26~12/01</text>
+  <text x="4" y="65" font-size="11.5" fill="currentColor">요구사항 및 시스템 설계</text>
+  <rect x="205" y="52" width="98" height="18" rx="3" fill="#64748b" />
+  <line x1="0" y1="78" x2="695" y2="78" stroke="currentColor" opacity=".08" />
+  <text x="4" y="97" font-size="11.5" fill="currentColor">웹 모니터링 대시보드</text>
+  <rect x="205" y="84" width="364" height="18" rx="3" fill="#3976c5" />
+  <line x1="0" y1="110" x2="695" y2="110" stroke="currentColor" opacity=".08" />
+  <text x="4" y="129" font-size="11.5" fill="currentColor">ML 모델 서빙 및 데이터 생성</text>
+  <rect x="205" y="116" width="294" height="18" rx="3" fill="#3976c5" />
+  <line x1="0" y1="142" x2="695" y2="142" stroke="currentColor" opacity=".08" />
+  <text x="4" y="161" font-size="11.5" fill="currentColor">Agentic RAG 개발 및 연동</text>
+  <rect x="205" y="148" width="378" height="18" rx="3" fill="#3976c5" />
+  <line x1="0" y1="174" x2="695" y2="174" stroke="currentColor" opacity=".08" />
+  <text x="4" y="193" font-size="11.5" fill="currentColor">시뮬레이터 및 디지털 트윈</text>
+  <rect x="275" y="180" width="238" height="18" rx="3" fill="#3976c5" />
+  <line x1="0" y1="206" x2="695" y2="206" stroke="currentColor" opacity=".08" />
+  <text x="4" y="225" font-size="11.5" fill="currentColor">iOS 앱 및 장애 대응 API</text>
+  <rect x="275" y="212" width="336" height="18" rx="3" fill="#3976c5" />
+  <line x1="0" y1="238" x2="695" y2="238" stroke="currentColor" opacity=".08" />
+  <text x="4" y="257" font-size="11.5" fill="currentColor">비용 산정 및 ECO 분석</text>
+  <rect x="275" y="244" width="238" height="18" rx="3" fill="#3976c5" />
+  <line x1="0" y1="270" x2="695" y2="270" stroke="currentColor" opacity=".08" />
+  <text x="4" y="289" font-size="11.5" fill="currentColor">Azure ACR·AKS 마이그레이션</text>
+  <rect x="401" y="276" width="210" height="18" rx="3" fill="#15978c" />
+  <line x1="0" y1="302" x2="695" y2="302" stroke="currentColor" opacity=".08" />
+  <text x="4" y="321" font-size="11.5" fill="currentColor">서비스 통합 및 검증</text>
+  <rect x="415" y="308" width="196" height="18" rx="3" fill="#15978c" />
+  <line x1="0" y1="334" x2="695" y2="334" stroke="currentColor" opacity=".08" />
+  <text x="4" y="353" font-size="11.5" fill="currentColor">발표자료 제작 및 취합</text>
+  <rect x="555" y="340" width="56" height="18" rx="3" fill="#9870c5" />
+  <line x1="0" y1="366" x2="695" y2="366" stroke="currentColor" opacity=".08" />
+  <text x="4" y="385" font-size="11.5" fill="currentColor">최종 발표 준비</text>
+  <rect x="611" y="372" width="70" height="18" rx="3" fill="#9870c5" />
+  <line x1="0" y1="398" x2="695" y2="398" stroke="currentColor" opacity=".08" />
+  <text x="4" y="418" font-size="11.5" font-weight="bold" fill="currentColor">프로젝트 종료</text>
+  <path d="M674 405 L682 413 L674 421 L666 413 Z" fill="#9870c5" />
+  <text x="674" y="440" text-anchor="middle" font-size="11" fill="currentColor">12/01</text>
+</svg>

@@ -1,0 +1,24 @@
+<div class="pad">
+  <p class="k rv">05 · 설계 · 데이터 신뢰성</p>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">가상 공장이지만,<br><span class="hl">지어낸 데이터가 아닙니다.</span></h2>
+  <div class="cols3 stack-sm" style="margin-top:auto">
+    <div class="panel card rv" style="--i:2">
+      <span class="n">01 · 학술 연구로 설계</span>
+      <h3>SMT2020</h3><p>반도체 제조 공정 연구 · 공정 경로, 설비, 유지보수 규칙 <span class="mono dim">IEEE TSM 2020</span></p>
+      <h3 style="margin-top:calc(var(--u)*20)">SMAT2022</h3><p>반도체 물류 연구 · 공장 배치, OHT 레일 <span class="mono dim">WSC 2022</span></p>
+    </div>
+    <div class="panel card rv" style="--i:3">
+      <span class="n">02 · 공개 데이터셋을 LOT에 연결</span>
+      <h3>ST-AWFD → 공정 이상 탐지</h3><p>STMicroelectronics 공정 센서 20개 · LOT 공정 실행마다 센서 기록 1건 매칭 · UVA+MVA 앙상블</p>
+      <h3 style="margin-top:calc(var(--u)*20)">WM-811K → 불량 패턴 분류</h3><p>웨이퍼맵 811,457장 · 이벤트마다 새 맵 합성 · LR·RF·GB 앙상블, 8패턴</p>
+    </div>
+    <div class="panel card rv" style="--i:4">
+      <span class="n">03 · 검증할 수 있게</span>
+      <h3>출처 추적</h3><p>원본 데이터와 해시를 기록</p>
+      <h3 style="margin-top:calc(var(--u)*20)">정합성 검사</h3><p>공정·물류 제약 조건을 자동 점검</p>
+      <h3 style="margin-top:calc(var(--u)*20)">실험 재현</h3><p>같은 조건이면 같은 결과</p>
+    </div>
+  </div>
+  <p class="sowhat rv" style="--i:5;margin-top:calc(var(--u)*28)"><span class="mono">NOTE</span>연구용 벤치마크 기반 합성 데이터이며, 실제 FAB의 운영 성능을 보증하지는 않습니다.</p>
+</div>
+<p class="src">References · SMT2020 (IEEE TSM, 2020) · SMAT2022 (WSC, 2022) · Furnari et al., Sensors 2021 · Wu et al., IEEE TSM 2015</p>

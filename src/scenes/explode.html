@@ -1,0 +1,21 @@
+<div class="pad">
+  <p class="k rv">02 · COMPLEXITY</p>
+  <div class="stack-sm" style="flex:1;display:grid;grid-template-columns:1fr calc(var(--u)*470);gap:calc(var(--u)*70);align-items:center">
+    <div>
+      <h2 class="h-l rv" style="--i:1">장비 한 대에 lot <span class="lots hl num">10</span>개.<br>처리 순서는 몇 가지일까요?</h2>
+      <p class="readout rv" style="--i:2;margin:calc(var(--u)*30) 0 0" aria-live="polite"><b class="grad">362만 8,800</b><small>가지</small></p>
+      <div class="lotrow" aria-hidden="true"></div>
+      <label class="rv" style="--i:3;display:block">
+        <span class="p-s">lot 개수를 바꿔 보세요</span>
+        <input class="range" type="range" min="1" max="20" value="10" aria-label="lot 개수">
+        <span class="slider-lbl"><span>1</span><span>10</span><span>20</span></span>
+      </label>
+    </div>
+    <div class="panel rv" style="--i:4;padding:calc(var(--u)*40)">
+      <p class="k" style="font-size:calc(var(--u)*21)">WHY IT IS HARD</p>
+      <p class="p" style="margin-top:calc(var(--u)*20);color:var(--ink)">장비 <b>2대</b>짜리 공장도 최단 일정 찾기는 <span class="hl">NP-complete</span>입니다.</p>
+      <p class="p-s" style="margin-top:calc(var(--u)*20)">실제 FAB은 장비 1,000대 이상에 재방문·배치·셋업까지 → <b style="color:var(--ink)">NP-hard</b>. 최적해를 제때 구할 수 없어 현장은 경험 규칙(dispatching rule)으로 근사합니다.</p>
+    </div>
+  </div>
+</div>
+<p class="src">SOURCE · Garey, Johnson &amp; Sethi (1976), Math. Oper. Res. 1(2); Zhou et al., C&amp;IE 208 (2025)</p>

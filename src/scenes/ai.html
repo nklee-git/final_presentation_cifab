@@ -1,0 +1,40 @@
+<div class="pad">
+  <p class="k rv">05 · 설계 · AI 분석과 DB</p>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">모델은 시험해서 고르고,<br>답변은 <span class="hl">근거로 검사</span>합니다.</h2>
+  <div class="cols3 stack-sm" style="flex:1;min-height:0;margin-top:calc(var(--u)*18);grid-template-columns:1.15fr 1fr .95fr">
+    <div class="panel card rv" style="--i:2">
+      <span class="n">01 · 모델 비교 · 정확성 5점 만점</span>
+      <div style="margin-top:calc(var(--u)*14)">
+        <div class="mbar win"><span>GPT-5.6-luna</span><span class="tr"><i style="--w:94.6;--i:0"></i></span><span>4.73</span></div>
+        <div class="mbar"><span>GPT-5.1</span><span class="tr"><i style="--w:90;--i:1"></i></span><span>4.50</span></div>
+        <div class="mbar"><span>GPT-5.4-mini</span><span class="tr"><i style="--w:90;--i:2"></i></span><span>4.50</span></div>
+        <div class="mbar"><span>Model Router</span><span class="tr"><i style="--w:88.6;--i:3"></i></span><span>4.43</span></div>
+        <div class="mbar"><span>GPT-4.1-mini</span><span class="tr"><i style="--w:75;--i:4"></i></span><span>3.75</span></div>
+        <div class="mbar"><span>GPT-5.4-nano</span><span class="tr"><i style="--w:70.8;--i:5"></i></span><span>3.54</span></div>
+      </div>
+      <p style="margin-top:calc(var(--u)*12)">같은 질문 8개 × 2회 · 평가 GPT-5.5 · 속도보다 분석 품질 우선</p>
+    </div>
+    <div class="panel card rv" style="--i:3">
+      <span class="n">02 · Answer Guard</span>
+      <p class="stat" style="margin:calc(var(--u)*14) 0 0"><span class="v num" style="display:block">71<small>/ 72</small></span></p>
+      <p style="margin-top:calc(var(--u)*2)">일부러 넣은 오류 72건 중 71건 탐지</p>
+      <div class="cols2" style="gap:calc(var(--u)*14);margin-top:calc(var(--u)*18)">
+        <div class="stat"><p class="v num" style="font-size:calc(var(--u)*48.4)">91<small>%</small></p><p class="l">판정 일치율</p></div>
+        <div class="stat"><p class="v num" style="font-size:calc(var(--u)*48.4)">99<small>%</small></p><p class="l">점수 차 1점 이내</p></div>
+      </div>
+      <p style="margin-top:calc(var(--u)*10)">수치·단위 검증 · 근거 없는 단정 차단</p>
+    </div>
+    <div class="panel card rv" style="--i:4">
+      <span class="n">03 · Azure PostgreSQL 17.11</span>
+      <p style="margin-top:calc(var(--u)*10)">2 vCPU · 4 GiB · SSD 32 GiB · 최근 24시간</p>
+      <div style="display:grid;gap:calc(var(--u)*12);margin-top:calc(var(--u)*16)">
+        <div class="meter-s"><span>CPU 평균</span><b>8.0%</b><span class="tr"><i style="--w:8"></i></span></div>
+        <div class="meter-s"><span>메모리 평균</span><b>59.5%</b><span class="tr"><i style="--w:59.5"></i></span></div>
+        <div class="meter-s"><span>스토리지 최대</span><b>19.2%</b><span class="tr"><i style="--w:19.2"></i></span></div>
+      </div>
+      <p style="margin-top:calc(var(--u)*12)">방화벽 · 계정 분리 · 암호화 · 백업 7일</p>
+      <p style="margin-top:calc(var(--u)*6);color:var(--cyan)">전환 시 → Private Endpoint · Zone HA</p>
+    </div>
+  </div>
+</div>
+<p class="src">모델 선정·오류 탐지 AR13·AR40 · 수락 평가 117/117 · DB 2026.11.25~26 관측</p>

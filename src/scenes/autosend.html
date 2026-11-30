@@ -1,0 +1,49 @@
+<!--
+steps: 3
+every: 2600
+-->
+<div class="pad">
+  <p class="k rv">04 · 시뮬레이션 · 자동 발송</p>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">보고서는 아무도 요청하지 않아도,<br><span class="hl">정해진 날 알아서 도착합니다.</span></h2>
+  <div class="send rv" style="--i:2">
+    <div class="send-col" data-step="0">
+      <span class="send-n">01</span>
+      <div class="send-ic">{{ICON:automate}}</div>
+      <b>Power Automate</b>
+      <p>예약된 일정에 실행</p>
+      <div class="chips" style="justify-content:center"><span class="ichip">일간</span><span class="ichip">주간</span><span class="ichip">월말</span></div>
+    </div>
+    <span class="send-arrow" data-step="1" aria-hidden="true"></span>
+    <div class="send-col wide" data-step="1">
+      <span class="send-n">02</span>
+      <div class="pdfs">
+        <img src="assets/media/rep_daily.webp" alt="일일 생산 보고서 PDF 첫 쪽" loading="lazy">
+        <img src="assets/media/rep_weekly.webp" alt="주간 생산 현황 보고서 PDF 첫 쪽" loading="lazy">
+        <img src="assets/media/rep_monthly.webp" alt="월말 생산 마감 보고서 PDF 첫 쪽" loading="lazy">
+      </div>
+      <b>{{ICON:powerbi}} Power BI → PDF</b>
+      <p>일일 생산 · 주간 현황 · 월말 마감</p>
+    </div>
+    <span class="send-arrow" data-step="2" aria-hidden="true"></span>
+    <div class="send-col" data-step="2">
+      <span class="send-n">03</span>
+      <div class="send-ic">{{ICON:sharepoint}}</div>
+      <b>SharePoint</b>
+      <ul class="tree mono"><li>1.daily</li><li>2.weekly</li><li>3.monthly</li></ul>
+    </div>
+    <span class="send-arrow" data-step="3" aria-hidden="true"></span>
+    <div class="send-col" data-step="3">
+      <span class="send-n">04</span>
+      <div class="teams-card">
+        <div class="tc-h">{{ICON:teams}}<b>FAB 운영 알림</b></div>
+        <p>일일 생산 보고서가 저장됐습니다.</p>
+        <p class="mono" style="color:var(--ink-3)">Daily_autoreport_113.pdf</p>
+        <span class="tc-btn">PDF 열기</span>
+      </div>
+      <b>Microsoft Teams</b>
+      <p>링크 한 번에 바로 열람</p>
+    </div>
+  </div>
+  <p class="sowhat rv" style="--i:3;margin-top:calc(var(--u)*22)"><span class="mono">SO WHAT</span>보고서를 만드는 일이 사라지고, 읽고 결정하는 일만 남습니다.</p>
+</div>
+<p class="src">실제 자동 발송 결과물 · 시뮬레이션 113~114일차 · 시나리오 B0</p>

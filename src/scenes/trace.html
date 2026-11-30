@@ -1,0 +1,28 @@
+<!--
+steps: 5
+every: 3600
+-->
+<div class="zoom" data-zoom aria-hidden="true">
+  <div class="zshot" data-only="0" data-w="1603" data-h="838" data-f0="0.08 0.56 0.9 0.42" data-h0="0.085 0.745 0.8 0.06"><div class="zin"><img src="assets/media/image12.webp" alt=""><i class="zhl"></i></div></div>
+  <div class="zshot" data-only="1" data-w="1584" data-h="836" data-f1="0.08 0.42 0.9 0.5" data-h1="0.655 0.6 0.19 0.055"><div class="zin"><img src="assets/media/image14.webp" alt=""><i class="zhl"></i></div></div>
+  <div class="zshot" data-only="2" data-w="1559" data-h="821" data-f2="0.08 0.42 0.9 0.5" data-h2="0.085 0.635 0.88 0.055"><div class="zin"><img src="assets/media/image17.webp" alt=""><i class="zhl"></i></div></div>
+  <div class="zshot" data-only="3" data-w="1559" data-h="821" data-f3="0.08 0.03 0.55 0.42" data-h3="0.08 0.115 0.3 0.065"><div class="zin"><img src="assets/media/image22.webp" alt=""><i class="zhl sig"></i></div></div>
+  <div class="zshot" data-only="4,5" data-w="1423" data-h="822" data-f4="0 0.05 1 0.95" data-h4="0.72 0.14 0.13 0.82" data-f5="0.1 0.08 0.8 0.32" data-h5="0.01 0.145 0.98 0.045"><div class="zin"><img src="assets/media/image23.webp" alt=""><i class="zhl sig"></i></div></div>
+</div>
+<div class="zscrim"></div>
+<div class="zhead">
+  <p class="k alert rv">03 · 추적 · Regular_Lot_7:355</p>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*16)">처음의 그 LOT, 왜 멈췄는지<br><span class="hl">용의자를 하나씩 지워 봅니다.</span></h2>
+</div>
+<div class="zcase" aria-hidden="true">
+  <span class="x" data-step="1">대기 시간</span>
+  <span class="x" data-step="2">반송 경로</span>
+  <span class="hit" data-step="3">장비 상태</span>
+</div>
+<div class="zcap" data-only="0"><span class="zn">01 · 가장 오래 걸리는 LOT은?</span><b>7번 제품의 355번 LOT</b><p>처리 중 LOT만 골라 처리 시간이 긴 순으로 정렬</p></div>
+<div class="zcap" data-only="1"><span class="zn">02 · 줄 서서 기다렸나?</span><b>170단계 · 대기 2분, 처리 3일 2시간</b><p>대기는 짧다 → 기다린 게 원인이 아니다</p><span class="verdict" style="border:1px solid var(--line-2);color:var(--ink-3);text-decoration:line-through">대기 아님</span></div>
+<div class="zcap" data-only="2"><span class="zn">03 · 오는 길이 막혔나?</span><b>OHT 187번 · 픽업 45초 · 반송 1분 · 정체 11초</b><p>반송은 지연 없이 끝났다</p><span class="verdict" style="border:1px solid var(--line-2);color:var(--ink-3);text-decoration:line-through">반송 아님</span></div>
+<div class="zcap" data-only="3"><span class="zn">04 · 장비가 멈췄나?</span><b>TF_FE_131 · 005 — <span class="hl-sig">비정기 고장으로 다운</span></b><p>이 LOT을 처리하던 장비가 멈춰 있다</p><span class="verdict" style="background:var(--signal);color:var(--void)">용의자</span></div>
+<div class="zcap" data-only="4"><span class="zn">05 · 평소와 비교하면?</span><b>평소 1시간 30분 내외 ↔ 이 LOT은 3일 이상</b><p>같은 장비가 처리한 다른 LOT의 소요 시간과 비교</p></div>
+<div class="zcap" data-only="5" style="border-color:var(--signal)"><span class="zn" style="color:var(--signal)">CAUSE IDENTIFIED</span><b style="font-size:calc(var(--u)*52)">원인: 장비 비정기 고장</b><p>대시보드 화면 5개를 오가며 찾은 답</p></div>
+<div class="zsteps"><button type="button" data-goto="0">1</button><button type="button" data-goto="1">2</button><button type="button" data-goto="2">3</button><button type="button" data-goto="3">4</button><button type="button" data-goto="4">5</button><button type="button" data-goto="5">!</button></div>

@@ -1,0 +1,32 @@
+<svg font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-weight="430" data-d-component="svg" fill="currentColor" style="color:rgb(26, 28, 31)" viewBox="0 0 720 365" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect x="12" y="8" width="696" height="55" rx="6" fill="#8491a5" fill-opacity=".13" stroke="#8491a5" />
+  <text x="360" y="29" font-size="14" font-weight="bold" text-anchor="middle" fill="currentColor">Business &amp; Data Analysis</text>
+  <text x="360" y="48" font-size="12" text-anchor="middle" fill="currentColor">이나경 · 요구사항 / 비용 분석 / ECO / BI</text>
+  <path d="M360 63 V78 M124 78 H596 M124 78 V92 M360 78 V92 M596 78 V92" stroke="currentColor" stroke-opacity=".35" fill="none" />
+  <rect x="12" y="92" width="224" height="72" rx="6" fill="#3976c5" fill-opacity=".10" stroke="#3976c5" />
+  <text x="124" y="110" font-size="11.5" text-anchor="middle" fill="#3976c5">Web Application</text>
+  <text x="124" y="132" font-size="15" font-weight="bold" text-anchor="middle" fill="currentColor">김이레</text>
+  <text x="124" y="151" font-size="11.5" text-anchor="middle" fill="currentColor">공정 모니터링 대시보드</text>
+  <rect x="248" y="92" width="224" height="72" rx="6" fill="#3976c5" fill-opacity=".10" stroke="#3976c5" />
+  <text x="360" y="110" font-size="11.5" text-anchor="middle" fill="#3976c5">Mobile Application &amp; API</text>
+  <text x="360" y="132" font-size="15" font-weight="bold" text-anchor="middle" fill="currentColor">이지훈</text>
+  <text x="360" y="151" font-size="11.5" text-anchor="middle" fill="currentColor">현장 장애 대응 앱 및 백엔드</text>
+  <rect x="484" y="92" width="224" height="72" rx="6" fill="#3976c5" fill-opacity=".10" stroke="#3976c5" />
+  <text x="596" y="110" font-size="11.5" text-anchor="middle" fill="#3976c5">3D Visualization &amp; Media</text>
+  <text x="596" y="132" font-size="15" font-weight="bold" text-anchor="middle" fill="currentColor">최형찬</text>
+  <text x="596" y="151" font-size="11.5" text-anchor="middle" fill="currentColor">Unity 3D 배치도 및 영상 편집</text>
+  <path d="M124 164 V179 H596 V164 M360 164 V179 M183 179 V194 M537 179 V194" stroke="currentColor" stroke-opacity=".35" fill="none" />
+  <rect x="12" y="194" width="342" height="70" rx="6" fill="#9870c5" fill-opacity=".10" stroke="#9870c5" />
+  <text x="183" y="213" font-size="12" text-anchor="middle" fill="#9870c5">Machine Learning</text>
+  <text x="183" y="235" font-size="15" font-weight="bold" text-anchor="middle" fill="currentColor">김지수</text>
+  <text x="183" y="252" font-size="12" text-anchor="middle" fill="currentColor">ML 모델 서빙 및 추론 데이터</text>
+  <rect x="366" y="194" width="342" height="70" rx="6" fill="#9870c5" fill-opacity=".10" stroke="#9870c5" />
+  <text x="537" y="213" font-size="12" text-anchor="middle" fill="#9870c5">Agentic AI</text>
+  <text x="537" y="235" font-size="15" font-weight="bold" text-anchor="middle" fill="currentColor">김창연</text>
+  <text x="537" y="252" font-size="12" text-anchor="middle" fill="currentColor">Agentic RAG 및 AI 분석</text>
+  <path d="M183 264 V280 H537 V264 M360 280 V296" stroke="currentColor" stroke-opacity=".35" fill="none" />
+  <rect x="12" y="296" width="696" height="65" rx="6" fill="#15978c" fill-opacity=".10" stroke="#15978c" />
+  <text x="360" y="314" font-size="13" font-weight="bold" text-anchor="middle" fill="#15978c">Data Platform &amp; Cloud Infrastructure</text>
+  <text x="360" y="335" font-size="15" font-weight="bold" text-anchor="middle" fill="currentColor">박준용</text>
+  <text x="360" y="350" font-size="11.5" text-anchor="middle" fill="currentColor">Simulator / Kafka / Flink / PostgreSQL / ACR / AKS</text>
+</svg>

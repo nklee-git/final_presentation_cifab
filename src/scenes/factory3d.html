@@ -1,0 +1,21 @@
+<div class="pad">
+  <p class="k rv">03 · 추적 · 가상 공장</p>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">먼저, 공장 하나를 통째로<br><span class="hl">가상으로 만들었습니다.</span></h2>
+  <div class="stack-sm" style="flex:1;min-height:0;display:grid;grid-template-columns:1fr calc(var(--u)*340);gap:calc(var(--u)*36);margin-top:calc(var(--u)*24)">
+    <div class="fabmap rv" style="--i:2" role="img" aria-label="위에서 내려다본 가상 FAB: 장비 베이 8개와 레일을 따라 움직이는 OHT 반송 차량, 이상 장비는 주황·빨강으로 표시">
+      <canvas data-fab></canvas>
+      <div class="legend" style="position:absolute;left:calc(var(--u)*20);bottom:calc(var(--u)*16)">
+        <span><i style="background:#3CDBE9"></i>OHT 반송 차량</span><span><i style="background:rgba(169,190,198,.6)"></i>장비</span><span><i style="background:#F5B841"></i>주의</span><span><i style="background:#FF6B5E"></i>고장</span>
+      </div>
+      <span class="chip" style="position:absolute;right:calc(var(--u)*18);top:calc(var(--u)*16)">실제 시연 · Unity 3D 영상</span>
+    </div>
+    <div style="display:grid;gap:calc(var(--u)*12);align-content:center">
+      <div class="stat rv" style="--i:3"><p class="v num">300×150<small>m</small></p><p class="l">공장 크기</p></div>
+      <div class="stat rv" style="--i:4"><p class="v num"><span data-count="1045" data-delay="700">1,045</span><small>대</small></p><p class="l">장비</p></div>
+      <div class="stat rv" style="--i:5"><p class="v num">200<small>대 · 11km</small></p><p class="l">OHT 차량 · 레일</p></div>
+      <div class="stat rv" style="--i:6"><p class="v num">약 1,175<small>LOT</small></p><p class="l">공장 안 재공(WIP)</p></div>
+      <div class="stat rv" style="--i:7"><p class="v num hl">약 117만<small>건/일</small></p><p class="l">Kafka로 흐르는 이벤트</p></div>
+    </div>
+  </div>
+</div>
+<p class="src">Unity 3D · Kafka 실시간 이벤트(시뮬레이터 생성) · 웹 Overview &gt; 3D 보기 · 위 그림은 구조를 단순화한 모식도</p>

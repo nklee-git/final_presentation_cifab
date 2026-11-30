@@ -1,0 +1,71 @@
+<svg font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-weight="430" data-d-component="svg" fill="currentColor" style="color:rgb(26, 28, 31)" viewBox="0 0 800 358" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect x="156" y="35" width="127" height="292" fill="currentColor" opacity="0.035" />
+  <text x="219.5" y="22" text-anchor="middle" font-size="12" fill="currentColor">10/29~11/04</text>
+  <rect x="283" y="35" width="127" height="292" fill="currentColor" opacity="0.065" />
+  <text x="346.5" y="22" text-anchor="middle" font-size="12" fill="currentColor">11/05~11/11</text>
+  <rect x="410" y="35" width="127" height="292" fill="currentColor" opacity="0.035" />
+  <text x="473.5" y="22" text-anchor="middle" font-size="12" fill="currentColor">11/12~11/18</text>
+  <rect x="537" y="35" width="127" height="292" fill="currentColor" opacity="0.065" />
+  <text x="600.5" y="22" text-anchor="middle" font-size="12" fill="currentColor">11/19~11/26</text>
+  <rect x="664" y="35" width="127" height="292" fill="currentColor" opacity="0.035" />
+  <text x="727.5" y="22" text-anchor="middle" font-size="12" fill="currentColor">11/27~12/01</text>
+  <text x="5" y="51" font-size="13" font-weight="bold" fill="currentColor">김이레</text>
+  <text x="5" y="66" font-size="10.5" fill="currentColor" opacity=".65">Frontend</text>
+  <rect x="158" y="40" width="123" height="30" rx="3" fill="#64748b" />
+  <rect x="285" y="40" width="123" height="30" rx="3" fill="#3976c5" />
+  <rect x="412" y="40" width="250" height="30" rx="3" fill="#15978c" />
+  <text x="219.5" y="59" text-anchor="middle" font-size="11.5" fill="#ffffff">지표 설계</text>
+  <text x="346.5" y="59" text-anchor="middle" font-size="11.5" fill="#ffffff">대시보드 개발</text>
+  <text x="537" y="59" text-anchor="middle" font-size="12" fill="#ffffff">UI/UX 고도화</text>
+  <text x="5" y="93" font-size="13" font-weight="bold" fill="currentColor">김지수</text>
+  <text x="5" y="108" font-size="10.5" fill="currentColor" opacity=".65">Machine Learning</text>
+  <rect x="158" y="82" width="123" height="30" rx="3" fill="#64748b" />
+  <rect x="285" y="82" width="123" height="30" rx="3" fill="#3976c5" />
+  <rect x="412" y="82" width="250" height="30" rx="3" fill="#15978c" />
+  <text x="219.5" y="101" text-anchor="middle" font-size="11.5" fill="#ffffff">모델 서빙</text>
+  <text x="346.5" y="101" text-anchor="middle" font-size="11.5" fill="#ffffff">합성 데이터 생성</text>
+  <text x="537" y="101" text-anchor="middle" font-size="12" fill="#ffffff">ML 분석 및 검증</text>
+  <text x="5" y="135" font-size="13" font-weight="bold" fill="currentColor">김창연</text>
+  <text x="5" y="150" font-size="10.5" fill="currentColor" opacity=".65">Agentic AI</text>
+  <rect x="158" y="124" width="123" height="30" rx="3" fill="#64748b" />
+  <rect x="285" y="124" width="123" height="30" rx="3" fill="#3976c5" />
+  <rect x="412" y="124" width="250" height="30" rx="3" fill="#15978c" />
+  <text x="219.5" y="143" text-anchor="middle" font-size="11.5" fill="#ffffff">RAG 설계</text>
+  <text x="346.5" y="143" text-anchor="middle" font-size="11.5" fill="#ffffff">Agentic RAG 개발</text>
+  <text x="537" y="143" text-anchor="middle" font-size="12" fill="#ffffff">데이터 연동 및 통합</text>
+  <text x="5" y="177" font-size="13" font-weight="bold" fill="currentColor">박준용</text>
+  <text x="5" y="192" font-size="10.5" fill="currentColor" opacity=".65">Data Platform</text>
+  <rect x="158" y="166" width="123" height="30" rx="3" fill="#64748b" />
+  <rect x="285" y="166" width="123" height="30" rx="3" fill="#3976c5" />
+  <rect x="412" y="166" width="250" height="30" rx="3" fill="#15978c" />
+  <text x="219.5" y="185" text-anchor="middle" font-size="11.5" fill="#ffffff">아키텍처 설계</text>
+  <text x="346.5" y="185" text-anchor="middle" font-size="11.5" fill="#ffffff">시뮬레이터 개발</text>
+  <text x="537" y="185" text-anchor="middle" font-size="12" fill="#ffffff">서비스 통합 및 AKS 배포</text>
+  <text x="5" y="219" font-size="13" font-weight="bold" fill="currentColor">이나경</text>
+  <text x="5" y="234" font-size="10.5" fill="currentColor" opacity=".65">Business Analysis</text>
+  <rect x="158" y="208" width="123" height="30" rx="3" fill="#64748b" />
+  <rect x="285" y="208" width="123" height="30" rx="3" fill="#3976c5" />
+  <rect x="412" y="208" width="250" height="30" rx="3" fill="#15978c" />
+  <text x="219.5" y="227" text-anchor="middle" font-size="11.5" fill="#ffffff">요구사항 분석</text>
+  <text x="346.5" y="227" text-anchor="middle" font-size="11.5" fill="#ffffff">비용계산 엔진</text>
+  <text x="537" y="227" text-anchor="middle" font-size="12" fill="#ffffff">비용 검증 및 BI</text>
+  <text x="5" y="261" font-size="13" font-weight="bold" fill="currentColor">이지훈</text>
+  <text x="5" y="276" font-size="10.5" fill="currentColor" opacity=".65">Backend &amp; Mobile</text>
+  <rect x="158" y="250" width="123" height="30" rx="3" fill="#64748b" />
+  <rect x="285" y="250" width="123" height="30" rx="3" fill="#3976c5" />
+  <rect x="412" y="250" width="250" height="30" rx="3" fill="#15978c" />
+  <text x="219.5" y="269" text-anchor="middle" font-size="11.5" fill="#ffffff">앱·API 설계</text>
+  <text x="346.5" y="269" text-anchor="middle" font-size="11.5" fill="#ffffff">iOS 및 API 개발</text>
+  <text x="537" y="269" text-anchor="middle" font-size="12" fill="#ffffff">클라우드 이식·앱 연동</text>
+  <text x="5" y="303" font-size="13" font-weight="bold" fill="currentColor">최형찬</text>
+  <text x="5" y="318" font-size="10.5" fill="currentColor" opacity=".65">3D Visualization &amp; Media</text>
+  <rect x="158" y="292" width="377" height="30" rx="3" fill="#3976c5" />
+  <text x="346.5" y="311" text-anchor="middle" font-size="12" fill="#ffffff">Unity 기반 FAB 3D 배치도 제작</text>
+  <rect x="539" y="292" width="123" height="30" rx="3" fill="#15978c" />
+  <text x="600.5" y="311" text-anchor="middle" font-size="11.5" fill="#ffffff">영상 제작·편집</text>
+  <rect x="666" y="40" width="123" height="282" rx="4" fill="#9870c5" />
+  <text x="727.5" y="168" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">최종 발표</text>
+  <text x="727.5" y="187" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">준비</text>
+  <text x="727.5" y="211" text-anchor="middle" font-size="11" fill="#ffffff">전원 공통</text>
+  <text x="789" y="346" text-anchor="end" font-size="11" fill="currentColor">◆ 12/01 프로젝트 종료</text>
+</svg>
