@@ -1,0 +1,43 @@
+/* Team-wide cinematic language: zoom, zscrim, zhead, zcap, zsteps are shared with Overview / Trace / Report. */
+.guided-demo.cinematic-demo {position:absolute;inset:0;overflow:hidden}
+.cinematic-demo .gd-viewport {background:#DDE5E9}
+.cinematic-demo .gd-plane {width:100%;height:100%;transform-origin:0 0}
+.cinematic-demo .gd-plane video {display:block;width:100%;height:100%;object-fit:fill}
+.cinematic-demo .gd-highlight[hidden],.cinematic-demo .gd-intro[hidden] {display:none!important}
+.cinematic-demo .gd-highlight {pointer-events:none}
+.cinematic-demo .gd-highlight:not([hidden]) {opacity:1}
+.cinematic-demo .zhead {pointer-events:none;z-index:3}
+.cinematic-demo .zhead h2 {font-size:calc(var(--u)*61);max-width:calc(var(--u)*1400)}
+.cinematic-demo .gd-caption {z-index:4;max-width:calc(var(--u)*700);width:max-content;pointer-events:none}
+.cinematic-demo .gd-caption b {font-size:calc(var(--u)*38)}
+.cinematic-demo .gd-caption p {font-size:calc(var(--u)*23)}
+.cinematic-demo .gd-caption.is-signal {border-color:var(--signal)}
+.cinematic-demo .gd-caption.is-signal .zn {color:var(--signal)}
+.cinematic-demo .gd-steps {z-index:5;gap:calc(var(--u)*7);bottom:calc(var(--u)*60);right:calc(var(--u)*80)}
+.cinematic-demo .gd-steps button {min-width:24px;min-height:24px;width:calc(var(--u)*38);height:calc(var(--u)*38);font-size:calc(var(--u)*15)}
+.cinematic-demo .gd-watermark {position:absolute;z-index:4;right:calc(var(--u)*80);top:calc(var(--u)*48);font-size:calc(var(--u)*16);color:var(--ink-2);border:1px solid var(--line);background:rgba(4,8,12,.78);padding:calc(var(--u)*8) calc(var(--u)*13);border-radius:99px;pointer-events:none}
+.cinematic-demo .gd-footer {position:absolute;z-index:6;left:calc(var(--u)*80);right:calc(var(--u)*80);bottom:calc(var(--u)*8);display:flex;align-items:center;gap:calc(var(--u)*10);padding:calc(var(--u)*5) calc(var(--u)*9);background:rgba(6,18,26,.91);border:1px solid var(--line);border-radius:calc(var(--u)*9);transition:opacity .25s;white-space:nowrap;max-width:calc(var(--u)*710)}
+.cinematic-demo .gd-footer button {border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font-size:calc(var(--u)*16);padding:calc(var(--u)*4) calc(var(--u)*8);cursor:pointer}
+.cinematic-demo .gd-footer input {flex:1;min-width:calc(var(--u)*70);accent-color:var(--cyan)}
+.cinematic-demo .gd-time {font-size:calc(var(--u)*15);color:var(--ink-2)}
+.cinematic-demo .gd-status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.present:not(.hud-on) .cinematic-demo .gd-footer:not(:focus-within) {opacity:0;pointer-events:none}
+.cinematic-demo .gd-intro {position:absolute;inset:0;z-index:2;padding:calc(var(--u)*270) calc(var(--u)*96) calc(var(--u)*175);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*22);background:radial-gradient(ellipse at 85% 25%,#123b48,transparent 60%),var(--void)}
+.cinematic-demo .gd-intro-policies {gap:calc(var(--u)*14)}
+.cinematic-demo .gd-intro-policies .card {padding:calc(var(--u)*22)}
+.cinematic-demo .gd-intro-policies h3 {margin:calc(var(--u)*7) 0 0;font-size:calc(var(--u)*36)}
+.cinematic-demo .gd-intro .p-s {margin:0}
+.cinematic-demo.is-intro .gd-caption {visibility:hidden}
+.cinematic-demo.is-intro .gd-watermark {visibility:hidden}
+@media(prefers-reduced-motion:reduce){.cinematic-demo .gd-plane,.cinematic-demo .gd-caption{transition:none!important}}
+.pv-meta {flex-wrap:wrap;gap:8px 12px}
+.pv-meta .pv-clock {margin-left:auto}
+.pv-meta button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+.pv-notes {white-space:pre-wrap;overflow-wrap:break-word;font-size:var(--pv-size,28px);line-height:1.6}
+.pv-notes:focus {outline:1px solid var(--cyan)}
+.pv-cue {display:block;color:var(--cyan);font-size:.62em;margin-bottom:.8em;white-space:normal}
+.presenter-view.pv-prompter {grid-template-rows:auto minmax(0,1fr);grid-template-columns:1fr;gap:12px}
+.pv-prompter .pv-cur,.pv-prompter .pv-next {display:none!important}
+.pv-prompter .pv-notes {padding:clamp(16px,4vw,64px);border:0;background:#000;color:#fff}
+.pv-mirrored .pv-notes {transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.gd-plane{transition:none}}

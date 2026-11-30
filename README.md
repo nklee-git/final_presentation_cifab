@@ -58,6 +58,50 @@ python tools/build.py          # index.html 생성
 - `{{LOGO:samsung:Samsung}}` — 회사 로고 (`assets/logos/`)
 - 파일 맨 위 `<!-- steps: 3 -->` — 발표 중 → 키로 넘기는 단계 수
 
+
+## FAB Agent AI / FAB-timize 시연
+
+담당 장면은 세 개입니다: `agent` 소개 → `agent-demo` (실제 녹화) → 기존 ACT 04 및 BM/PM 설명 → `fabtimize-demo` (정책 소개 + 모의 시연). 팀원 장면의 순서는 보존합니다.
+
+| 장면 ID | 영상 파일 | 길이 / 단계 |
+|---|---|---|
+| `agent-demo` | `assets/video/fab-agent-ai.mp4` | 2:49.8 / 13단계 |
+| `fabtimize-demo` | `assets/video/fab-timize.mp4` | 1:10.9 / 소개 포함 8단계 |
+
+- 영상 원본은 재인코딩하지 않습니다. 팀의 Overview/Trace/Report와 동일한 전체 화면 확대, 어두운 스크림, 강조 영역과 이동하는 설명 카드, 하단 원형 단계 버튼을 사용합니다. 방향키로 다음 설명 단계와 실제 프레임으로 이동(일시정지)하며, V로 연속 재생하면 시간에 맞춰 설명·확대 영역·대본이 따라갑니다.
+- 단계 정보·확대 대상·대본: `data/demo-cues.json`. 타임코드는 녹화 화면을 표본 확인해 지정한 설명 기준입니다. 영상과 타이밍을 맞추려면 일시정지 또는 단계 이동을 활용합니다.
+- 발표자 노트: `data/demo-notes.json`; 영상 장면에서는 현재 단계의 cue 대본을 우선 표시합니다.
+- FAB-timize는 발표용 모의 실행과 예시 결과로 명시하며, 뒤의 실제 A/B 보고서와 구분합니다.
+
+### 발표/프롬프터
+| 키 | 동작 |
+|---|---|
+| G | 청중 화면에서 별도 발표자 창 열기 |
+| V | 영상 재생 / 일시정지 |
+| R | 영상 처음으로 (정지 상태) |
+| Z | 현재 단계 확대·강조 / 전체 화면 영상 |
+| ← / →, PgUp / PgDn | 설명 단계 우선 이동 |
+| Shift+← / Shift+→ | 설명 단계를 건너뛰고 이전/다음 장면 |
+| T (발표자 창) | 대본 전용 / 현재·다음 미리보기 전환 |
+| + / − (발표자 창) | 대본 크기 조절 |
+| ↑ / ↓ (발표자 창) | 대본 스크롤 |
+| M (발표자 창) | 대본 좌우 반전 (반사형 프롬프터용, 기본 해제) |
+| F | 현재 창 전체 화면 |
+
+Windows에서 Win+P → 확장. 청중 화면에서 P → G, 새 창을 프롬프트 모니터에 이동한 뒤 F. 팝업 차단 시 허용. 단계·영상 시간은 청중 화면과 발표자 창 사이에서 동기화되며, 별도 창의 방향키와 영상 버튼도 청중 화면을 조작합니다. 발표자 미리보기는 영상 대신 자리표시를 사용하여 중복 재생을 방지합니다. 실제 발표 PC의 모니터 배치·리모컨·팝업·전체 화면은 사전 리허설에서 확인합니다.
+
+### 검증 / 오프라인
+```bash
+python tools/prepare_demo_media.py --check
+python tools/gen_appendix.py
+python tools/build.py
+node --check src/app.js
+node --check src/demo.js
+python -m pip install playwright
+python tools/check_demo_playback.py
+```
+오프라인 백업에서는 생성된 index.html과 assets/video/를 같은 폴더 구조에 둡니다. 기존 폰트 CDN이 차단되면 시스템 글꼴을 사용합니다. 원본 두 영상 해시 검증과 브라우저 테스트는 PR CI에 기록합니다.
+
 ## 출처
 - 회사 로고: Wikimedia Commons (`assets/logos/SOURCES.md`)
 - 수치·연구 출처는 각 장면 하단 SOURCE 줄에 적혀 있습니다.
