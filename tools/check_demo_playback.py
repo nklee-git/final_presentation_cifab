@@ -54,6 +54,60 @@ class Handler(SimpleHTTPRequestHandler):
             # Chrome cancels previous range requests during seeking.
             pass
 
+REPORT = ROOT / "review-output"
+REPORT.mkdir(exist_ok=True)
+def check_layout(page, sid, cue, focus):
+    result=page.locator("#"+sid).evaluate("""(s,args)=>{
+      const [cue,focus]=args, q=x=>s.querySelector(x), B=e=>e.getBoundingClientRect();
+      const stage=B(q('.stage')), area=B(q('[data-demo-viewport]'));
+      const card=B(q('[data-demo-card]')),head=B(q('.zhead')),dots=B(q('.gd-steps')),ctrl=B(q('.gd-footer'));
+      const plane=B(q('[data-demo-plane]')),hl=q('[data-demo-highlight]');
+      const sep=(a,b)=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1;
+      const within=(a,b,t=2)=>a.left>=b.left-t&&a.top>=b.top-t&&a.right<=b.right+t&&a.bottom<=b.bottom+t;
+      const valid=within(area,stage)&&within(card,stage)&&within(dots,stage)&&within(ctrl,stage)&&within(head,stage)
+          &&[head,card,dots,ctrl].every(x=>sep(area,x))&&[dots,ctrl].every(x=>sep(card,x))&&sep(dots,ctrl);
+      const hud=document.querySelector('.hud-bar'), hudBox=hud?B(hud):null;
+      const hudSafe=!hudBox||[area,card,dots,ctrl].every(x=>sep(x,hudBox));
+      const b=q('[data-demo-card]');
+      const noClip=b.scrollHeight<=b.clientHeight+2&&b.scrollWidth<=b.clientWidth+2;
+      const focusBox=cue.focus||cue.box;
+      const mapBox=f=>({left:plane.left+f[0]*plane.width,top:plane.top+f[1]*plane.height,right:plane.left+(f[0]+f[2])*plane.width,bottom:plane.top+(f[1]+f[3])*plane.height});
+      const exact=focus?(!hl.hidden&&within(B(hl),area)&&within(mapBox(focusBox),area)&&within(mapBox(cue.box),area)):(hl.hidden&&within(plane,area));
+      const h2=q('.zhead h2'),range=document.createRange();range.selectNodeContents(h2);
+      const titleFits=within(range.getBoundingClientRect(),head,3);
+      return {valid,noClip,exact,titleFits,hudSafe,focusState:q('[data-demo-frame]').dataset.focusState,stage:[stage.width,stage.height],video:[area.width,area.height],card:[card.width,card.height],cardScroll:b.scrollHeight,cardClient:b.clientHeight};
+    }""",[cue,focus])
+    assert all(result[k] for k in ("valid","noClip","exact","titleFits","hudSafe")), f"{sid} {cue['at']}: {result}"
+def audit_team(page,jump):
+    import json
+    ids=page.locator(".scene:not([data-hidden])").evaluate_all("(xs)=>xs.filter(x=>x.querySelector('[data-zoom]')).map(x=>({id:x.id,steps:Number(x.dataset.steps||0)}))")
+    records=[]
+    for item in ids:
+        sid=item["id"]
+        jump(sid)
+        for i in range(item["steps"]+1):
+            # The current team scene owns its own layout; audit without changing its source.
+            page.wait_for_function("([id,i])=>Number(document.querySelector('#'+id).dataset.curstep||0)===i",arg=[sid,i],timeout=15000)
+            rec=page.locator("#"+sid).evaluate("""(s,i)=>{
+              const B=e=>e.getBoundingClientRect(), st=B(s.querySelector('.stage'));
+              const active=e=>!e.dataset.only||e.dataset.only.split(',').map(Number).includes(i);
+              const shot=[...s.querySelectorAll('.zshot')].find(active);
+              const h=shot?.querySelector('.zhl.on'),cap=[...s.querySelectorAll('.zcap')].find(active);
+              const head=[...s.querySelectorAll('.zhead')].find(active),dots=s.querySelector('.zsteps');
+              const intersect=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+              const within=(r)=>r.left>=st.left-2&&r.right<=st.right+2&&r.top>=st.top-2&&r.bottom<=st.bottom+2;
+              const r=h?B(h):null, c=cap?B(cap):null;
+              return {id:s.id,step:i,highlight:!!h,highlightClipped:r?!within(r):false,captionOverlap:r&&c?Math.round(intersect(r,c)):0,headerOverlap:r&&head?Math.round(intersect(r,B(head))):0,controlsOverlap:r&&dots?Math.round(intersect(r,B(dots))):0,captionClipped:c?!within(c):false};
+            }""",i)
+            records.append(rec)
+            if i==0 or i==item["steps"] or rec["captionOverlap"]>0 or rec["highlightClipped"]:
+                page.locator("#"+sid+" .stage").screenshot(path=str(REPORT/("team-"+sid+"-"+str(i)+".png")))
+            if i<item["steps"]:page.keyboard.press("ArrowRight")
+    (REPORT/"team-layout-audit.json").write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
+    issues=[r for r in records if any(r[k] for k in ("highlightClipped","captionOverlap","headerOverlap","controlsOverlap","captionClipped"))]
+    print(f"AUDIT team zoom scenes {len(ids)} / {len(records)} steps; {len(issues)} geometry warnings (not content changes)",flush=True)
+    for r in issues:print("TEAM_AUDIT "+json.dumps(r,ensure_ascii=False),flush=True)
+
 def main():
     import json
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(ROOT)))
@@ -138,32 +192,30 @@ def main():
                     expect_cue(i)
                     assert video.evaluate("(v)=>v.paused")
                     if c["box"]:
-                        assert scene.locator("[data-demo-highlight]").is_visible()
+                        page.wait_for_function("(id)=>document.querySelector('#'+id+' [data-demo-frame]').dataset.focusState==='verified-frame'",arg=sid,timeout=15000)
+                    check_layout(page,sid,c,focus=bool(c["box"]))
+                    # Capture every selected frame for review.
+                    scene.locator(".stage").screenshot(path=str(REPORT / (sid+"-"+str(i).zfill(2)+".png")))
                 zoom=scene.locator('[data-demo-action="zoom"]')
                 page.keyboard.press("z")
                 assert zoom.get_attribute("aria-pressed")=="false"
                 assert scene.locator("[data-demo-highlight]").is_hidden()
                 page.keyboard.press("z")
                 assert zoom.get_attribute("aria-pressed")=="true"
+                check_layout(page,sid,cues[sid][-1],focus=True)
                 # Ensure playback advances cue and prompter automatically.
                 target=next(i for i,c in enumerate(cues[sid]) if c["at"]>0)
                 scene.locator(f'[data-demo-chapter="{target-1}"]').click()
                 video.evaluate("(v)=>{v.currentTime="+str(cues[sid][target]["at"]-.3)+";}")
                 page.keyboard.press("v")
                 popup.wait_for_function("(t)=>document.querySelector('.pv-cue')?.textContent.startsWith(t)",arg=cues[sid][target]["title"],timeout=15000)
+                # Continuous playback remains unzoomed, including when the cue changes.
+                check_layout(page, sid, cues[sid][target], focus=False)
+                page.wait_for_function("([id,t])=>document.querySelector('#'+id+' video').currentTime>t+1.0",arg=[sid,cues[sid][target]["at"]],timeout=15000)
                 page.keyboard.press("v")
                 assert video.evaluate("(v)=>v.paused")
-                # Team-style stage: video covers the complete stage; floating caption and dots, no sidebar.
-                bounds=scene.locator(".gd-viewport").bounding_box()
-                stage=scene.locator(".stage").bounding_box()
-                card=scene.locator("[data-demo-card]").bounding_box()
-                assert abs(bounds["width"]-stage["width"])<2 and abs(bounds["height"]-stage["height"])<2
-                assert scene.locator(".gd-rail").count()==0
-                assert scene.locator(".zhead").count()==1 and scene.locator(".zscrim").count()==1
-                assert scene.locator(".zsteps button").count()==len(cues[sid])
-                assert card["width"]<stage["width"]*.53
-                assert card["x"]>=stage["x"] and card["x"]+card["width"]<=stage["x"]+stage["width"]+2
-                assert card["y"]>=stage["y"] and card["y"]+card["height"]<=stage["y"]+stage["height"]+2
+                # Safe bands: never overlap the actual video with text, dots or controls.
+                check_layout(page, sid, cues[sid][target], focus=False)
                 # Next scene bypass and previous enters last chapter.
                 page.keyboard.press("v")
                 popup.keyboard.press("Shift+ArrowRight")
@@ -173,6 +225,21 @@ def main():
                 page.wait_for_selector("#"+sid+".is-current",state="attached")
                 expect_cue(len(cues[sid])-1)
                 print(f"PASS {sid}: real frames, {len(cues[sid])} chapters, focus, playback, remote prompter sync, navigation",flush=True)
+            # Revisit all 21 stages at two additional audience viewport sizes.
+            for width,height in [(1280,720),(1920,1080)]:
+                page.set_viewport_size({"width":width,"height":height})
+                for sid in cues:
+                    jump(sid)
+                    scene=page.locator("#"+sid)
+                    for i,c in enumerate(cues[sid]):
+                        scene.locator(f'[data-demo-chapter="{i}"]').click()
+                        page.wait_for_function("([id,t])=>{const v=document.querySelector('#'+id+' video');return !v.seeking&&Math.abs(v.currentTime-Math.max(0,t))<.3;}",arg=[sid,c["at"]],timeout=15000)
+                        if c["box"]:
+                            page.wait_for_function("(id)=>document.querySelector('#'+id+' [data-demo-frame]').dataset.focusState==='verified-frame'",arg=sid,timeout=15000)
+                        check_layout(page,sid,c,focus=bool(c["box"]))
+                print(f"PASS all {sum(len(c) for c in cues.values())} cue layouts at {width}x{height}",flush=True)
+            page.set_viewport_size({"width":1600,"height":900})
+            audit_team(page,jump)
             page.keyboard.press("p")
             assert not page.locator("body").evaluate("(b)=>b.classList.contains('present')")
             assert not errors, f"JS errors: {errors}"
