@@ -16,6 +16,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = {s["n"]: s for s in json.load(open(os.path.join(ROOT, "data", "slides.json"), encoding="utf-8"))}
 VIDEO_SRC = os.environ.get("SIFAB_VIDEO", "assets/video/opening.mp4")
 
+# 시연 영상 누락 상태로 Pages에 배포되지 않도록 사전 검증.
+for demo_name in ("fab-agent-ai.mp4", "fab-timize.mp4"):
+    demo_path = os.path.join(ROOT, "assets", "video", demo_name)
+    if not os.path.isfile(demo_path) or os.path.getsize(demo_path) < 1024:
+        raise SystemExit(f"필수 시연 영상 누락: assets/video/{demo_name}")
+    with open(demo_path, "rb") as demo_file:
+        if demo_file.read(8)[4:8] != b"ftyp":
+            raise SystemExit(f"올바른 MP4 파일이 아닙니다: assets/video/{demo_name}")
+
 # 막(ACT): (id, 번호, 제목, 한 줄, 상단 바 짧은 이름)
 ACTS = [
     ("open", "00", "콜드 오픈", "", ""),
