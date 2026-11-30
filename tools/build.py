@@ -63,8 +63,7 @@ SCENES = [
     ("agent-demo", "demo", "FAB Agent AI 실제 시연", []),
     ("act-future", "future", "ACT 04", []),
     ("bmpm", "future", "BM vs PM", [29, 30, 31]),
-    ("fabtimize", "future", "FAB-timize 정책 비교", [33]),
-    ("fabtimize-demo", "future", "FAB-timize 화면 시연", []),
+    ("fabtimize-demo", "future", "FAB-timize 정책 비교 및 화면 시연", [33]),
     ("result", "future", "+62 LOT", [32]),
     ("report", "future", "보고서로 결정", [33]),
     ("autosend", "future", "보고서 자동 발송", [34, 35]),
@@ -223,10 +222,13 @@ import base64
 
 # 한 파일로 묶기: CSS·JS·장면 이미지를 index.html 안에 넣어, 어디서 열어도(더블클릭, 앱 미리보기, 메일 첨부) 깨지지 않게 한다.
 css = open(os.path.join(ROOT, "src", "style.css"), encoding="utf-8").read()
-for extra in ("scenes.css", "scenes2.css", "scenes3.css", "scenes4.css"):
+for extra in ("scenes.css", "scenes2.css", "scenes3.css", "scenes4.css", "demo.css"):
     if os.path.exists(os.path.join(ROOT, "src", extra)):
         css += "\n" + open(os.path.join(ROOT, "src", extra), encoding="utf-8").read()
-js = open(os.path.join(ROOT, "src", "app.js"), encoding="utf-8").read().replace("</script", "<\\/script")
+demo_cues = json.load(open(os.path.join(ROOT, "data", "demo-cues.json"), encoding="utf-8"))
+js = ("window.SIFAB_DEMO_CUES = " + json.dumps(demo_cues, ensure_ascii=False) + ";\n"
+      + open(os.path.join(ROOT, "src", "demo.js"), encoding="utf-8").read() + "\n"
+      + open(os.path.join(ROOT, "src", "app.js"), encoding="utf-8").read()).replace("</script", "<\\/script")
 shell = shell.replace('<link rel="stylesheet" href="src/style.css">', f"<style>\n{css}\n</style>")
 shell = shell.replace('<script src="src/app.js"></script>', f"<script>\n{js}\n</script>")
 out = (shell.replace("{{SCENES}}", "\n".join(parts)).replace("{{NAV}}", nav)
