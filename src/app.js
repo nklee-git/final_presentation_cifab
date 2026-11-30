@@ -11,6 +11,9 @@
   const status = $('.sr-status');
   const notesPanel = $('.notes-panel');
   const ACTS = window.SIFAB_ACTS || [];
+  const GD = window.SiFabDemo;
+  const peerOrigin = location.protocol === 'file:' ? '*' : location.origin;
+  const isPeerOrigin = e => location.protocol === 'file:' ? e.origin === 'null' : e.origin === location.origin;
   let cur = 0, presenterWin = null, hudTimer = 0, jumpBuf = '', jumpTimer = 0;
 
   /* =========================================================
@@ -232,6 +235,7 @@
     $$('[data-goto]', s).forEach(el => el.setAttribute('aria-pressed', +el.dataset.goto === k));
     $$('[data-zoom]', s).forEach(z => zoomTo(z, k));
     $$('canvas[data-synth]', s).forEach(cv => drawSynth(cv, k));
+    if (!isPresenter && body.classList.contains('present') && deck[cur] === s) sendPresenter();
     return k;
   }
 
@@ -560,6 +564,7 @@
   const wafers = new Map();
   const timers = new Map();
   function onEnter(s) {
+    GD.enter(s);
     $$('[data-count]', s).forEach(countUp);
     $$('canvas[data-wafer]', s).forEach(cv => {
       if (!wafers.has(cv)) wafers.set(cv, wafer(cv, JSON.parse(cv.dataset.wafer || '{}')));
@@ -582,6 +587,7 @@
     if (s.id === 'kingman') { if (!s.dataset.ready) { initKingman(s); s.dataset.ready = 1; } s._play(); }
   }
   function onLeave(s) {
+    GD.leave(s);
     $$('canvas[data-wafer]', s).forEach(cv => wafers.get(cv)?.stop());
     $$('canvas[data-fab]', s).forEach(cv => floors.get(cv)?.stop());
     $$('video[data-bg], video[data-demo-video]', s).forEach(v => v.pause());
@@ -645,7 +651,13 @@
   function renderNotes() {
     const s = deck[cur];
     $('.np-n', notesPanel).textContent = `· ${s.dataset.label || ''}`;
-    $('.np-body', notesPanel).innerHTML = $('.notes', s)?.innerHTML || '<em>노트 없음</em>';
+    const note = $('.np-body', notesPanel), state = GD.state(s);
+    const key = s.id + ':' + (state?.index ?? 'all');
+    if (note.dataset.key === key) return;
+    note.dataset.key = key;
+    if (state) { note.textContent = state.title + '\n\n' + state.note; note.style.whiteSpace = 'pre-wrap'; }
+    else { note.innerHTML = $('.notes', s)?.innerHTML || '<em>노트 없음</em>'; note.style.whiteSpace = ''; }
+    notesPanel.scrollTop = 0;
   }
   function enter(startAt) {
     if (body.classList.contains('present')) return;
@@ -687,20 +699,45 @@
   function openPresenter() {
     if (presenterWin && !presenterWin.closed) { presenterWin.focus(); return; }
     presenterWin = open(location.pathname + '?presenter', 'sifab-presenter', 'width=1280,height=820');
+    if (!presenterWin) { status.textContent = '발표자 창이 차단되었습니다. 팝업을 허용하세요.'; return; }
     setTimeout(sendPresenter, 700);
   }
-  function sendPresenter() { if (presenterWin && !presenterWin.closed) presenterWin.postMessage({ sifab: 'goto', i: cur }, '*'); }
+  function sendPresenter() {
+    if (presenterWin && !presenterWin.closed) {
+      const s = deck[cur];
+      presenterWin.postMessage({sifab:'goto', i:cur, step:s._step||0, demo:GD.state(s)}, peerOrigin);
+    }
+  }
+  function notifyDemo(s) {
+    if (body.classList.contains('present') && deck[cur] === s) { renderNotes(); sendPresenter(); }
+  }
+  function activeVideo(cmd) {
+    const s=deck[cur];
+    if(GD.command(s,cmd))return true;
+    const v=$('video:not([data-bg])',s);
+    if(cmd==='toggle') {
+      if(v){if(v.paused||v.ended){if(v.ended)v.currentTime=0;v.play().catch(()=>{});}else v.pause();return true;}
+      const play=$('.play-btn',s);if(play){play.click();return true;}
+    }
+    if(cmd==='restart'&&v){v.pause();v.currentTime=0;return true;}
+    return false;
+  }
 
-  function next() {
+  function next(skip=false) {
     const s = deck[cur];
+    if(skip){show(cur+1);return;}
+    if(GD.command(s,'next'))return;
     if (s.dataset.steps && (s._step || 0) < +s.dataset.steps) { setStep(s, (s._step || 0) + 1); return; }
     show(cur + 1);
   }
-  function prev() {
+  function prev(skip=false) {
     const s = deck[cur];
+    if(skip){show(cur-1);return;}
+    if(GD.command(s,'prev'))return;
     if (s.dataset.steps && (s._step || 0) > 0) { setStep(s, s._step - 1); return; }
     const p = deck[cur - 1];
     if (p && p.dataset.steps) p._enterStep = +p.dataset.steps;
+    if(p && GD.state(p))p._demoLast=true;
     show(cur - 1);
   }
   const actions = { present: () => enter(), exit, next, prev, notes: toggleNotes, fullscreen, presenter: openPresenter };
@@ -722,8 +759,12 @@
     if (b && actions[b.dataset.action]) { e.preventDefault(); actions[b.dataset.action](); }
   });
   addEventListener('message', e => {
-    if (e.data?.sifab !== 'nav') return;
-    body.classList.contains('present') ? show(e.data.i) : enter(e.data.i);
+    if (!isPeerOrigin(e) || !presenterWin || e.source !== presenterWin || !e.data) return;
+    if(e.data.sifab==='ready'){sendPresenter();return;}
+    if(e.data.sifab==='nav' && Number.isInteger(e.data.i)){body.classList.contains('present') ? show(e.data.i) : enter(e.data.i);return;}
+    if(e.data.sifab!=='command'||!body.classList.contains('present'))return;
+    const cmd=e.data.cmd;
+    if(cmd==='next')next(); else if(cmd==='prev')prev(); else if(cmd==='next-scene')next(true); else if(cmd==='prev-scene')prev(true); else if(['toggle','restart','zoom'].includes(cmd))activeVideo(cmd);
   });
 
   document.addEventListener('keydown', e => {
@@ -732,12 +773,15 @@
     const k = e.key, presenting = body.classList.contains('present');
     const inRange = e.target.matches?.('input[type="range"]');
     // 담당 시연 재생 버튼과 영상 컨트롤의 기본 키 입력은 장면 이동보다 우선한다.
-    if (e.target.matches?.('[data-demo-toggle]') && [' ', 'Enter'].includes(k)) return;
+    if (e.target.closest?.('[data-demo-action],[data-demo-chapter]') && [' ', 'Enter'].includes(k)) return;
     // 영상에 포커스가 있을 때 Space/방향키는 네이티브 영상 제어에 맡긴다.
     if (e.target.matches?.('video[data-demo-video]') &&
         [' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter'].includes(k)) return;
     if ((k === 'p' || k === 'P' || k === 'ㅔ') && !inRange) { e.preventDefault(); presenting ? exit() : enter(); return; }
     if (!presenting) return;
+    if (k==='g'||k==='G'||k==='ㅎ'){e.preventDefault();openPresenter();return;}
+    if (['v','V','ㅍ','r','R','ㄱ','z','Z','ㅋ'].includes(k)) { const cmd=['v','V','ㅍ'].includes(k)?'toggle':['r','R','ㄱ'].includes(k)?'restart':'zoom'; if(activeVideo(cmd))e.preventDefault(); return; }
+    if(e.shiftKey&&['ArrowRight','ArrowDown','PageDown','ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();['ArrowRight','ArrowDown','PageDown'].includes(k)?next(true):prev(true);return;}
     if (inRange && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(k)) return; // 슬라이더 조작 우선
     if (/^[0-9]$/.test(k)) {
       jumpBuf += k; const j = $('.jump'); j.hidden = false; j.textContent = jumpBuf;
@@ -757,27 +801,8 @@
   });
   addEventListener('mousemove', () => body.classList.contains('present') && pokeHud(), { passive: true });
 
-  /* 담당자 시연: 수동 재생·일시정지·재시작, 발표 장면과 분리 */
-  if (!isPresenter) {
-    $$('video[data-demo-video]').forEach(v => {
-      const frame = v.closest('[data-demo-frame]');
-      const status = frame.querySelector('[data-demo-status]');
-      const button = frame.querySelector('[data-demo-toggle]');
-      button.addEventListener('click', () => {
-        if (v.paused || v.ended) {
-          if (v.ended) v.currentTime = 0;
-          v.play().catch(() => { status.textContent = '재생 실패 · 영상 파일 또는 브라우저 설정을 확인하세요.'; });
-        } else v.pause();
-        button.blur();
-      });
-      v.addEventListener('play', () => { button.textContent = '일시정지'; status.textContent = '재생 중 · PgDn 또는 하단 화살표로 다음 장면'; });
-      v.addEventListener('pause', () => { button.textContent = '영상 재생'; });
-      v.addEventListener('ended', () => { button.textContent = '다시 재생'; status.textContent = '시연 종료 · 다음 장면으로 이동'; v.blur(); });
-      const mediaError = () => { status.textContent = '영상 파일을 찾을 수 없습니다. 로컬 백업 영상으로 진행하세요.'; };
-      v.addEventListener('error', mediaError);
-      v.querySelector('source')?.addEventListener('error', mediaError);
-    });
-  }
+  /* Guided demo scenes initialize once; presenter clones never play a second video. */
+  if(!isPresenter) all.forEach(s=>GD.init(s,notifyDemo));
 
   /* 영상: 버튼을 눌러야 내려받음 */
   document.addEventListener('click', e => {
@@ -799,32 +824,72 @@
     body.classList.add('presenter');
     document.title = '발표자 창 — Si:FAB';
     const pv = document.createElement('div');
-    pv.className = 'presenter-view';
+    pv.className = 'presenter-view pv-prompter';
     pv.innerHTML = `<div class="pv-meta"><span class="pv-pos"></span><span class="pv-clock">00:00</span>
       <button type="button" data-pv="prev">← 이전</button><button type="button" data-pv="next">다음 →</button>
+      <button type="button" data-pv="toggle">영상 V</button><button type="button" data-pv="restart">처음 R</button><button type="button" data-pv="zoom">확대 Z</button>
+      <button type="button" data-pv="mode" aria-pressed="true">프롬프터 T</button>
+      <button type="button" data-pv="smaller">A−</button><button type="button" data-pv="larger">A+</button>
+      <button type="button" data-pv="mirror" aria-pressed="false">좌우 반전 M</button><button type="button" data-pv="full">전체 화면 F</button>
       <button type="button" data-pv="reset">타이머 초기화</button></div>
       <div class="pv-cur"><div class="pv-label">NOW</div></div><div class="pv-next"><div class="pv-label">NEXT</div></div>
-      <div class="pv-notes" aria-live="polite"></div>`;
+      <div class="pv-notes" tabindex="0" aria-live="off"></div>`;
     body.appendChild(pv);
-    let t0 = Date.now(), pi = 0;
+    let t0 = Date.now(), pi = 0, pstep=-1, pnote='', psize=38, linked=false;
+    const note = $('.pv-notes',pv);
+    pv.style.setProperty('--pv-size',psize+'px');
     setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('.pv-clock', pv).textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
-    const put = (box, s) => { $$('.scene', box).forEach(x => x.remove()); if (s) { const c = s.cloneNode(true); c.removeAttribute('id'); c.classList.add('in'); box.appendChild(c); } };
-    const render = i => {
-      pi = i; put($('.pv-cur', pv), deck[i]); put($('.pv-next', pv), deck[i + 1]);
-      $('.pv-pos', pv).textContent = `${i + 1} / ${deck.length}`;
-      $('.pv-notes', pv).innerHTML = $('.notes', deck[i])?.innerHTML || '<em>노트 없음</em>';
+    const put = (box,s,step=0) => {
+      $$('.scene',box).forEach(x=>x.remove());
+      if(!s)return;
+      const c=s.cloneNode(true);c.removeAttribute('id');c.classList.add('in');
+      // Preview is only a miniature; avoid duplicating actual video requests or controls.
+      $$('video',c).forEach(v=>{const text=document.createElement('div');text.textContent='실제 영상은 청중 화면에서 재생';text.style.cssText='display:grid;place-items:center;width:100%;height:100%;color:#8ddfe0;background:#08151e;font-size:calc(var(--u)*30)';v.replaceWith(text);});
+      box.appendChild(c);if(c.dataset.steps)setStep(c,step);
     };
-    const nav = i => { i = Math.max(0, Math.min(deck.length - 1, i)); render(i); opener?.postMessage({ sifab: 'nav', i }, '*'); };
-    addEventListener('message', e => { if (e.data?.sifab === 'goto') render(e.data.i); });
-    pv.addEventListener('click', e => { const a = e.target.closest('[data-pv]')?.dataset.pv; if (a === 'prev') nav(pi - 1); if (a === 'next') nav(pi + 1); if (a === 'reset') t0 = Date.now(); });
-    document.addEventListener('keydown', e => {
-      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); nav(pi + 1); }
-      if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); nav(pi - 1); }
-    }, true);
+    const render = (i,step=0,demo=null) => {
+      if(!Number.isInteger(i)||i<0||i>=deck.length)return;
+      if(!linked || i!==pi || pstep!==step){put($('.pv-cur',pv),deck[i],step);put($('.pv-next',pv),deck[i+1]);}
+      pi=i;pstep=step;
+      $('.pv-pos',pv).textContent=(i+1)+' / '+deck.length+(demo?' · '+(demo.index+1)+'/'+demo.count+' · '+demo.time+'/'+demo.duration+(demo.playing?' ▶':' Ⅱ'):'');
+      const key=i+':'+(demo?.index??'all');
+      if(key!==pnote){
+        pnote=key;note.replaceChildren();
+        if(demo){const head=document.createElement('span');head.className='pv-cue';head.textContent=demo.title+(demo.next?'  · 다음: '+demo.next:'');note.append(head,document.createTextNode(demo.note));}
+        else note.innerHTML=$('.notes',deck[i])?.innerHTML||'<em>노트 없음</em>';
+        note.scrollTop=0;
+      }
+    };
+    const cmd = command => { if(opener&&!opener.closed)opener.postMessage({sifab:'command',cmd:command},peerOrigin); };
+    const mode = () => {const b=pv.classList.toggle('pv-prompter');$('[data-pv="mode"]',pv).setAttribute('aria-pressed',String(b));};
+    const mirror = () => {const b=pv.classList.toggle('pv-mirrored');$('[data-pv="mirror"]',pv).setAttribute('aria-pressed',String(b));};
+    const font = delta => {psize=Math.max(18,Math.min(76,psize+delta));pv.style.setProperty('--pv-size',psize+'px');};
+    const perform = a => {
+      if(['prev','next','toggle','restart','zoom','next-scene','prev-scene'].includes(a))cmd(a);
+      else if(a==='reset')t0=Date.now();else if(a==='mode')mode();else if(a==='mirror')mirror();else if(a==='larger')font(4);else if(a==='smaller')font(-4);else if(a==='full')fullscreen();
+    };
+    addEventListener('message',e=>{if(isPeerOrigin(e)&&e.source===opener&&e.data?.sifab==='goto'){render(e.data.i,e.data.step,e.data.demo);linked=true;}});
+    pv.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b){perform(b.dataset.pv);b.blur();}});
+    document.addEventListener('keydown',e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      if(e.target.closest?.('button')&&[' ','Enter'].includes(e.key))return;
+      const k=e.key;
+      let a='';
+      if(['ArrowRight','PageDown',' '].includes(k))a=e.shiftKey?'next-scene':'next';
+      else if(['ArrowLeft','PageUp'].includes(k))a=e.shiftKey?'prev-scene':'prev';
+      else if(['v','V','ㅍ'].includes(k))a='toggle';else if(['r','R','ㄱ'].includes(k))a='restart';else if(['z','Z','ㅋ'].includes(k))a='zoom';
+      else if(['t','T','ㅅ'].includes(k))a='mode';else if(['m','M','ㅡ'].includes(k))a='mirror';else if(['f','F','ㄹ'].includes(k))a='full';
+      else if(['+','='].includes(k))a='larger';else if(['-','_'].includes(k))a='smaller';
+      if(a){e.preventDefault();perform(a);}
+      else if(k==='ArrowDown'){e.preventDefault();note.scrollTop+=Math.max(60,psize*2);}
+      else if(k==='ArrowUp'){e.preventDefault();note.scrollTop-=Math.max(60,psize*2);}
+    },true);
     render(0);
+    if(opener&&!opener.closed)opener.postMessage({sifab:'ready'},peerOrigin);
+    else $('.pv-pos',pv).textContent='발표 화면에서 G 또는 발표자 창을 열어 연결하세요.';
     return;
   }
 
   const m = location.hash.match(/^#([\w-]+)$/);
-  if (m) { const k = deck.findIndex(s => s.id === m[1]); if (k >= 0 && !m[1].startsWith('act-')) enter(k); }
+  if (m) { const id=m[1]==='fabtimize'?'fabtimize-demo':m[1]; const k = deck.findIndex(s => s.id === id); if (k >= 0 && !id.startsWith('act-')) enter(k); }
 })();
