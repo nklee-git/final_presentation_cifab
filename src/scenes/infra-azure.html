@@ -1,0 +1,26 @@
+<!--
+steps: 3
+every: 3200
+-->
+<div class="pad jh-scene">
+  <p class="k rv">05 · 설계 · Azure 배포</p>
+  <h2 class="h-m rv" style="--i:1">검증한 로컬 환경을 <span class="hl">Azure로 이동</span></h2>
+  <div class="jh-migrate rv" style="--i:2">
+    <div class="panel jh-migrate-col">
+      <p class="mono jh-label">LOCAL ENVIRONMENT</p>
+      <div class="jh-mini">{{ICON:docker}}<span><b>Docker Compose</b><small>로컬 컨테이너</small></span></div>
+      <div class="jh-mini">{{ICON:folder}}<span><b>Local File System</b><small>시뮬레이션 데이터</small></span></div>
+      <div class="jh-mini">{{ICON:postgres}}<span><b>PostgreSQL</b><small>로컬 DB</small></span></div>
+    </div>
+    <div class="jh-transfer" aria-hidden="true"><span data-step="0">이미지</span><span data-step="1">공유 데이터</span><span data-step="2">DB 연결</span></div>
+    <div class="panel jh-migrate-col jh-azure">
+      <p class="mono jh-label">MICROSOFT AZURE</p>
+      <div class="jh-azure-top">
+        <div class="jh-mini" data-step="0">{{ICON:acr}}<span><b>ACR</b><small>이미지 저장 · 버전 관리</small></span></div>
+        <div class="jh-mini" data-step="1">{{ICON:files}}<span><b>Azure Files</b><small>공유 데이터 마운트</small></span></div>
+      </div>
+      <div class="jh-aks" data-step="2"><p>{{ICON:aks}}<b>AKS</b><small>컨테이너 실행 환경</small></p><div><span>Simulator</span><span>Kafka</span><span>Flink</span><span>FastAPI</span><span>React</span><span>Poller</span></div></div>
+      <div class="jh-mini" data-step="3">{{ICON:postgres}}<span><b>Azure Database for PostgreSQL</b><small>AKS 외부 관리형 데이터베이스</small></span></div>
+    </div>
+  </div>
+</div>

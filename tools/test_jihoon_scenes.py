@@ -1,0 +1,70 @@
+import json
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENE_IDS = [
+    "infra-docker",
+    "infra-local",
+    "infra-azure",
+    "infra-cost",
+    "infra-portability",
+    "infra-scale",
+    "mobile-maintenance",
+    "mobile-bm",
+    "mobile-pm",
+]
+NOTES = {
+    41: "팀원별로 개발 환경이 다르면 실행 결과가 달라질 수 있습니다. 이를 줄이기 위해 Docker 기반 공통 개발 환경을 사용했고, 로컬에서 반복 검증했습니다. 이후 클라우드로 전환할 수 있는 기반도 마련했습니다.",
+    42: "로컬에서는 Docker Compose로 컨테이너를 실행하고, 대부분의 테스트와 검증은 로컬 환경에서 진행했습니다",
+    43: "Azure 배포 단계에서 Docker 이미지를 ACR에 저장하고, Azure Files로 공유 데이터를 마운트했습니다. AKS에서 Simulator, Kafka, Flink, FastAPI, React, Poller를 실행하고 PostgreSQL은 AKS 외부의 관리형 서비스에 연결했습니다. 핵심 기술 스택은 유지하면서 실행 환경과 인프라 설정을 Azure에 맞게 전환했고, 의도한 대로 정상적으로 작동하는 것을 확인했습니다.",
+    44: "프로젝트 기간 동안 운영 환경은 Azure에 유지하면서 개발과 대부분의 반복 검증은 기존 로컬 환경에서 수행해 반복 검증에 따른 추가 클라우드 사용료를 줄일 수 있었습니다.",
+    45: "실제 클라우드 배포와 검증은 Azure AKS에서만 진행했지만, 컨테이너와 Kubernetes를 기반으로 구성해 다른 클라우드나 온프레미스 환경으로 전환할 수 있는 가능성을 고려했습니다.",
+    46: "노드 증설만 하면 사용자가 원하는 규모에 맞춰서 확장할 수 있는 구조이기도 합니다. 이렇게 로컬에서 검증한 구조를 Azure로 전환하고, 향후 확장 가능성까지 고려했는데 저희가 만든 구조가 실제 제조 현장의 요구와 맞는지는 확인을 하고 싶었습니다.",
+}
+
+
+class JihoonScenesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        subprocess.run([sys.executable, "tools/gen_appendix.py"], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, "tools/build.py"], cwd=ROOT, check=True)
+        cls.output = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.scene_ids = re.findall(r'<section id="([^"]+)"', cls.output)
+
+    def test_nine_scenes_are_contiguous_before_close(self):
+        positions = [self.scene_ids.index(scene_id) for scene_id in SCENE_IDS]
+        self.assertEqual(positions, list(range(positions[0], positions[0] + 9)))
+        self.assertLess(positions[-1], self.scene_ids.index("field"))
+        self.assertNotIn("cloud", self.scene_ids)
+
+    def test_appendix_app_scenes_remain_available(self):
+        self.assertTrue((ROOT / "src/scenes/cloud.html").is_file())
+        for scene_id in ("app-69", "app-70", "app-71"):
+            self.assertIn(scene_id, self.scene_ids)
+
+    def test_real_ppt_notes_are_connected(self):
+        slides = {slide["n"]: slide for slide in json.loads((ROOT / "data/slides.json").read_text(encoding="utf-8"))}
+        for slide_number, expected in NOTES.items():
+            self.assertEqual(slides[slide_number]["notes"], expected)
+
+    def test_app_scenes_do_not_invent_speaker_notes(self):
+        for scene_id in SCENE_IDS[-3:]:
+            match = re.search(rf'<section id="{scene_id}"[\s\S]*?<aside class="notes" hidden>(.*?)</aside>', self.output)
+            self.assertIsNotNone(match)
+            self.assertEqual(match.group(1), "")
+
+    def test_portability_scope_is_visible(self):
+        match = re.search(r'<section id="infra-portability"[\s\S]*?</section>', self.output)
+        self.assertIsNotNone(match)
+        self.assertIn("실제 배포·검증은 Azure AKS", match.group(0))
+        self.assertNotIn("AWS에서 검증", match.group(0))
+        self.assertNotIn("GCP에서 검증", match.group(0))
+
+
+if __name__ == "__main__":
+    unittest.main()
