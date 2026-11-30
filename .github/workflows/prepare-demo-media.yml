@@ -1,8 +1,9 @@
 name: Prepare and verify demo media
 on:
-  push:
-    branches: [feature/agent-fabtimize-demo]
-    paths: ['.github/workflows/prepare-demo-media.yml', 'tools/prepare_demo_media.py']
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths: ['.github/workflows/prepare-demo-media.yml', 'tools/prepare_demo_media.py', 'tools/check_demo_playback.py', 'src/app.js', 'assets/video/**', '시연영상1.7z', '시연영상2.mp4']
   workflow_dispatch:
 
 permissions:
@@ -14,10 +15,12 @@ concurrency:
 
 jobs:
   normalize:
-    if: github.ref == 'refs/heads/feature/agent-fabtimize-demo'
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/agent-fabtimize-demo') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/agent-fabtimize-demo')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
