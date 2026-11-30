@@ -153,11 +153,17 @@ def main():
                 popup.wait_for_function("(t)=>document.querySelector('.pv-cue')?.textContent.startsWith(t)",arg=cues[sid][target]["title"],timeout=15000)
                 page.keyboard.press("v")
                 assert video.evaluate("(v)=>v.paused")
-                # Screen dimensions and no overlap between audience video and caption.
+                # Team-style stage: video covers the complete stage; floating caption and dots, no sidebar.
                 bounds=scene.locator(".gd-viewport").bounding_box()
-                rail=scene.locator(".gd-rail").bounding_box()
-                assert bounds["width"]>750 and bounds["height"]>420
-                assert bounds["x"]+bounds["width"]<=rail["x"]+.5
+                stage=scene.locator(".stage").bounding_box()
+                card=scene.locator("[data-demo-card]").bounding_box()
+                assert abs(bounds["width"]-stage["width"])<2 and abs(bounds["height"]-stage["height"])<2
+                assert scene.locator(".gd-rail").count()==0
+                assert scene.locator(".zhead").count()==1 and scene.locator(".zscrim").count()==1
+                assert scene.locator(".zsteps button").count()==len(cues[sid])
+                assert card["width"]<stage["width"]*.53
+                assert card["x"]>=stage["x"] and card["x"]+card["width"]<=stage["x"]+stage["width"]+2
+                assert card["y"]>=stage["y"] and card["y"]+card["height"]<=stage["y"]+stage["height"]+2
                 # Next scene bypass and previous enters last chapter.
                 page.keyboard.press("v")
                 popup.keyboard.press("Shift+ArrowRight")
