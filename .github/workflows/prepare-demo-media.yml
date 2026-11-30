@@ -1,0 +1,53 @@
+name: Prepare and verify demo media
+on:
+  push:
+    branches: [feature/agent-fabtimize-demo]
+    paths: ['.github/workflows/prepare-demo-media.yml', 'tools/prepare_demo_media.py']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prepare-demo-media
+  cancel-in-progress: false
+
+jobs:
+  normalize:
+    if: github.ref == 'refs/heads/feature/agent-fabtimize-demo'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ensure 7-Zip is available
+        run: |
+          if ! command -v 7z && ! command -v 7zz; then
+            sudo apt-get update
+            sudo apt-get install -y p7zip-full
+          fi
+      - name: Normalize original media and verify SHA-256
+        run: |
+          python tools/prepare_demo_media.py
+          python tools/prepare_demo_media.py --check
+      - name: Build complete presentation
+        run: |
+          python tools/gen_appendix.py
+          python tools/build.py
+          node --check src/app.js
+      - name: Verify HTML and real video playback in Chrome
+        run: |
+          python -m pip install playwright
+          google-chrome --version
+          python tools/check_demo_playback.py
+      - name: Commit canonical video files only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- 'assets/video/fab-agent-ai.mp4' 'assets/video/fab-timize.mp4' '시연영상1.7z' '시연영상2.mp4'
+          git diff --cached --stat
+          if ! git diff --cached --quiet; then
+            git commit -m "Normalize and verify two original Si:FAB demo videos"
+            git push origin HEAD:feature/agent-fabtimize-demo
+          fi
