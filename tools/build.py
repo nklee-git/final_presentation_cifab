@@ -51,9 +51,11 @@ SCENES = [
     ("trace", "demo", "LOT 7:355 수사", [17, 18, 19, 20, 21]),
     ("predict", "demo", "두 가지 ML 예측", [22, 23, 24, 25]),
     ("agent", "demo", "질문 하나로", [26, 27, 28]),
+    ("agent-demo", "demo", "FAB Agent AI 실제 시연", []),
     ("act-future", "future", "ACT 04", []),
     ("bmpm", "future", "BM vs PM", [29, 30, 31]),
-    ("fabtimize", "future", "FAB-timize 시연", [33]),
+    ("fabtimize", "future", "FAB-timize 정책 비교", [33]),
+    ("fabtimize-demo", "future", "FAB-timize 화면 시연", []),
     ("result", "future", "+62 LOT", [32]),
     ("report", "future", "보고서로 결정", [33]),
     ("autosend", "future", "보고서 자동 발송", [34, 35]),
@@ -169,6 +171,9 @@ def placeholder(label, refs):
             f'<p class="todo-r">덱 {html.escape(titles)}</p></div>')
 
 
+# 장면별 노트는 원본 덱 참조보다 우선한다. 다른 장면의 노트는 그대로 유지.
+note_override_path = os.path.join(ROOT, "data", "demo-notes.json")
+note_overrides = json.load(open(note_override_path, encoding="utf-8")) if os.path.exists(note_override_path) else {}
 acts = {a[0]: a for a in ACTS}
 parts, made = [], 0
 total = sum(1 for s in SCENES if s[0] != "faq")
@@ -187,6 +192,7 @@ for sid, act, label, refs in SCENES:
     if not hidden:
         pos += 1
     notes = "\n\n".join(S[n]["notes"] for n in refs if S[n]["notes"])
+    notes = note_overrides.get(sid, notes)
     notes_html = html.escape(notes).replace("\n", "<br>")
     cls = ["scene"] + (["is-act"] if sid.startswith("act-") else []) + \
         (["is-todo"] if frag is None and not sid.startswith("act-") else []) + \
