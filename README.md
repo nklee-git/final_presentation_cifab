@@ -58,6 +58,33 @@ python tools/build.py          # index.html 생성
 - `{{LOGO:samsung:Samsung}}` — 회사 로고 (`assets/logos/`)
 - 파일 맨 위 `<!-- steps: 3 -->` — 발표 중 → 키로 넘기는 단계 수
 
+
+## FAB Agent AI / FAB-timize 시연
+
+| 장면 ID | 영상 파일 | 길이 |
+|---|---|---|
+| `agent-demo` | `assets/video/fab-agent-ai.mp4` | 2:49.8 |
+| `fabtimize-demo` | `assets/video/fab-timize.mp4` | 1:10.9 |
+
+- 원본 MP4를 재인코딩 없이 보존합니다. 영상은 무음 상태로 수동 재생하며, 재생 버튼과 기본 영상 컨트롤로 일시정지·재시청할 수 있습니다.
+- 해당 장면을 떠나면 영상이 일시정지됩니다. 영상 제어에 포커스가 있을 때는 `PgDn` / `PgUp` 또는 하단 화살표로 이동합니다.
+- 담당 장면의 발표자 노트는 `data/demo-notes.json`에서 수정합니다. 기존 덱의 다른 노트는 유지됩니다.
+- FAB-timize 시연은 발표용 모의 실행·예시 결과이며, 후속 실제 A/B 보고서와 구분합니다.
+- 오프라인 백업: 저장소 전체를 내려받아 위 명령으로 빌드하고, 생성된 `index.html`과 `assets/video/`를 함께 보존합니다.
+
+### 시연 영상 검증
+```bash
+python tools/prepare_demo_media.py --check
+python tools/gen_appendix.py
+python tools/build.py
+node --check src/app.js
+# 선택: Chrome 설치 환경에서 실제 재생 자동 점검
+python -m pip install playwright
+python tools/check_demo_playback.py
+```
+
+2026-11-30 GitHub Actions 실행 [#46430083471](https://github.com/nklee-git/final_presentation_cifab/actions/runs/46430083471): 두 원본 SHA-256 일치, 장면 60개(발표 59개), 자리표시 0개, Chrome 재생·정지·재시청·노트·이동 검증 통과.
+
 ## 출처
 - 회사 로고: Wikimedia Commons (`assets/logos/SOURCES.md`)
 - 수치·연구 출처는 각 장면 하단 SOURCE 줄에 적혀 있습니다.
