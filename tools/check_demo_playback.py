@@ -207,6 +207,9 @@ def main():
                 video.evaluate("(v)=>{v.currentTime="+str(cues[sid][target]["at"]-.3)+";}")
                 page.keyboard.press("v")
                 popup.wait_for_function("(t)=>document.querySelector('.pv-cue')?.textContent.startsWith(t)",arg=cues[sid][target]["title"],timeout=15000)
+                # Continuous playback remains unzoomed, including when the cue changes.
+                check_layout(page, sid, cues[sid][target], focus=False)
+                page.wait_for_function("([id,t])=>document.querySelector('#'+id+' video').currentTime>t+1.0",arg=[sid,cues[sid][target]["at"]],timeout=15000)
                 page.keyboard.press("v")
                 assert video.evaluate("(v)=>v.paused")
                 # Safe bands: never overlap the actual video with text, dots or controls.
