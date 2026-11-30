@@ -731,6 +731,8 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key, presenting = body.classList.contains('present');
     const inRange = e.target.matches?.('input[type="range"]');
+    // 담당 시연 재생 버튼과 영상 컨트롤의 기본 키 입력은 장면 이동보다 우선한다.
+    if (e.target.matches?.('[data-demo-toggle]') && [' ', 'Enter'].includes(k)) return;
     // 영상에 포커스가 있을 때 Space/방향키는 네이티브 영상 제어에 맡긴다.
     if (e.target.matches?.('video[data-demo-video]') &&
         [' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter'].includes(k)) return;
@@ -771,7 +773,9 @@
       v.addEventListener('play', () => { button.textContent = '일시정지'; status.textContent = '재생 중 · PgDn 또는 하단 화살표로 다음 장면'; });
       v.addEventListener('pause', () => { button.textContent = '영상 재생'; });
       v.addEventListener('ended', () => { button.textContent = '다시 재생'; status.textContent = '시연 종료 · 다음 장면으로 이동'; v.blur(); });
-      v.addEventListener('error', () => { status.textContent = '영상 파일을 찾을 수 없습니다. 로컬 백업 영상으로 진행하세요.'; });
+      const mediaError = () => { status.textContent = '영상 파일을 찾을 수 없습니다. 로컬 백업 영상으로 진행하세요.'; };
+      v.addEventListener('error', mediaError);
+      v.querySelector('source')?.addEventListener('error', mediaError);
     });
   }
 
