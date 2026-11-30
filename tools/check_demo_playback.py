@@ -70,7 +70,7 @@ def main():
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(url+"#agent-demo", wait_until="domcontentloaded")
             page.wait_for_selector("#agent-demo.is-current", state="attached", timeout=15000)
-            assert page.locator(".scene").count()==59
+            assert page.locator(".scene").count()==61
             assert page.locator("#fabtimize").count()==0
             assert page.locator("#agent").count()==1
             assert page.locator("#act-future").count()==1
