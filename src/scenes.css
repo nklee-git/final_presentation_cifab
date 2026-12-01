@@ -433,7 +433,7 @@
 #explode .gt { display: grid; grid-template-columns: calc(var(--u) * 160) 1fr calc(var(--u) * 86) calc(var(--u) * 86); gap: calc(var(--u) * 12); align-items: center; }
 #explode .gt-k { font-size: calc(var(--u) * 20); color: var(--ink); line-height: 1.2; }
 #explode .gt-k small { display: block; font: 500 calc(var(--u) * 15)/1.2 var(--mono); color: var(--ink-3); }
-#explode .gt-bar { position: relative; height: calc(var(--u) * 38); border-radius: calc(var(--u) * 4); background: rgb(255 255 255 / .04); }
+#explode .gt-bar { position: relative; top: auto; bottom: auto; left: auto; width: auto; height: calc(var(--u) * 38); padding: 0; display: block; overflow: visible; transform: none; transition: none; border-radius: calc(var(--u) * 4); background: rgb(255 255 255 / .04); }
 #explode .gt-bar i { position: absolute; top: 0; bottom: 0; left: calc(var(--s) * 100% / 11); width: calc((var(--e) - var(--s)) * 100% / 11 - 2px); display: grid; place-items: center; border-radius: calc(var(--u) * 4); font: 700 calc(var(--u) * 18)/1 var(--mono); font-style: normal; color: var(--void); }
 #explode .gt-bar .su, #explode .gt-legend .su { background: repeating-linear-gradient(135deg, rgb(169 190 198 / .45) 0 3px, transparent 3px 7px); }
 #explode .gt-bar .late, #explode .gt-legend .late { box-shadow: inset 0 0 0 calc(var(--u) * 3) var(--signal); }
