@@ -99,7 +99,12 @@ def main():
     assert tracks["agent-demo"][4]["highlight"][1]>=.73
     assert all("근거 5" not in x["title"] for x in cues["agent-demo"])
     assert cues["agent-demo"][12]["title"]=="확인되지 않은 점"
-    assert "대상과 시점을" in notes["agent"]
+    assert "요청 대상과 데이터 시점" in notes["agent"]
+    assert "그 시뮬레이션이 바로 FAB-timize" in cues["fabtimize-demo"][0]["note"]
+    assert "전환할 필요" in cues["bmpm"][2]["note"] and cues["bmpm"][3]["note"]=="저희는 시뮬레이션을 통해 그 효과를 비교하고 검토합니다."
+    for sid,cs in cues.items():
+        expected="\n\n".join((c["title"]+"\n" if sid.endswith("-demo") else "")+c["note"] for c in cs)
+        assert notes[sid]==expected,sid
     assert "미래에 발생할" in notes["act-future"] and "사후보전" in notes["bmpm"]
     for sid,ts in tracks.items():
         assert all(0<x["spotlight"]<=.24 and len(x["highlight"])==4 for x in ts)
@@ -141,6 +146,7 @@ def main():
                 c=cues[sid][i]
                 page.wait_for_function("([id,title])=>document.querySelector('#'+id+' [data-demo-title]').textContent===title",arg=[sid,c["title"]],timeout=15000)
                 popup.wait_for_function("(title)=>document.querySelector('.pv-cue')?.textContent.startsWith(title)",arg=c["title"],timeout=15000)
+                popup.wait_for_function("(note)=>Array.from(document.querySelector('.pv-notes').childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('')===note",arg=c["note"],timeout=15000)
             for sid,pos in [("agent",23),("agent-demo",24),("act-future",25),("bmpm",26),("fabtimize-demo",27)]:
                 assert page.locator("#"+sid).get_attribute("data-pos")==str(pos)
             assert page.locator("#result").get_attribute("data-pos")=="28"
@@ -153,7 +159,7 @@ def main():
                     page.wait_for_function("(id)=>document.querySelector('#'+id).dataset.curstep==='0'",arg=sid)
                     for i,c in enumerate(cues[sid]):
                         page.wait_for_function("([id,i])=>Number(document.querySelector('#'+id).dataset.curstep)===i",arg=[sid,i])
-                        popup.wait_for_function("(line)=>document.querySelector('.pv-notes').textContent.includes(line)",arg=c["note"].splitlines()[0],timeout=15000)
+                        popup.wait_for_function("(note)=>Array.from(document.querySelector('.pv-notes').childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('')===note",arg=c["note"],timeout=15000)
                         result=scene.evaluate("""(s,i)=>{
                           const active=e=>getComputedStyle(e).visibility!=='hidden'&&Number(getComputedStyle(e).opacity)>.9;
                           const parts=[...s.querySelectorAll('[data-step],[data-only]')];
@@ -165,6 +171,11 @@ def main():
                           return {actual,hidden,bounds};
                         }""",i)
                         assert all(result.values()),(sid,i,width,result)
+                        if sid=="bmpm":
+                            page.wait_for_function("""([id,step])=>{const s=document.querySelector('#'+id);return [...s.querySelectorAll('.lane[data-step]')].every(l=>[...l.querySelectorAll('.lev')].every(e=>Number(getComputedStyle(e).opacity)>(Number(l.dataset.step)<=step?.99:-1)&&((Number(l.dataset.step)<=step)||Number(getComputedStyle(e).opacity)<.01)));}""",arg=[sid,i],timeout=10000)
+                            for lane in scene.locator(".lane[data-step].on").all():
+                                assert lane.evaluate("""l=>{const b=l.getBoundingClientRect();return [...l.querySelectorAll('.lev')].every(e=>{const r=e.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1})}"""),"BM/PM marker clipped"
+
                         if sid=="agent" and i>=1:
                             typography=scene.evaluate("""(s)=>{
                               const q=x=>s.querySelector(x), B=e=>e.getBoundingClientRect();
@@ -241,6 +252,11 @@ def main():
                     layout(page,sid,tracks[sid][5]["rect"],True,tracks[sid][5]["highlight"])
                     scene.locator(".stage").screenshot(path=str(REPORT/"agent-demo-resumed-conclusion.png"))
                     print("PASS evidence narration: actual frozen pixels, 12-second hold, natural playback and conclusion after 96s",flush=True)
+                # Check every video cue's exact complete narration (including text after line breaks).
+                for i,c in enumerate(cues[sid]):
+                    if c["at"]<0:continue
+                    seek(page,sid,min(c["at"]+.06,duration-.1));expect(sid,i)
+                print(f"PASS {sid} complete narration for all non-intro cues",flush=True)
                 k=tracks[sid][0];seek(page,sid,k["start"]-.3)
                 page.keyboard.press("v")
                 page.wait_for_function("([id,t])=>{const v=document.querySelector('#'+id+' video');return !v.paused&&v.currentTime>t}",arg=[sid,k["start"]+k["fade"]+.1],timeout=10000)

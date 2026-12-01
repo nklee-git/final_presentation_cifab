@@ -180,3 +180,13 @@ body.present:not(.hud-on) .video-demo .gd-footer:not(:focus-within){opacity:1;po
 .video-demo[data-demo-id="agent-demo"] .gd-caption p {font-size:calc(var(--u)*20);line-height:1.32;word-break:keep-all}
 .video-demo[data-demo-id="agent-demo"] .gd-steps {gap:calc(var(--u)*4)}
 .video-demo[data-demo-id="agent-demo"] .gd-steps button {width:calc(var(--u)*30);height:calc(var(--u)*30);font-size:calc(var(--u)*13.5)}
+
+/* Owned slide 26: event markers follow the reveal step, not elapsed time after slide entry.
+   The team renamed lane markers from .ev to .lev; keep all rules local to this scene. */
+.os-bmpm .lane[data-step] .lev {opacity:0;transform:scale(.8);transition:opacity .24s ease,transform .36s var(--ease);transition-delay:0s}
+.scene.in .os-bmpm .lane[data-step]:not(.on) .lev {opacity:0;transform:scale(.8);transition-delay:0s}
+.scene.in .os-bmpm .lane[data-step].on .lev {opacity:1;transform:none;transition-delay:calc(var(--i)*100ms)}
+.scene.in .os-bmpm .os-pm .lane[data-step].on .lev {transition-delay:calc((var(--i) - 3)*100ms)}
+.os-bmpm .lane-l span:not(.ab-tag){line-height:1.35;word-break:keep-all}
+.os-bmpm .sowhat{line-height:1.42;word-break:keep-all}
+@media(prefers-reduced-motion:reduce){.os-bmpm .lane[data-step] .lev,.scene.in .os-bmpm .lane[data-step].on .lev{transition:none!important;transition-delay:0s!important}}
