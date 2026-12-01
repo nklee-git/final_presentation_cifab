@@ -1,0 +1,76 @@
+/* 지훈 파트 본편 인프라 6개 장면 전용 스타일 */
+.jh-scene .h-l { margin-top: calc(var(--u) * 18); }
+.jh-label { margin: 0; color: var(--cyan); font-size: calc(var(--u) * 17); letter-spacing: .08em; }
+.jh-team { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 24); margin-top: calc(var(--u) * 64); }
+.jh-person { padding: calc(var(--u) * 28); text-align: center; display: grid; justify-items: center; gap: calc(var(--u) * 10); }
+.jh-person > span { width: calc(var(--u) * 92); height: calc(var(--u) * 92); border-radius: calc(var(--u) * 20); background: #fff; display: grid; place-items: center; }
+.jh-person .ic { width: calc(var(--u) * 60); height: calc(var(--u) * 60); }
+.jh-person b { font-size: calc(var(--u) * 30); }
+.jh-person small { font-size: calc(var(--u) * 20); color: var(--ink-2); }
+.jh-common { margin: calc(var(--u) * 34) auto 0; min-width: calc(var(--u) * 760); display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 18); padding: calc(var(--u) * 20) calc(var(--u) * 34); border-radius: 999px; background: var(--cyan); color: var(--void); }
+.jh-common .ic { width: calc(var(--u) * 40); height: calc(var(--u) * 40); }
+.jh-common b { font-size: calc(var(--u) * 26); }
+.jh-common span { font-size: calc(var(--u) * 20); opacity: .78; }
+.jh-local { width: calc(var(--u) * 720); margin: calc(var(--u) * 44) auto 0; padding: calc(var(--u) * 26); display: grid; gap: calc(var(--u) * 12); }
+.jh-local-item, .jh-mini { display: flex; align-items: center; gap: calc(var(--u) * 16); padding: calc(var(--u) * 14); border-radius: calc(var(--u) * 12); background: rgb(255 255 255 / .04); border: 1px solid var(--line-2); }
+.jh-local-item .ic { width: calc(var(--u) * 46); height: calc(var(--u) * 46); }
+.jh-local-item b, .jh-mini b { display: block; font-size: calc(var(--u) * 22); }
+.jh-local-item small, .jh-mini small { display: block; margin-top: calc(var(--u) * 3); color: var(--ink-2); font-size: calc(var(--u) * 17); }
+.jh-foot { margin: calc(var(--u) * 24) auto 0; color: var(--ink-2); font-size: calc(var(--u) * 24); }
+.jh-migrate { display: grid; grid-template-columns: .78fr calc(var(--u) * 140) 1.35fr; align-items: stretch; gap: calc(var(--u) * 18); margin-top: calc(var(--u) * 34); flex: 1; min-height: 0; }
+.jh-migrate-compact { flex: 0 0 auto; }
+.jh-migrate-compact .jh-migrate-col { min-height: calc(var(--u) * 330); }
+.jh-migrate-col { padding: calc(var(--u) * 20); display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
+.jh-mini { padding: calc(var(--u) * 10); }
+.jh-mini .ic { width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
+.jh-transfer { display: grid; align-content: center; gap: calc(var(--u) * 42); }
+.jh-transfer span { position: relative; text-align: center; font: 600 calc(var(--u) * 15)/1.2 var(--mono); color: var(--cyan); }
+.jh-transfer span::before { content: ""; position: absolute; top: 50%; left: calc(var(--u) * -10); right: calc(var(--u) * -10); height: 2px; background: linear-gradient(90deg, var(--line), var(--cyan)); z-index: -1; }
+.jh-azure { border-color: rgb(60 219 233 / .45); }
+.jh-azure-top { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 10); }
+.jh-aks { padding: calc(var(--u) * 12); border: 1px dashed var(--cyan); border-radius: calc(var(--u) * 12); }
+.jh-aks p { margin: 0 0 calc(var(--u) * 8); display: flex; align-items: center; gap: calc(var(--u) * 10); }
+.jh-aks p .ic { width: calc(var(--u) * 32); height: calc(var(--u) * 32); }
+.jh-aks p b { font-size: calc(var(--u) * 22); }
+.jh-aks p small { color: var(--ink-2); }
+.jh-service-logos { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 6); }
+.jh-logo { min-width: 0; display: grid; place-items: center; padding: calc(var(--u) * 7); border: 1px solid var(--line-2); border-radius: calc(var(--u) * 9); background: rgb(255 255 255 / .05); }
+.jh-service-logos .jh-logo .ic { width: calc(var(--u) * 38); height: calc(var(--u) * 38); object-fit: contain; }
+.jh-kafka-white .ic { filter: brightness(0) invert(1); }
+.jh-cost { display: grid; grid-template-columns: 1.4fr calc(var(--u) * 180) .8fr; align-items: center; gap: calc(var(--u) * 28); margin-top: calc(var(--u) * 62); }
+.jh-cost-box { min-height: calc(var(--u) * 300); padding: calc(var(--u) * 28); display: grid; place-items: center; text-align: center; gap: calc(var(--u) * 14); }
+.jh-cost-box > .ic { width: calc(var(--u) * 110); height: calc(var(--u) * 110); }
+.jh-cost-box > b { font-size: calc(var(--u) * 30); }
+.jh-cost-box > small { font-size: calc(var(--u) * 20); color: var(--cyan); font-weight: 600; }
+.jh-cycle { display: flex; align-items: center; gap: calc(var(--u) * 10); }
+.jh-cycle span { padding: calc(var(--u) * 12) calc(var(--u) * 18); border-radius: calc(var(--u) * 10); background: rgb(60 219 233 / .11); font-size: calc(var(--u) * 22); }
+.jh-cycle i { width: calc(var(--u) * 28); height: 2px; background: var(--cyan); }
+.jh-deploy { text-align: center; font: 700 calc(var(--u) * 18)/1.2 var(--mono); color: var(--cyan); }
+.jh-deploy::after { content: ""; display: block; margin-top: calc(var(--u) * 12); height: 2px; background: linear-gradient(90deg, var(--line), var(--cyan)); }
+.jh-port { display: grid; grid-template-columns: 1fr calc(var(--u) * 360) 1.6fr; align-items: center; gap: calc(var(--u) * 30); margin-top: calc(var(--u) * 54); }
+.jh-port-two-column { width: 100%; max-width: calc(var(--u) * 1120); grid-template-columns: calc(var(--u) * 400) minmax(0, 1fr); align-items: stretch; margin-left: auto; margin-right: auto; }
+.jh-k8s { display: grid; place-items: center; gap: calc(var(--u) * 14); padding: calc(var(--u) * 36); border-color: var(--cyan); }
+.jh-port-two-column .jh-k8s { min-height: calc(var(--u) * 260); }
+.jh-k8s .ic { width: calc(var(--u) * 100); height: calc(var(--u) * 100); }
+.jh-k8s b { font-size: calc(var(--u) * 30); }
+.jh-targets { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 12); }
+.jh-targets > span { min-height: calc(var(--u) * 110); display: grid; align-content: center; justify-items: center; padding: calc(var(--u) * 14); border: 1px solid var(--line); border-radius: calc(var(--u) * 12); color: var(--ink-2); }
+.jh-port-two-column .jh-targets > span { min-height: calc(var(--u) * 124); }
+.jh-targets > span.verified { border-color: var(--cyan); color: var(--ink); background: rgb(60 219 233 / .08); }
+.jh-targets .ic { width: calc(var(--u) * 40); height: calc(var(--u) * 40); }
+.jh-targets b { font-size: calc(var(--u) * 23); }
+.jh-targets small { margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 16); }
+.jh-scope { margin: calc(var(--u) * 30) 0 0; display: flex; justify-content: center; gap: calc(var(--u) * 22); align-items: center; }
+.jh-scope b { color: var(--cyan); font-size: calc(var(--u) * 23); }
+.jh-scope span { color: var(--ink-2); font-size: calc(var(--u) * 20); }
+.jh-scope-callout { width: min(100%, calc(var(--u) * 1000)); margin: calc(var(--u) * 26) auto 0; padding: calc(var(--u) * 14) calc(var(--u) * 24); display: grid; justify-items: center; gap: calc(var(--u) * 6); border: 1px solid rgb(60 219 233 / .3); border-radius: calc(var(--u) * 12); background: rgb(255 255 255 / .05); }
+.jh-scope-callout b { font-size: calc(var(--u) * 25); }
+.jh-scope-callout span { color: var(--ink); font-size: calc(var(--u) * 23); font-weight: 600; }
+.jh-scale { width: calc(var(--u) * 760); margin: calc(var(--u) * 44) auto 0; padding: calc(var(--u) * 30); display: grid; justify-items: center; gap: calc(var(--u) * 20); }
+.jh-nodes { display: flex; gap: calc(var(--u) * 18); min-height: calc(var(--u) * 132); align-items: center; }
+.jh-nodes span { width: calc(var(--u) * 120); height: calc(var(--u) * 120); border-radius: calc(var(--u) * 18); display: grid; place-items: center; background: #fff; }
+.jh-nodes span.added { background: rgb(255 255 255 / .22); }
+.jh-nodes .ic { width: calc(var(--u) * 78); height: calc(var(--u) * 78); }
+.jh-scale-label { width: 100%; min-height: calc(var(--u) * 44); text-align: center; }
+.jh-scale-label b { font-size: calc(var(--u) * 34); color: var(--cyan); }
+.jh-pm { margin-top: calc(var(--u) * 24); font-size: calc(var(--u) * 28); font-weight: 700; }
