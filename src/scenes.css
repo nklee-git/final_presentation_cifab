@@ -457,3 +457,9 @@
 #simwhy .sim-num { margin: 0; font: 800 calc(var(--u) * 52)/1.05 var(--font); letter-spacing: -.03em; color: var(--cyan); }
 #simwhy .sim-num small { font-size: .42em; font-weight: 700; color: var(--ink-2); margin-left: .2em; }
 #simwhy .sim-txt { margin: 0; font-size: calc(var(--u) * 21); line-height: 1.5; color: var(--ink-2); }
+
+/* ACT 02 · steps: 장비군 공유 예시 옆 카드 */
+#steps .sf-row { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--u) * 4) 0 0; font-size: calc(var(--u) * 21); color: var(--ink-2); }
+#steps .sf-row b { font: 800 calc(var(--u) * 34)/1.1 var(--font); color: var(--ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#steps .sf-lot { display: flex; align-items: center; gap: calc(var(--u) * 14); margin: 0; font-size: calc(var(--u) * 22); color: var(--ink); line-height: 1.9; }
+#steps .sf-lot i { display: grid; place-items: center; flex: none; width: calc(var(--u) * 30); height: calc(var(--u) * 30); border-radius: 50%; background: var(--c); color: #06131A; font: 800 calc(var(--u) * 16)/1 var(--font); font-style: normal; box-shadow: 0 0 calc(var(--u) * 12) var(--c); }
