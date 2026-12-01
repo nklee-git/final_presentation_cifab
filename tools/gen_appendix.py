@@ -36,6 +36,12 @@ P = {}
 P["app-51"] = ('<span class="act-ghost" aria-hidden="true">A</span><div class="actcard"><p class="mono act-k">APPENDIX</p>'
                '<h2 class="act-name rv">부록</h2><p class="act-line rv" style="--i:1">팀 · 근거 · ML 모델 · 시뮬레이터 · DB · 현장 앱 · 운영 비용 · RAG 에이전트</p></div>')
 
+P["app-51"] += (
+    '<a class="appendix-qr" href="#app-52" data-jump="app-52">'
+    '<img src="assets/media/appendix-qr.png" alt="발표 자료 부록 목차로 이동하는 QR 코드">'
+    '<span>부록 목차 열기</span></a>'
+)
+
 toc = [("01", "팀 · 일정", "app-53"), ("02", "근거 자료", "app-57"), ("03", "ML · 공정 이상 탐지", "app-58"),
        ("04", "ML · 웨이퍼 불량 패턴", "app-61"), ("05", "시뮬레이터", "app-64"), ("06", "DB 설계", "app-68"),
        ("07", "현장 앱", "app-69"), ("08", "운영 비용", "app-cost"), ("09", "RAG 에이전트", "app-74"), ("Q", "예상 질문", "faq")]
