@@ -1,33 +1,63 @@
-<div class="pad">
+<!--
+steps: 2
+every: 4200
+-->
+<div class="pad res">
   <p class="k rv">04 · 시뮬레이션 · 결과</p>
   <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">B안은 <span class="hl">더 많이, 더 빨리</span> 출하하고<br>Q-time 위반은 줄였습니다.</h2>
-  <div class="stack-sm" style="flex:1;min-height:0;display:grid;grid-template-columns:calc(var(--u)*640) 1fr;gap:calc(var(--u)*60);align-items:center;margin-top:calc(var(--u)*10)">
-    <div class="rv" style="--i:2">
-      <p class="mono" style="margin:0;font-size:calc(var(--u)*23.8);color:var(--ink-3);letter-spacing:.06em">출하량 · B − A · 33일</p>
+  <div class="res-grid">
+    <div class="res-hero rv" style="--i:2">
+      <p class="mono res-k">출하량 · B − A · 단 33일</p>
       <p class="result-hero grad num" style="margin:calc(var(--u)*8) 0 0" data-count="62" data-prefix="+" data-delay="600">+62</p>
       <p class="h-m" style="margin-top:calc(var(--u)*6)">LOT 더 출하 <span class="dim" style="font-size:.7em">· +4.1%</span></p>
+      <p class="res-wafer"><b>62 LOT</b> × 25장 = <b class="hl">1,550장</b>의 웨이퍼</p>
     </div>
-    <div style="display:grid;gap:calc(var(--u)*30)">
-      <div class="rv" style="--i:3">
-        <p class="p-s" style="margin:0 0 calc(var(--u)*10)">출하량 (LOT)</p>
+
+    <div class="stack res-stack rv" style="--i:3">
+      <!-- 0 · 출하량 비교 -->
+      <div data-only="0" class="res-pane">
+        <p class="p-s" style="margin:0 0 calc(var(--u)*14)">출하량 (LOT) · 82~114일차 33일</p>
         <div class="ab-bars">
           <div class="ab-bar a"><span class="ab-tag a">A</span><div class="tr"><i style="--w:96;--i:0"></i></div><span class="vv">1,494</span></div>
           <div class="ab-bar b"><span class="ab-tag b">B</span><div class="tr"><i style="--w:100;--i:1"></i></div><span class="vv">1,556</span></div>
         </div>
+        <p class="p-s" style="margin-top:calc(var(--u)*22)">같은 가상 공장에서 <span class="hl">정비 정책 하나</span>만 바꿨습니다.</p>
       </div>
-      <div class="rv" style="--i:4">
+
+      <!-- 1 · 금액 환산 -->
+      <div data-only="1" class="res-pane wv" data-wvcalc>
+        <p class="mono res-k">그래서 얼마인가 · 웨이퍼 평균 판매가</p>
+        <div class="wv-price"><span class="num" data-wv="usd">$18,500</span><span class="wv-per">/ 장</span><span class="wv-node" data-wv="node">5nm급</span></div>
+        <input class="range wv-range" type="range" min="1000" max="30000" step="500" value="18500" aria-label="웨이퍼 평균 판매가 (달러)">
+        <div class="wv-presets" role="group" aria-label="공정별 웨이퍼 가격">
+          <button type="button" data-wv-p="3000">28nm<small>$3.0k</small></button>
+          <button type="button" data-wv-p="9500">7nm<small>$9.5k</small></button>
+          <button type="button" data-wv-p="18500">5nm<small>$18.5k</small></button>
+          <button type="button" data-wv-p="20000">3nm<small>$20k</small></button>
+          <button type="button" data-wv-p="30000">2nm<small>$30k</small></button>
+        </div>
+        <div class="wv-out">
+          <div><p class="wv-l">33일 추가 매출</p><p class="wv-v grad num" data-wv="krw">₩387억</p></div>
+          <div><p class="wv-l">1년으로 환산하면</p><p class="wv-v num" data-wv="year">₩4,282억</p></div>
+        </div>
+        <p class="wv-f mono">1,550장 × <span data-wv="usd2">$18,500</span> × ₩1,350/$ · 연 환산 ×365/33</p>
+      </div>
+
+      <!-- 2 · 다른 좋아진 지표 -->
+      <div data-only="2" class="res-pane">
         <p class="p-s" style="margin:0 0 calc(var(--u)*10)">CQT 위반율 <span class="hl">−0.81%p</span> (상대 −12.0%)</p>
         <div class="ab-bars">
-          <div class="ab-bar a"><span class="ab-tag a">A</span><div class="tr"><i style="--w:100;--i:2"></i></div><span class="vv">6.74%</span></div>
-          <div class="ab-bar b"><span class="ab-tag b">B</span><div class="tr"><i style="--w:88;--i:3"></i></div><span class="vv">5.93%</span></div>
+          <div class="ab-bar a"><span class="ab-tag a">A</span><div class="tr"><i style="--w:100;--i:0"></i></div><span class="vv">6.74%</span></div>
+          <div class="ab-bar b"><span class="ab-tag b">B</span><div class="tr"><i style="--w:88;--i:1"></i></div><span class="vv">5.93%</span></div>
+        </div>
+        <div class="res-stats">
+          <div class="stat"><p class="v num">−283<small>건</small></p><p class="l">CQT 위반 2,740 → 2,457건</p></div>
+          <div class="stat"><p class="v num">−16,060<small>LOT·h</small></p><p class="l">FAB 전체 대기 (−4.4%)</p></div>
+          <div class="stat"><p class="v num">−5.3<small>시간</small></p><p class="l">평균 리드타임 619.0 → 613.7h</p></div>
+          <div class="stat"><p class="v num">+0.08<small>LOT/h</small></p><p class="l">시간당 출하 1.89 → 1.96</p></div>
         </div>
       </div>
     </div>
   </div>
-  <div class="cols3 stack-sm rv" style="--i:5;margin-top:calc(var(--u)*10)">
-    <div class="stat"><p class="v num">−5.3<small>시간</small></p><p class="l">평균 리드타임 619.0 → 613.7h</p></div>
-    <div class="stat"><p class="v num">−16,060<small>LOT·시간</small></p><p class="l">FAB 전체 대기 (−4.4%)</p></div>
-    <div class="stat"><p class="v num">−283<small>건</small></p><p class="l">CQT 위반 건수</p></div>
-  </div>
 </div>
-<p class="src">A(변경 없음) vs B(Si:FAB 적용) · 가상 시뮬레이션 82~114일차(33일) · Power BI Monthly A/B 보고서 기준 · 합성 FAB 결과이며 실제 FAB 성능을 보증하지 않음</p>
+<p class="src">A(변경 없음) vs B(Si:FAB 적용) · 가상 시뮬레이션 82~114일차(33일) · Power BI Monthly A/B 보고서 기준 · 합성 FAB 결과이며 실제 FAB 성능을 보증하지 않음 · 웨이퍼 가격은 300mm 파운드리 웨이퍼 시장 추정치(TSMC 비공개, Tom's Hardware·TrendForce·CSET 보도 종합) · 1 LOT = 25장, 환율 ₩1,350/$ 가정</p>

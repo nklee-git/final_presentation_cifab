@@ -3,17 +3,39 @@ steps: 4
 every: 3800
 -->
 <div class="zoom" data-zoom aria-hidden="true">
-  <div class="zshot" data-only="0,1,2,4" data-w="2075" data-h="1490" data-f0="0 0 1 1" data-f1="0.04 0.12 0.93 0.2" data-h1="0.045 0.135 0.92 0.16" data-f2="0.03 0.46 0.5 0.46" data-h2="0.045 0.49 0.46 0.42" data-f4="0 0 1 1"><div class="zin"><img src="assets/media/rep_ab1.webp" alt=""><i class="zhl"></i></div></div>
-  <div class="zshot" data-only="3" data-w="2075" data-h="1490" data-f3="0.05 0.06 0.92 0.56" data-h3="0.53 0.25 0.45 0.34"><div class="zin"><img src="assets/media/rep_ab3.webp" alt=""><i class="zhl sig"></i></div></div>
+  <div class="zshot" data-only="1,2,4" data-w="2075" data-h="1490" data-f0="0 0 1 1" data-f1="0.04 0.12 0.93 0.2" data-h1="0.045 0.135 0.92 0.16" data-f2="0.03 0.47 0.84 0.47" data-h2="0.046 0.49 0.452 0.452" data-f4="0 0 1 1"><div class="zin"><img src="assets/media/rep_ab1.webp" alt=""><i class="zhl"></i></div></div>
+  <div class="zshot" data-only="3" data-w="2075" data-h="1490" data-f3="0.05 0.06 0.92 0.56" data-h3="0.5 0.265 0.46 0.335"><div class="zin"><img src="assets/media/rep_ab3.webp" alt=""><i class="zhl sig"></i></div></div>
 </div>
 <div class="zscrim"></div>
+
+<!-- 0 · 보고서 네 쪽을 한눈에 -->
+<div class="rgrid" data-only="0">
+  <figure class="rpg"><img src="assets/media/rep_ab1.webp" alt="보고서 1쪽: A/B 생산 성과"><figcaption><span class="mono">01</span><b>A/B 생산 성과</b><p>핵심 KPI 4개 · 손익분기 · 누적 출하 격차 · 일별 CQT</p></figcaption></figure>
+  <figure class="rpg"><img src="assets/media/rep_ab2.webp" alt="보고서 2쪽: B안 적용 효과"><figcaption><span class="mono">02</span><b>B안 적용 효과</b><p>일별 출하 · 공정군별 대기·CQT 감소 상위 · Hot LOT 출하</p></figcaption></figure>
+  <figure class="rpg"><img src="assets/media/rep_ab3.webp" alt="보고서 3쪽: 공정별 개선과 악화"><figcaption><span class="mono">03</span><b>공정별 개선과 악화</b><p>좋아진 공정 · <span class="sg">나빠진 공정</span> 상위 5개씩</p></figcaption></figure>
+  <figure class="rpg"><img src="assets/media/rep_ab5.webp" alt="보고서 4쪽: KPI 상세"><figcaption><span class="mono">04</span><b>KPI 상세</b><p>KPI 8개 정의와 A·B 값 · 시간당 출하 · 재공</p></figcaption></figure>
+</div>
+
 <div class="zhead">
   <p class="k rv">04 · 시뮬레이션 · 보고서</p>
-  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*16)">관리자는 <span class="hl">보고서 한 장</span>을 보고<br>바로 결정합니다.</h2>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*16)">관리자는 <span class="hl">보고서</span>를 보고<br>바로 결정합니다.</h2>
 </div>
-<div class="zcap" data-only="0"><span class="zn">POWER BI · MONTHLY A/B</span><b>A안 vs B안, 82–114일차</b><p>같은 가상 공장에서 돌린 두 시나리오를 한 보고서로</p></div>
 <div class="zcap" data-only="1"><span class="zn">01 · 핵심 지표</span><b>출하 <span class="hl">+62 LOT</span> · 대기 −16,060 LOT·h</b><p>CQT 위반율 −0.81%p · 평균 TAT −5.3시간</p></div>
 <div class="zcap" data-only="2"><span class="zn">02 · 시간이 갈수록</span><b>B안의 누적 출하 격차가 커집니다</b><p>B − A 누적 출하 LOT, 시뮬레이션 일차별</p></div>
 <div class="zcap" data-only="3"><span class="zn">03 · 나빠진 곳도 그대로</span><b>대기가 늘어난 공정 상위 5개</b><p>좋아진 것만 보여 주지 않습니다 — 판단은 관리자가</p></div>
-<div class="zcap" data-only="4" style="border-color:var(--cyan)"><span class="zn">DECISION</span><b style="font-size:calc(var(--u)*52)"><span class="hl">✓</span> B안 적용 결정</b><p>보고서를 보고 바로 운영에 반영</p></div>
-<div class="zsteps"><button type="button" data-goto="0">1</button><button type="button" data-goto="1">2</button><button type="button" data-goto="2">3</button><button type="button" data-goto="3">4</button><button type="button" data-goto="4">✓</button></div>
+
+<!-- 4 · 결정 완료 -->
+<div class="rdone" data-only="4" role="status">
+  <div class="rdone-card">
+    <svg class="rdone-ck" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><path d="M36 62 L53 78 L86 44"/></svg>
+    <p class="rdone-t">B안 적용 완료!</p>
+    <p class="rdone-s">보고서 확인 → 운영 반영까지 한 번에</p>
+    <dl class="rdone-rc">
+      <div><dt>적용 정책</dt><dd>B안 · Si:FAB 정비 정책</dd></div>
+      <div><dt>출하</dt><dd class="hl">+62 LOT (+4.1%)</dd></div>
+      <div><dt>CQT 위반율</dt><dd>−0.81%p</dd></div>
+      <div><dt>FAB 대기</dt><dd>−16,060 LOT·h</dd></div>
+    </dl>
+  </div>
+</div>
+<div class="zsteps"><button type="button" data-goto="0">≡</button><button type="button" data-goto="1">1</button><button type="button" data-goto="2">2</button><button type="button" data-goto="3">3</button><button type="button" data-goto="4">✓</button></div>

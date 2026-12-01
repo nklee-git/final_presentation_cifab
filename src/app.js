@@ -227,6 +227,43 @@
     root._play = play;
   }
 
+  /* 28 결과: 웨이퍼 평균 판매가 슬라이더 → 추가 출하 1,550장의 금액 환산 */
+  function initWaferValue(root) {
+    const r = $('.wv-range', root), WAFERS = 62 * 25, KRW = 1350, YEAR = 365 / 33;
+    const out = k => $(`[data-wv="${k}"]`, root);
+    const nodes = $$('[data-wv-p]', root);
+    const usd = v => '$' + Math.round(v).toLocaleString('en-US');
+    const eok = won => { const e = won / 1e8; return e >= 10000 ? '₩' + (e / 10000).toFixed(2) + '조' : '₩' + Math.round(e).toLocaleString('ko-KR') + '억'; };
+    let anim = 0;
+    const set = v => {
+      const lo = +r.min, hi = +r.max;
+      r.value = v; r.style.setProperty('--fill', ((v - lo) / (hi - lo) * 100) + '%');
+      const won = WAFERS * v * KRW;
+      out('usd').textContent = usd(v); out('usd2').textContent = usd(v);
+      out('krw').textContent = eok(won); out('year').textContent = eok(won * YEAR);
+      let near = null, d = Infinity;
+      nodes.forEach(b => { const x = Math.abs(+b.dataset.wvP - v); if (x < d) { d = x; near = b; } });
+      nodes.forEach(b => b.setAttribute('aria-pressed', b === near && d <= 1000));
+      out('node').textContent = d <= 1000 ? near.firstChild.textContent + '급' : '직접 입력';
+      r.setAttribute('aria-valuetext', `웨이퍼 장당 ${usd(v)}, 33일 추가 매출 ${eok(won)}, 연 환산 ${eok(won * YEAR)}`);
+    };
+    const go = (to, dur = 900) => {
+      cancelAnimationFrame(anim);
+      const from = +r.value, t0 = performance.now();
+      if (reduced) { set(to); return; }
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        set(Math.round((from + (to - from) * e) / 100) * 100);
+        if (k < 1) anim = requestAnimationFrame(step); else set(to);
+      };
+      anim = requestAnimationFrame(step);
+    };
+    r.addEventListener('input', () => { cancelAnimationFrame(anim); set(+r.value); });
+    nodes.forEach(b => b.addEventListener('click', () => go(+b.dataset.wvP, 700)));
+    set(+r.value);
+    root._wvPlay = () => { set(+r.min); go(18500, 1600); };
+  }
+
   /* 단계(step) 장면: 발표 중 →키로 장면 안의 단계를 하나씩 진행 */
   function setStep(s, k) {
     const max = +s.dataset.steps;
@@ -245,6 +282,8 @@
     if (arch) focusArchitecture(arch, k);
     $$('[data-zoom]', s).forEach(z => zoomTo(z, k));
     $$('canvas[data-synth]', s).forEach(cv => drawSynth(cv, k));
+    $$('[data-wvcalc]', s).forEach(w => { if (!w._wvPlay) initWaferValue(w); if (k === 1 && s._wvAt !== 1) w._wvPlay(); });
+    s._wvAt = k;
     if (!isPresenter && body.classList.contains('present') && deck[cur] === s) sendPresenter();
     return k;
   }
