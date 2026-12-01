@@ -45,6 +45,7 @@ python tools/build.py          # index.html 생성
 | `src/shell.html` | 페이지 뼈대 |
 | `tools/build.py` | 장면 순서(`SCENES`), 막(ACT) 제목, 빌드 |
 | `tools/gen_appendix.py` | 부록 내용 |
+| `src/phone.css`, `src/phone.js` | 부록 현장 앱의 3D 폰 목업 — 폰 안 스크린샷 바꾸는 법은 [docs/phone-mockup.md](docs/phone-mockup.md) |
 | `data/slides.json` | 원본 덱에서 뽑은 발표자 노트·제목 |
 | `assets/media`, `assets/logos` | 이미지 (빌드 때 index.html 안에 들어감) |
 | `assets/video` | 영상 (옆 파일로 배포) |

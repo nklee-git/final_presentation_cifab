@@ -227,7 +227,7 @@ import base64
 
 # 한 파일로 묶기: CSS·JS·장면 이미지를 index.html 안에 넣어, 어디서 열어도(더블클릭, 앱 미리보기, 메일 첨부) 깨지지 않게 한다.
 css = open(os.path.join(ROOT, "src", "style.css"), encoding="utf-8").read()
-for extra in ("scenes.css", "scenes2.css", "scenes3.css", "scenes4.css", "demo.css"):
+for extra in ("scenes.css", "scenes2.css", "scenes3.css", "scenes4.css", "demo.css", "phone.css"):
     if os.path.exists(os.path.join(ROOT, "src", extra)):
         css += "\n" + open(os.path.join(ROOT, "src", extra), encoding="utf-8").read()
 demo_cues = json.load(open(os.path.join(ROOT, "data", "demo-cues.json"), encoding="utf-8"))
@@ -235,7 +235,8 @@ focus_tracks = json.load(open(os.path.join(ROOT, "data", "demo-focus-tracks.json
 js = ("window.SIFAB_DEMO_CUES = " + json.dumps(demo_cues, ensure_ascii=False) + ";\n"
       + "window.SIFAB_FOCUS_TRACKS = " + json.dumps(focus_tracks, ensure_ascii=False) + ";\n"
       + open(os.path.join(ROOT, "src", "demo.js"), encoding="utf-8").read() + "\n"
-      + open(os.path.join(ROOT, "src", "app.js"), encoding="utf-8").read()).replace("</script", "<\\/script")
+      + open(os.path.join(ROOT, "src", "app.js"), encoding="utf-8").read() + "\n"
+      + open(os.path.join(ROOT, "src", "phone.js"), encoding="utf-8").read()).replace("</script", "<\\/script")  # 3D 폰 목업 (nk-phone-mockup)
 shell = shell.replace('<link rel="stylesheet" href="src/style.css">', f"<style>\n{css}\n</style>")
 shell = shell.replace('<script src="src/app.js"></script>', f"<script>\n{js}\n</script>")
 out = (shell.replace("{{SCENES}}", "\n".join(parts)).replace("{{NAV}}", nav)
