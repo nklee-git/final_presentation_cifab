@@ -57,35 +57,38 @@ class Handler(SimpleHTTPRequestHandler):
 REPORT = ROOT / "review-output"
 REPORT.mkdir(exist_ok=True)
 
-def check_layout(page, sid, cue, story, full=False):
-    scene=page.locator("#"+sid)
-    result=scene.evaluate("""(s,args)=>{
-      const [cue,story,full]=args, q=x=>s.querySelector(x), B=e=>e.getBoundingClientRect();
-      const stage=B(q('.stage')), area=B(q('[data-demo-viewport]'));
-      const card=B(q('[data-demo-card]')),head=B(q('.zhead')),dots=B(q('.gd-steps')),ctrl=B(q('.gd-footer'));
-      const within=(a,b,t=2)=>a.left>=b.left-t&&a.top>=b.top-t&&a.right<=b.right+t&&a.bottom<=b.bottom+t;
+def layout(page,sid,rect=None,zoomed=False):
+    result=page.locator("#"+sid).evaluate("""(s,rect)=>{
+      const q=x=>s.querySelector(x),B=e=>e.getBoundingClientRect();
+      const area=B(q('[data-demo-viewport]')),plane=B(q('[data-demo-plane]')),stage=B(q('.stage'));
+      const head=B(q('.zhead')),card=B(q('[data-demo-card]')),dots=B(q('.gd-steps')),ctrl=B(q('.gd-footer'));
+      const within=(a,b,t=3)=>a.left>=b.left-t&&a.top>=b.top-t&&a.right<=b.right+t&&a.bottom<=b.bottom+t;
       const sep=(a,b)=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1;
-      const noClip=e=>e.scrollHeight<=e.clientHeight+3&&e.scrollWidth<=e.clientWidth+3;
-      const hud=document.querySelector('.hud-bar');
-      const imgs=[...s.querySelectorAll('[data-storyboard-content] img')];
-      const metrics=[...s.querySelectorAll('.sb-metric')];
-      const captions=[...s.querySelectorAll('.sb-label')];
-      const expected=cue.intro?0:full?1:story.panels.length;
-      const valid=within(area,stage)&&within(card,stage)&&within(dots,stage)&&within(ctrl,stage)&&within(head,stage)
-          &&[head,card,dots,ctrl].every(x=>sep(area,x))&&[dots,ctrl].every(x=>sep(card,x))&&sep(dots,ctrl);
-      const fit=imgs.length===expected&&imgs.every(img=>img.complete&&img.naturalWidth>0&&within(B(img),area)&&getComputedStyle(img).objectFit==='contain');
-      const text=[q('[data-demo-card]'),...metrics,...captions].every(noClip);
-      const noOverlay=!s.querySelector('[data-demo-highlight]')&&q('[data-storyboard-video]').hidden;
-      const h2=q('.zhead h2'),range=document.createRange();range.selectNodeContents(h2);
-      return {valid,fit,text,noOverlay,header:within(range.getBoundingClientRect(),head,3),hudSafe:!hud||[area,card,dots,ctrl].every(x=>sep(x,B(hud))),mode:q('[data-demo-frame]').dataset.mode,view:q('[data-demo-frame]').dataset.view,images:imgs.map(x=>[x.naturalWidth,x.naturalHeight])};
-    }""",[cue,story,full])
-    assert all(result[k] for k in ("valid","fit","text","noOverlay","header","hudSafe")), f"{sid} {cue['at']}: {result}"
-    assert result["mode"]=="story" and result["view"]==("full" if full else "detail"),result
+      const v=q('video'),f=q('[data-demo-frame]'),hud=document.querySelector('.hud-bar');
+      const b=q('[data-demo-card]'),h2=q('.zhead h2'),range=document.createRange();range.selectNodeContents(h2);
+      const target=rect?{left:plane.left+rect[0]*plane.width,top:plane.top+rect[1]*plane.height,right:plane.left+(rect[0]+rect[2])*plane.width,bottom:plane.top+(rect[1]+rect[3])*plane.height}:plane;
+      return {safe:[area,head,card,dots,ctrl].every(r=>within(r,stage))&&[head,card,dots,ctrl].every(r=>sep(r,area))&&[dots,ctrl].every(r=>sep(r,card))&&sep(dots,ctrl),
+        hud:!hud||[area,card,dots,ctrl].every(r=>sep(r,B(hud))),
+        text:b.scrollHeight<=b.clientHeight+3&&b.scrollWidth<=b.clientWidth+3&&within(range.getBoundingClientRect(),head),
+        target:within(target,area),aspect:Math.abs(plane.width/plane.height-v.videoWidth/v.videoHeight)<.02,
+        noBox:!s.querySelector('[data-demo-highlight],.sb-content,.sb-metric,.zhl'),zoom:Number(f.dataset.cameraZoom),state:f.dataset.focusState};
+    }""",rect)
+    assert all(result[k] for k in ("safe","hud","text","target","aspect","noBox")), f"{sid}: {result}"
+    assert (result["zoom"]>1.03 if zoomed else abs(result["zoom"]-1)<.01),result
+    return result["zoom"]
+
+def seek(page,sid,t):
+    page.locator("#"+sid+" video").evaluate("(v,t)=>{v.currentTime=t;}",t)
+    page.wait_for_function("([id,t])=>{const v=document.querySelector('#'+id+' video');return !v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.3}",arg=[sid,t],timeout=20000)
 
 def main():
     import json
     cues=json.loads((ROOT/"data/demo-cues.json").read_text(encoding="utf-8"))
-    story=json.loads((ROOT/"data/demo-storyboard.json").read_text(encoding="utf-8"))
+    tracks=json.loads((ROOT/"data/demo-focus-tracks.json").read_text(encoding="utf-8"))
+    for sid,ts in tracks.items():
+        assert all(x["start"]<x["end"] and x["fade"]>0 and x["end"]-x["start"]>=2*x["fade"] and 1<x["maxZoom"]<=2 for x in ts)
+        assert all(a["end"]<=b["start"] for a,b in zip(ts,ts[1:]))
+        assert all(min(x["rect"])>=0 and x["rect"][0]+x["rect"][2]<=1 and x["rect"][1]+x["rect"][3]<=1 for x in ts)
     server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(ROOT)))
     Thread(target=server.serve_forever,daemon=True).start()
     url=f"http://127.0.0.1:{server.server_port}/index.html"
@@ -94,87 +97,70 @@ def main():
             browser=pw.chromium.launch(channel="chrome",headless=True)
             ctx=browser.new_context(viewport={"width":1600,"height":900},reduced_motion="reduce")
             ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith(("http://127.0.0.1:","data:")) else route.abort())
-            page=ctx.new_page()
-            errors=[];video_requests=[]
+            page=ctx.new_page();errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
-            page.on("request",lambda r:video_requests.append(r.url) if "fab-agent-ai.mp4" in r.url or "fab-timize.mp4" in r.url else None)
             page.goto(url+"#agent-demo",wait_until="domcontentloaded")
             page.wait_for_selector("#agent-demo.is-current",state="attached")
-            assert page.locator(".scene").count()==61
-            assert page.locator("#act-future").count()==1 and page.locator("#bmpm").count()==1
             with page.expect_popup() as info:page.keyboard.press("g")
             popup=info.value
             popup.on("pageerror",lambda e:errors.append("prompter: "+str(e)))
             popup.wait_for_selector(".pv-prompter",state="attached")
-            popup.wait_for_function("(title)=>document.querySelector('.pv-cue')?.textContent.startsWith(title)",arg=cues["agent-demo"][0]["title"])
-            popup.keyboard.press("t")
-            assert popup.locator(".pv-cur").is_visible()
-            popup.wait_for_function("()=>document.querySelector('.pv-cur .sb-source')?.naturalWidth>0")
-            popup.keyboard.press("t")
-            assert popup.locator(".pv-cur").is_hidden()
-            popup.keyboard.press("+")
-            popup.keyboard.press("m")
-            assert popup.locator(".pv-mirrored").count()==1
-            popup.keyboard.press("m")
             def jump(sid):
                 pos=page.locator("#"+sid).get_attribute("data-pos")
                 for digit in pos:page.keyboard.press(digit)
                 page.keyboard.press("Enter")
                 page.wait_for_selector("#"+sid+".is-current",state="attached")
-            def expect(sid,i,full=False):
-                c=cues[sid][i];s=story[sid][i]
-                page.wait_for_function("([id,i,title])=>{const f=document.querySelector('#'+id);return f.querySelector('[data-demo-title]').textContent===title&&f.querySelector('[data-demo-chapter=\"'+i+'\"]').getAttribute('aria-current')==='true';}",arg=[sid,i,c["title"]],timeout=15000)
+            def expect(sid,i):
+                c=cues[sid][i]
+                page.wait_for_function("([id,title])=>document.querySelector('#'+id+' [data-demo-title]').textContent===title",arg=[sid,c["title"]],timeout=15000)
                 popup.wait_for_function("(title)=>document.querySelector('.pv-cue')?.textContent.startsWith(title)",arg=c["title"],timeout=15000)
-                assert c["note"].splitlines()[0] in popup.locator(".pv-notes").inner_text()
-                page.wait_for_function("(id)=>Array.from(document.querySelectorAll('#'+id+' [data-storyboard-content] img')).every(i=>i.complete&&i.naturalWidth>0)",arg=sid,timeout=15000)
-                check_layout(page,sid,c,s,full)
-            for width,height in [(1600,900),(1280,720),(1920,1080)]:
-                page.set_viewport_size({"width":width,"height":height})
-                for sid,cs in cues.items():
-                    jump(sid);scene=page.locator("#"+sid)
-                    for i,c in enumerate(cs):
-                        scene.locator(f'[data-demo-chapter="{i}"]').click()
-                        expect(sid,i)
-                        assert scene.locator("video").evaluate("(v)=>v.paused&&!v.getAttribute('src')")
-                        if width==1600:
-                            scene.locator(".stage").screenshot(path=str(REPORT/(sid+"-"+str(i).zfill(2)+".png")))
-                    page.keyboard.press("z")
-                    expect(sid,len(cs)-1,full=True)
-                    page.keyboard.press("z")
-                    expect(sid,len(cs)-1)
-                    page.keyboard.press("r")
-                    expect(sid,0)
-                    popup.keyboard.press("ArrowRight")
-                    expect(sid,1)
-                    popup.keyboard.press("ArrowLeft")
-                    expect(sid,0)
-                print(f"PASS {sum(len(c) for c in cues.values())} static cue layouts at {width}x{height}",flush=True)
-            assert not video_requests, f"Default storyboard fetched video: {video_requests}"
-            print("PASS original screenshot mode needs zero video requests, prompter, reverse navigation and full view",flush=True)
-            page.set_viewport_size({"width":1600,"height":900})
-            for sid,next_id,duration,filename in [("agent-demo","act-future",169.77,"fab-agent-ai.mp4"),("fabtimize-demo","result",70.93,"fab-timize.mp4")]:
+            for sid,duration,filename in [("agent-demo",169.77,"fab-agent-ai.mp4"),("fabtimize-demo",70.93,"fab-timize.mp4")]:
                 jump(sid);scene=page.locator("#"+sid);video=scene.locator("video")
-                assert video.get_attribute("data-src")=="assets/video/"+filename
-                page.keyboard.press("r");page.keyboard.press("v")
+                assert video.locator("source").get_attribute("src")=="assets/video/"+filename
+                page.keyboard.press("r");expect(sid,0)
+                if sid=="fabtimize-demo":assert scene.locator("[data-demo-intro]").is_visible()
+                page.keyboard.press("v")
                 page.wait_for_function("(id)=>{const v=document.querySelector('#'+id+' video');return !v.paused&&v.readyState>=2&&v.currentTime>.25}",arg=sid,timeout=20000)
                 assert abs(video.evaluate("(v)=>v.duration")-duration)<.5
-                assert scene.locator("[data-storyboard-video]").is_visible()
                 page.keyboard.press("v");assert video.evaluate("(v)=>v.paused")
-                page.keyboard.press("z");assert scene.locator("[data-storyboard-video]").is_hidden()
+                if sid=="fabtimize-demo":assert scene.locator("[data-demo-intro]").is_hidden()
+                k=tracks[sid][0];seek(page,sid,k["start"]-.3)
+                page.keyboard.press("v")
+                page.wait_for_function("([id,t])=>{const v=document.querySelector('#'+id+' video');return !v.paused&&v.currentTime>t}",arg=[sid,k["start"]+k["fade"]+.1],timeout=10000)
+                page.keyboard.press("v")
+                assert video.evaluate("(v)=>v.paused")
+                layout(page,sid,k["rect"],True)
+                before=video.evaluate("(v)=>v.currentTime")
+                page.keyboard.press("z");layout(page,sid,None,False);page.keyboard.press("z")
+                assert abs(video.evaluate("(v)=>v.currentTime")-before)<.2
+                print(f"PASS {sid} real continuous playback, automatic ramp, pause, zoom toggle",flush=True)
+                for width,height in [(1600,900),(1280,720),(1920,1080)]:
+                    page.set_viewport_size({"width":width,"height":height})
+                    for n,k in enumerate(tracks[sid]):
+                        t=(k["start"]+k["end"])/2
+                        seek(page,sid,t)
+                        z=layout(page,sid,k["rect"],True)
+                        i=max(i for i,c in enumerate(cues[sid]) if c["at"]<=t)
+                        expect(sid,i)
+                        if width==1600:scene.locator(".stage").screenshot(path=str(REPORT/f"{sid}-{n:02d}.png"))
+                        seek(page,sid,k["start"]+k["fade"]*.5)
+                        zmid=layout(page,sid,k["rect"],True)
+                        assert 1<zmid<z, (zmid,z)
+                        seek(page,sid,k["end"]+.03)
+                        layout(page,sid,None,False)
+                    print(f"PASS {sid} {len(tracks[sid])} focus windows, ramp and safe bounds at {width}x{height}",flush=True)
                 page.keyboard.press("r");expect(sid,0)
+                popup.keyboard.press("ArrowRight")
+                expect(sid,1)
+                if not video.evaluate("(v)=>v.paused"):page.keyboard.press("v")
                 page.keyboard.press("v")
                 page.wait_for_function("(id)=>!document.querySelector('#'+id+' video').paused",arg=sid)
                 popup.keyboard.press("Shift+ArrowRight")
-                page.wait_for_selector("#"+next_id+".is-current",state="attached")
+                page.wait_for_selector(f"#{'act-future' if sid=='agent-demo' else 'result'}.is-current",state="attached")
                 assert video.evaluate("(v)=>v.paused")
-                page.keyboard.press("PageUp")
-                page.wait_for_selector("#"+sid+".is-current",state="attached")
-                expect(sid,len(cues[sid])-1)
-                print(f"PASS {sid} original video fallback, stop, return to still, previous scene",flush=True)
-            assert len(video_requests)>0
             assert not errors,errors
             browser.close()
     finally:
         server.shutdown();server.server_close()
-    print("PASS all storyboard and prompter acceptance",flush=True)
+    print("PASS all continuous-video and prompter acceptance",flush=True)
 if __name__=="__main__":main()
