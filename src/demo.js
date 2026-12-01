@@ -45,6 +45,7 @@
     d.frame.classList.toggle('is-intro',intro);
     if(d.intro)d.intro.hidden=!intro;
     d.storyBox.hidden=intro||d.mode!=='story';d.videoBox.hidden=d.mode!=='video';
+    if(intro){d.storyBox.replaceChildren();d.rendered='';}
     const key=d.idx+':'+d.full;
     if(d.mode==='story'&&!intro&&key!==d.rendered){compose(d.storyBox,story,d.full,animate);d.rendered=key;}
     d.count.textContent=c.label||('CHAPTER '+String(d.idx+1).padStart(2,'0'));
