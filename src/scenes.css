@@ -151,6 +151,7 @@
 .w-gen { stroke: #8FA3AC; } .w-viz { stroke: #FF6B5E; } .w-web { stroke: #3CDBE9; } .w-app { stroke: #3DDC84; } .w-ab { stroke: #A78BFA; }
 .box { position: absolute; display: flex; align-items: center; gap: calc(var(--u) * 12); padding: calc(var(--u) * 12) calc(var(--u) * 14); border-radius: calc(var(--u) * 12); background: #0D2430; border: 1px solid var(--line); }
 .box .ic { width: calc(var(--u) * 40); height: calc(var(--u) * 40); }
+.arch .light-logo .ic { filter: brightness(0) invert(1); }
 .box b { display: block; font-size: calc(var(--u) * 21.8); font-weight: 750; line-height: 1.2; }
 .box small { display: block; font-size: calc(var(--u) * 16.5); color: var(--ink-2); line-height: 1.35; margin-top: calc(var(--u) * 2); }
 .box.main { border: calc(var(--u) * 2) solid var(--cyan); box-shadow: 0 0 calc(var(--u) * 26) rgb(60 219 233 / .18); }
