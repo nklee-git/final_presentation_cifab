@@ -1,0 +1,15 @@
+{
+  "source": "assets/video/fab-agent-ai.mp4",
+  "source_sha256": "48147f338dc7470f5cd02afe3c527ae3e780a562db1dd7096498bf4ca8ec317e",
+  "output": "assets/video/fab-agent-ai-presentation.mp4",
+  "sha256": "2b6d319977f9999e80a440022c4d85311e3837a58089776008732064743a6cc7",
+  "size_bytes": 3758530,
+  "fps": 30,
+  "frames": 5261,
+  "duration_seconds": 175.36666666666667,
+  "hold_source_frame": 2520,
+  "hold_output_frames": 360,
+  "resume_source_frame": 2712,
+  "resume_output_frame": 2880,
+  "post_edit_shift_seconds": 5.6
+}
