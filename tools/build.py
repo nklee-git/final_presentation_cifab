@@ -71,8 +71,6 @@ SCENES = [
     ("autosend", "future", "보고서 자동 발송", [34, 35]),
     ("act-build", "build", "ACT 05", []),
     ("arch", "build", "아키텍처", [36]),
-    ("trust", "build", "믿을 수 있는 데이터", [37, 38]),
-    ("ai", "build", "AI 분석과 DB", [39, 40]),
     ("infra-docker", "build", "공통 Docker 환경", [41]),
     ("infra-local", "build", "로컬 검증", [42]),
     ("infra-azure", "build", "Azure 배포", [43]),
@@ -96,6 +94,7 @@ SCENES = [
     ("app-61", "appendix", "WM-811K 판단 과정", [61, 62]),
     ("app-63", "appendix", "웨이퍼맵 합성", [63]),
     ("app-64", "appendix", "시뮬레이터", [64]),
+    ("trust", "appendix", "믿을 수 있는 데이터", [37, 38]),
     ("app-68", "appendix", "DB 설계", [68]),
     ("app-69", "appendix", "현장 앱", [69]),
     ("app-70", "appendix", "BM 프로세스", [70]),
@@ -105,6 +104,7 @@ SCENES = [
     ("app-cost", "appendix", "운영 비용", []),
     ("app-74", "appendix", "Agentic RAG", [74]),
     ("app-75", "appendix", "RAG 검증", [75]),
+    ("ai", "appendix", "AI 분석과 DB", [39, 40]),
     ("faq", "appendix", "예상 질문", [76]),
 ]
 
