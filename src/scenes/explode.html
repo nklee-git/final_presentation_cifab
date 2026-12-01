@@ -1,21 +1,29 @@
 <div class="pad">
-  <p class="k rv">02 · COMPLEXITY</p>
-  <div class="stack-sm" style="flex:1;display:grid;grid-template-columns:1fr calc(var(--u)*470);gap:calc(var(--u)*70);align-items:center">
+  <p class="k rv">02 · FAB 운영 · 계산의 한계</p>
+  <div class="stack-sm" style="flex:1;display:grid;grid-template-columns:1fr calc(var(--u)*640);gap:calc(var(--u)*60);align-items:center">
     <div>
-      <h2 class="h-l rv" style="--i:1">장비 한 대에 lot <span class="lots hl num">10</span>개.<br>처리 순서는 몇 가지일까요?</h2>
+      <h2 class="h-l rv" style="--i:1">장비 1대 · LOT <span class="lots hl num">10</span>개<br>가능한 처리 순서는?</h2>
       <p class="readout rv" style="--i:2;margin:calc(var(--u)*30) 0 0" aria-live="polite"><b class="grad">362만 8,800</b><small>가지</small></p>
       <div class="lotrow" aria-hidden="true"></div>
       <label class="rv" style="--i:3;display:block">
-        <span class="p-s">lot 개수를 바꿔 보세요</span>
-        <input class="range" type="range" min="1" max="20" value="10" aria-label="lot 개수">
+        <span class="p-s">LOT 개수를 바꿔 보세요</span>
+        <input class="range" type="range" min="1" max="20" value="10" aria-label="LOT 개수">
         <span class="slider-lbl"><span>1</span><span>10</span><span>20</span></span>
       </label>
+      <p class="p-s rv" style="--i:3;margin-top:calc(var(--u)*22)">장비 <b style="color:var(--ink)">2대</b>만 돼도 최적 일정 계산은 <span class="hl">NP-hard</span> (1976 증명)</p>
     </div>
-    <div class="panel rv" style="--i:4;padding:calc(var(--u)*40)">
-      <p class="k" style="font-size:calc(var(--u)*21)">WHY IT IS HARD</p>
-      <p class="p" style="margin-top:calc(var(--u)*20);color:var(--ink)">장비 <b>2대</b>짜리 공장도 최단 일정 찾기는 <span class="hl">NP-complete</span>입니다.</p>
-      <p class="p-s" style="margin-top:calc(var(--u)*20)">실제 FAB은 장비 1,000대 이상에 재방문·배치·셋업까지 → <b style="color:var(--ink)">NP-hard</b>. 최적해를 제때 구할 수 없어 현장은 경험 규칙(dispatching rule)으로 근사합니다.</p>
+    <div class="panel rv gantt" style="--i:4" role="img" aria-label="장비 1대에 LOT 4개를 세 가지 규칙으로 처리한 일정 비교: 먼저 온 순서는 평균 완료 7.5시간, 납기 지연 2개. 짧은 작업 먼저는 평균 완료 4.3시간으로 가장 빠르지만 납기 지연 1개. 납기 빠른 것 먼저는 평균 완료 6.8시간, 납기 지연 0개.">
+      <p class="k" style="font-size:calc(var(--u)*21)">장비 1대, LOT 4개, 규칙 3개</p>
+      <div class="gt-lots"><span class="x"><b>A</b><small>처리 4h<br>납기 4h</small></span><span class="y"><b>B</b><small>처리 1h<br>납기 9h</small></span><span class="x"><b>C</b><small>처리 2h<br>납기 6h</small></span><span class="y"><b>D</b><small>처리 1h<br>납기 10h</small></span></div>
+      <div class="gt-grid">
+        <div class="gt gt-head"><span></span><span class="gt-axis"><span>0</span><span>11h</span></span><span class="gt-m">평균<br>완료 시각</span><span class="gt-m">납기 지연<br>LOT 수</span></div>
+        <div class="gt"><span class="gt-k">먼저 온 순서 <small>FIFO</small></span><div class="gt-bar"><i class="x" style="--s:0;--e:4">A</i><i class="su" style="--s:4;--e:5"></i><i class="y" style="--s:5;--e:6">B</i><i class="su" style="--s:6;--e:7"></i><i class="x late" style="--s:7;--e:9">C</i><i class="su" style="--s:9;--e:10"></i><i class="y late" style="--s:10;--e:11">D</i></div><span class="gt-m">7.5h</span><span class="gt-m">2개</span></div>
+        <div class="gt"><span class="gt-k">짧은 작업 먼저 <small>SPT</small></span><div class="gt-bar"><i class="y" style="--s:0;--e:1">B</i><i class="y" style="--s:1;--e:2">D</i><i class="su" style="--s:2;--e:3"></i><i class="x" style="--s:3;--e:5">C</i><i class="x late" style="--s:5;--e:9">A</i></div><span class="gt-m win">4.3h</span><span class="gt-m">1개</span></div>
+        <div class="gt"><span class="gt-k">납기 빠른 것 먼저 <small>EDD</small></span><div class="gt-bar"><i class="x" style="--s:0;--e:4">A</i><i class="x" style="--s:4;--e:6">C</i><i class="su" style="--s:6;--e:7"></i><i class="y" style="--s:7;--e:8">B</i><i class="y" style="--s:8;--e:9">D</i></div><span class="gt-m">6.8h</span><span class="gt-m win">0개</span></div>
+      </div>
+      <p class="gt-legend"><i class="x"></i>레시피 1 <i class="y"></i>레시피 2 <i class="su"></i>레시피 교체 <i class="late"></i>납기 지연</p>
+      <p class="gt-take">이기는 지표가 규칙마다 다름 → <span class="hl">만능 규칙 없음</span></p>
     </div>
   </div>
 </div>
-<p class="src">SOURCE · Garey, Johnson &amp; Sethi (1976), Math. Oper. Res. 1(2); Zhou et al., C&amp;IE 208 (2025)</p>
+<p class="src">SOURCE · Garey, Johnson &amp; Sethi (1976), Math. Oper. Res. 1(2); Chiang et al., IJPR (2008); Mönch et al., J. of Scheduling 14 (2011) | 오른쪽 일정은 설명용 가상 예시</p>

@@ -331,3 +331,107 @@
 
 .zhead[data-only] { transition: opacity .5s var(--ease); }
 .zhead[data-only]:not(.on) { opacity: 0; pointer-events: none; }
+
+/* ACT 02 · FAB 용어 (terms) */
+.term { display: grid; grid-template-columns: calc(var(--u) * 110) 1fr; gap: calc(var(--u) * 24); align-items: center; }
+.term svg { width: 100%; height: auto; fill: none; stroke: var(--cyan); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.term h3 { margin: 0; }
+.term h3 small { font: 500 calc(var(--u) * 19)/1 var(--mono); color: var(--ink-3); margin-left: calc(var(--u) * 8); letter-spacing: .06em; }
+.term p { margin-top: calc(var(--u) * 8); }
+
+/* ACT 01 · growth: 2026 막대·숫자는 클릭 후 공개 */
+.growth-swap { display: grid; }
+.growth-swap > [data-only] { grid-area: 1 / 1; }
+.spark i.later:not(.on) { transform: scaleY(0); opacity: 1; }
+.spark i.later { transition: transform var(--t3) var(--ease); }
+
+/* ACT 01 · bigtech: 합계 카드 폭 고정, 국내 로고 칩 크기 통일 */
+#bigtech .fact .total { white-space: nowrap; }
+#bigtech .fact .total .cnt { display: inline-block; min-width: 3.7ch; text-align: right; font-variant-numeric: tabular-nums; }
+#bigtech .fact .total { display: flex; justify-content: space-evenly; align-items: baseline; }
+#bigtech .fact .dc { display: grid; grid-template-columns: auto 1fr auto; column-gap: calc(var(--u) * 16); row-gap: calc(var(--u) * 16); align-items: center; margin-top: calc(var(--u) * 16); font-size: calc(var(--u) * 23); color: var(--ink-2); }
+#bigtech .fact .dc span { line-height: 1.25; }
+#bigtech .fact .dc small { display: block; font-size: calc(var(--u) * 18); color: var(--ink-3); }
+#bigtech .fact .dc b { color: var(--ink); font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+#bigtech .fact .dc .logo-chip { width: calc(var(--u) * 116); height: calc(var(--u) * 40); min-width: 0; padding: 0; justify-content: center; }
+#bigtech .fact .dc .logo-naver .logo-img { width: calc(var(--u) * 90); height: auto; }
+#bigtech .fact .dc .logo-skt .logo-img { height: calc(var(--u) * 33); width: auto; }
+#bigtech .fact .mw { margin: calc(var(--u) * 10) 0 0; font: 400 calc(var(--u) * 18)/1.45 var(--mono); color: var(--ink-3); }
+
+/* ACT 01 · shortage: HBM 적층 카드, HBM 비중 점 그래프 */
+#shortage .sh-head { display: grid; grid-template-columns: 1fr calc(var(--u) * 520); gap: calc(var(--u) * 40); align-items: end; }
+#shortage .hbm-card { display: grid; grid-template-columns: calc(var(--u) * 190) 1fr; gap: calc(var(--u) * 20); align-items: center; padding: calc(var(--u) * 18) calc(var(--u) * 24); }
+#shortage .hbm-card svg { width: 100%; height: auto; }
+#shortage .hbm-card .die, #shortage .hbm-card .stack rect { fill: rgb(60 219 233 / .22); stroke: var(--cyan); stroke-width: 1.5; }
+#shortage .hbm-card .base { fill: rgb(169 190 198 / .25); stroke: var(--ink-3); stroke-width: 1.5; }
+#shortage .hbm-card .tsv { stroke: #FFD27A; stroke-width: 2; stroke-dasharray: 3 3; fill: none; }
+#shortage .hbm-card text { font: 500 19px var(--mono); fill: var(--ink-2); }
+#shortage .hbm-card .fk { margin: 0; font: 500 calc(var(--u) * 19.5)/1.3 var(--mono); color: var(--cyan); letter-spacing: .06em; }
+#shortage .hbm-card .dots { margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 20); line-height: 1.5; color: var(--ink-2); }
+#shortage .hbm-card .dots b { color: var(--ink); }
+
+/* ACT 01 · makers: 막대 영역을 키우려고 로고 칩 축소 */
+#makers .pairs figcaption .logo-chip { height: calc(var(--u) * 46); min-width: calc(var(--u) * 170); }
+#shortage .hbm-dots { width: calc(var(--u) * 300); height: calc(var(--u) * 260); flex: none; }
+#shortage .hbm-dots .grid line { stroke: rgb(255 255 255 / .08); stroke-width: 1; }
+#shortage .hbm-dots .yl text { font: 400 14px var(--mono); fill: var(--ink-3); text-anchor: end; }
+#shortage .hbm-dots .lnk { stroke: var(--cyan); stroke-width: 3; stroke-dasharray: 6 5; opacity: .7; }
+#shortage .hbm-dots .d0 { fill: rgb(169 190 198 / .6); }
+#shortage .hbm-dots .d1 { fill: var(--cyan); filter: drop-shadow(0 0 8px var(--cyan-glow)); }
+#shortage .hbm-dots .v { font: 700 20px var(--mono); fill: var(--ink-2); }
+#shortage .hbm-dots .v.hi { fill: var(--cyan); }
+#shortage .hbm-dots .xl { font: 400 15px var(--mono); fill: var(--ink-3); }
+
+/* ACT 01 · makers: NOW를 시작점으로, 타임라인을 줄여 막대 영역 확보 */
+#makers .tl { height: calc(var(--u) * 170) !important; flex-shrink: 0; }
+#makers .tl-axis { top: calc(var(--u) * 120); }
+#makers .tl-year { top: calc(var(--u) * 142); }
+#makers .tl-tick { top: calc(var(--u) * 114); }
+#makers .tl-seg { top: calc(var(--u) * 70); }
+#makers .tl-now { top: calc(var(--u) * 32); bottom: auto; height: calc(var(--u) * 94); }
+#makers .pairs figcaption .logo-skhynix .logo-img { height: calc(var(--u) * 38); }
+
+/* ACT 02 · terms: 카드 3장, 위쪽 그림 영역 */
+#terms .term { grid-template-columns: 1fr; grid-template-rows: 1fr auto; align-items: stretch; gap: calc(var(--u) * 22); }
+#terms .term-media { margin: 0; min-height: 0; display: grid; place-items: center; border-radius: calc(var(--u) * 10); background: rgb(255 255 255 / .03); overflow: hidden; }
+#terms .term-media svg { width: 45%; }
+#terms .term-media img { width: 100%; height: 100%; object-fit: cover; }
+#terms .term h3 { font-size: calc(var(--u) * 34); }
+#terms .term-media.gen { position: relative; place-items: stretch; background: radial-gradient(closest-side, rgb(169 190 198 / .16), rgb(255 255 255 / .02)); }
+#terms .term-media.gen img { object-fit: contain; padding: calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 44); box-sizing: border-box; }
+#terms .term-media figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: calc(var(--u) * 8) calc(var(--u) * 14); font: 500 calc(var(--u) * 17)/1.3 var(--mono); color: var(--ink); background: linear-gradient(transparent, rgb(0 0 0 / .7)); }
+
+/* ACT 02 · explode: 규칙 3개 일정 비교 */
+#explode .gantt { padding: calc(var(--u) * 28) calc(var(--u) * 30); --cx: rgb(60 219 233 / .55); --cy: rgb(255 196 92 / .6); }
+#explode .gt-lots { display: flex; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 12); font: 600 calc(var(--u) * 19)/1 var(--mono); }
+#explode .gt-lots span { padding: calc(var(--u) * 8) calc(var(--u) * 10); border-radius: calc(var(--u) * 6); color: var(--void); }
+#explode .gt-lots span { display: flex; align-items: center; gap: calc(var(--u) * 10); flex: 1; }
+#explode .gt-lots b { font-size: calc(var(--u) * 26); }
+#explode .gt-lots small { font: 500 calc(var(--u) * 15)/1.3 var(--mono); opacity: .85; }
+#explode .gt-lots .x, #explode .gt-bar .x, #explode .gt-legend .x { background: var(--cx); }
+#explode .gt-lots .y, #explode .gt-bar .y, #explode .gt-legend .y { background: var(--cy); }
+#explode .gt-grid { display: grid; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * 20); }
+#explode .gt { display: grid; grid-template-columns: calc(var(--u) * 160) 1fr calc(var(--u) * 86) calc(var(--u) * 86); gap: calc(var(--u) * 12); align-items: center; }
+#explode .gt-k { font-size: calc(var(--u) * 20); color: var(--ink); line-height: 1.2; }
+#explode .gt-k small { display: block; font: 500 calc(var(--u) * 15)/1.2 var(--mono); color: var(--ink-3); }
+#explode .gt-bar { position: relative; height: calc(var(--u) * 38); border-radius: calc(var(--u) * 4); background: rgb(255 255 255 / .04); }
+#explode .gt-bar i { position: absolute; top: 0; bottom: 0; left: calc(var(--s) * 100% / 11); width: calc((var(--e) - var(--s)) * 100% / 11 - 2px); display: grid; place-items: center; border-radius: calc(var(--u) * 4); font: 700 calc(var(--u) * 18)/1 var(--mono); font-style: normal; color: var(--void); }
+#explode .gt-bar .su, #explode .gt-legend .su { background: repeating-linear-gradient(135deg, rgb(169 190 198 / .45) 0 3px, transparent 3px 7px); }
+#explode .gt-bar .late, #explode .gt-legend .late { box-shadow: inset 0 0 0 calc(var(--u) * 3) var(--signal); }
+#explode .gt-m { text-align: center; font: 700 calc(var(--u) * 22)/1 var(--mono); color: var(--ink-2); }
+#explode .gt-m.win { color: var(--cyan); }
+#explode .gt-head .gt-m { font: 500 calc(var(--u) * 16)/1.2 var(--mono); color: var(--ink-3); }
+#explode .gt-axis { display: flex; justify-content: space-between; font: 400 calc(var(--u) * 15)/1 var(--mono); color: var(--ink-3); }
+#explode .gt-legend { display: flex; align-items: center; gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 16); font-size: calc(var(--u) * 16); color: var(--ink-3); }
+#explode .gt-legend i { display: inline-block; width: calc(var(--u) * 18); height: calc(var(--u) * 14); border-radius: 3px; margin-left: calc(var(--u) * 6); }
+#explode .gt-legend .late { background: transparent; }
+#explode .gt-take { margin-top: calc(var(--u) * 16); font-size: calc(var(--u) * 24); font-weight: 700; color: var(--ink); }
+
+/* ACT 02 · simwhy: 다른 분야의 시뮬레이션 사례 3개 */
+#simwhy .sim-case { display: grid; grid-template-rows: 1fr auto auto auto; gap: calc(var(--u) * 10); }
+#simwhy .sim-media { margin: 0 0 calc(var(--u) * 8); min-height: 0; display: grid; place-items: center; border-radius: calc(var(--u) * 10); background: radial-gradient(closest-side, rgb(169 190 198 / .12), rgb(255 255 255 / .02)); }
+#simwhy .sim-media svg { width: 55%; max-height: 100%; fill: none; stroke: var(--cyan); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#simwhy .sim-case h3 { margin: 0; font-size: calc(var(--u) * 30); }
+#simwhy .sim-num { margin: 0; font: 800 calc(var(--u) * 52)/1.05 var(--font); letter-spacing: -.03em; color: var(--cyan); }
+#simwhy .sim-num small { font-size: .42em; font-weight: 700; color: var(--ink-2); margin-left: .2em; }
+#simwhy .sim-txt { margin: 0; font-size: calc(var(--u) * 21); line-height: 1.5; color: var(--ink-2); }

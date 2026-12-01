@@ -27,7 +27,9 @@
     const fmt = v => pre + v.toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
     if (reduced) { el.textContent = fmt(to); return; }
     const dur = +(el.dataset.dur || 1600), t0 = performance.now() + +(el.dataset.delay || 0);
+    const id = el._cu = (el._cu || 0) + 1;
     const tick = now => {
+      if (el._cu !== id) return;
       const k = Math.min(1, Math.max(0, (now - t0) / dur));
       el.textContent = fmt(to * (1 - Math.pow(1 - k, 4)));
       if (k < 1) requestAnimationFrame(tick);
@@ -233,7 +235,11 @@
     // 레이아웃 계산이 끼어들기 전에 지연 클래스를 먼저 정해 둔다(전환 지연이 .on 보다 먼저 반영돼야 함)
     $$('[data-zslow]', s).forEach(el => el.classList.toggle('zslow', el.dataset.zslow.split(',').filter(Boolean).map(Number).includes(k)));
     $$('[data-step]', s).forEach(el => el.classList.toggle('on', k >= +el.dataset.step));
-    $$('[data-only]', s).forEach(el => el.classList.toggle('on', el.dataset.only.split(',').map(Number).includes(k)));
+    $$('[data-only]', s).forEach(el => {
+      const was = el.classList.contains('on'), on = el.dataset.only.split(',').map(Number).includes(k);
+      el.classList.toggle('on', on);
+      if (on && !was) $$('[data-count]', el).forEach(countUp);
+    });
     $$('[data-goto]', s).forEach(el => el.setAttribute('aria-pressed', +el.dataset.goto === k));
     $$('[data-zoom]', s).forEach(z => zoomTo(z, k));
     $$('canvas[data-synth]', s).forEach(cv => drawSynth(cv, k));
@@ -426,66 +432,98 @@
   function reentrant(canvas, root) {
     const ctx = canvas.getContext('2d');
     const ST = ['노광', '식각', '증착', '이온주입', 'CMP', '세정'];
-    const ROUTES = [[0, 1, 2, 5], [0, 3, 5], [0, 1, 4, 5], [0, 2, 1, 5], [0, 3, 1, 4, 5]];
+    // 실제 경로 데이터(data-route): 노광 방문마다 다음 노광 전까지 지나는 장비 순서, 누적 단계, 누적 시간 비율
+    const R = JSON.parse(canvas.dataset.route);
+    const ROUTES = R.loops, N = ROUTES.length;
+    const dayAt = v => v ? Math.round(R.cumTime[v - 1] * R.ctDays) : 0;
     const cPhoto = $('.rx-photo', root), cStep = $('.rx-step', root), cDay = $('.rx-day', root);
-    let W = 0, H = 0, d = 1, raf = 0, run = false, t0 = 0, loops = [], seg = null, visits = 0, steps = 0;
+    let W = 0, H = 0, d = 1, raf = 0, run = false, t0 = 0, done = [], cur = null, visits = 0;
     const size = () => { d = Math.min(2, devicePixelRatio || 1); W = canvas.width = canvas.clientWidth * d; H = canvas.height = canvas.clientHeight * d; };
-    const sx = i => W * (.08 + i * .168), sy = () => H * .66;
-    const newLoop = () => {
-      const r = ROUTES[visits % ROUTES.length];
-      return { route: r, t: 0, h: H * (.2 + .32 * ((visits * 37) % 10) / 10), dur: Math.max(.08, .55 * Math.pow(.92, visits)) };
+    const sx = i => W * (.08 + i * .168), sy = () => H * .58, bh = () => H * .16;
+    // 고리 하나 = 장비 사이 이동(아래로 휘는 호) 여러 개 + 마지막 장비에서 노광으로 돌아가는 큰 호(위)
+    // 앞으로 가는 이동과 되돌아가는 이동은 깊이를 달리해 겹치지 않게 그림
+    const hop = (a, b) => {
+      const dist = Math.abs(b - a), back = b < a;
+      return { kind: 'hop', a, b, depth: H * (.05 + .028 * dist) * (back ? 1.45 : 1) };
     };
-    const reset = () => { loops = []; visits = 0; steps = 0; seg = null; };
+    const build = v => {
+      const r = ROUTES[v], segs = [];
+      for (let i = 0; i + 1 < r.length; i++) segs.push(hop(r[i], r[i + 1]));
+      segs.push({ kind: 'ret', a: r[r.length - 1], b: 0, h: r.length === 1 ? H * .12 : H * (.16 + .2 * ((v * 37) % 10) / 10) });
+      return segs;
+    };
+    const pt = (s, u) => {
+      const ax = sx(s.a), bx = sx(s.b), m = 1 - u;
+      if (s.kind === 'hop') {                       // 2차 베지어: 장비 아래쪽에서 아래로 휘어 다음 장비로
+        const y = sy() + bh() / 2, cx = (ax + bx) / 2, cy = y + s.depth * 2;
+        return [m * m * ax + 2 * m * u * cx + u * u * bx, m * m * y + 2 * m * u * cy + u * u * y];
+      }
+      const y = sy() - bh() / 2, c = y - s.h;       // 3차 베지어: 위로 크게 돌아 노광으로
+      const off = s.a === s.b ? W * .05 : 0;          // 노광 사이에 그릴 장비가 없으면 노광 위 작은 고리
+      const c1 = ax + off, c2 = bx - off;
+      return [m ** 3 * ax + 3 * m * m * u * c1 + 3 * m * u * u * c2 + u ** 3 * bx, m ** 3 * y + 3 * m * m * u * c + 3 * m * u * u * c + u ** 3 * y];
+    };
+    const stroke = (s, upto = 1) => {
+      ctx.beginPath();
+      for (let k = 0; k <= 24; k++) { const [x, y] = pt(s, upto * k / 24); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    };
+    // 속도: 일정한 속도로 이동. 전체 경로 길이를 TOTAL초에 지나도록 맞춤
+    const TOTAL = 90;
+    const len = s => { let L = 0, [x0, y0] = pt(s, 0); for (let k = 1; k <= 24; k++) { const [x, y] = pt(s, k / 24); L += Math.hypot(x - x0, y - y0); x0 = x; y0 = y; } return L; };
+    let speed = 1;
+    const calib = () => { let L = 0; for (let v = 0; v < N; v++) build(v).forEach(s => { L += len(s); }); speed = L / TOTAL; };
+    const segDur = (v, s) => len(s) / speed;
+    const reset = () => { done = []; visits = 0; cur = null; };
     const draw = now => {
       if (!t0) t0 = now;
       const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
       ctx.clearRect(0, 0, W, H);
-      // 지나간 되돌이 고리들 (누적)
-      loops.forEach((l, i) => {
-        ctx.strokeStyle = `rgba(60,219,233,${Math.max(.05, .35 - (loops.length - i) * .012)})`;
-        ctx.lineWidth = 1.5 * d;
-        ctx.beginPath(); ctx.moveTo(sx(l.last), sy()); ctx.bezierCurveTo(sx(l.last), sy() - l.h, sx(0), sy() - l.h, sx(0), sy()); ctx.stroke();
+      // 지나간 고리들: 오래될수록 흐리게
+      done.forEach((segs, i) => {
+        const age = done.length - i;
+        ctx.strokeStyle = `rgba(60,219,233,${Math.max(.04, .3 - age * .02)})`; ctx.lineWidth = 1.2 * d;
+        segs.forEach(s => stroke(s));
       });
-      // 장비 줄
-      ctx.strokeStyle = 'rgba(169,190,198,.25)'; ctx.lineWidth = 2 * d;
-      ctx.beginPath(); ctx.moveTo(sx(0), sy()); ctx.lineTo(sx(5), sy()); ctx.stroke();
+      // 장비 상자
       ST.forEach((name, i) => {
-        const x = sx(i), y = sy(), bw = W * .1, bh = H * .16;
+        const x = sx(i), y = sy(), bw = W * .1, h = bh();
         const hot = i === 0;
-        ctx.fillStyle = hot ? 'rgba(60,219,233,.16)' : 'rgba(14,38,51,.9)';
+        ctx.fillStyle = hot ? 'rgba(60,219,233,.16)' : 'rgba(14,38,51,.95)';
         ctx.strokeStyle = hot ? '#3CDBE9' : 'rgba(60,219,233,.25)'; ctx.lineWidth = (hot ? 2.5 : 1.2) * d;
-        ctx.beginPath(); ctx.roundRect(x - bw / 2, y - bh / 2, bw, bh, 10 * d); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(x - bw / 2, y - h / 2, bw, h, 10 * d); ctx.fill(); ctx.stroke();
         ctx.fillStyle = hot ? '#EAF4F6' : '#A9BEC6'; ctx.font = `700 ${H * .052}px Pretendard Variable, Pretendard, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(name, x, y);
       });
-      // 진행 중인 LOT
-      if (!seg) seg = newLoop();
-      seg.t += dt / seg.dur;
-      const r = seg.route, n = r.length;
-      let px, py;
-      if (seg.t < 1) {                       // 장비 사이를 앞으로
-        const p = seg.t * (n - 1), k = Math.floor(p), f = p - k;
-        px = sx(r[k]) + (sx(r[Math.min(n - 1, k + 1)]) - sx(r[k])) * f; py = sy() + H * .12;
-        if (Math.floor((seg.t - dt / seg.dur) * (n - 1)) !== k) { steps++; }
-      } else if (seg.t < 2) {                // 위로 크게 돌아 노광으로 되돌아감
-        const u = seg.t - 1, a = sx(r[n - 1]), b = sx(0), y0 = sy(), c1 = y0 - seg.h;
-        const mt = 1 - u;
-        px = mt ** 3 * a + 3 * mt * mt * u * a + 3 * mt * u * u * b + u ** 3 * b;
-        py = mt ** 3 * y0 + 3 * mt * mt * u * c1 + 3 * mt * u * u * c1 + u ** 3 * y0;
-      } else {
-        loops.push({ last: r[n - 1], h: seg.h }); if (loops.length > 90) loops.shift();
-        visits++; steps++; seg = visits >= 90 ? { route: [0], t: 0, h: 0, dur: 1e9, done: true } : newLoop();
+      if (visits < N) {
+        if (!cur) cur = { segs: build(visits), i: 0, u: 0 };
+        let s = cur.segs[cur.i];
+        cur.u += dt / segDur(visits, s);
+        while (cur.u >= 1 && cur.i < cur.segs.length) { cur.u -= 1; cur.i++; s = cur.segs[cur.i]; }
+        // 이번 고리에서 이미 지난 구간은 바로 흐린 색으로, 지금 지나는 구간만 밝게
+        ctx.strokeStyle = 'rgba(60,219,233,.3)'; ctx.lineWidth = 1.2 * d;
+        for (let k = 0; k < Math.min(cur.i, cur.segs.length); k++) stroke(cur.segs[k]);
+        if (cur.i >= cur.segs.length) { done.push(cur.segs); visits++; cur = null; }
+        else {
+          ctx.strokeStyle = 'rgba(60,219,233,.85)'; ctx.lineWidth = 2.2 * d;
+          stroke(s, cur.u);
+          const [px, py] = pt(s, cur.u);
+          ctx.fillStyle = '#fff'; ctx.shadowColor = '#3CDBE9'; ctx.shadowBlur = 18 * d;
+          ctx.beginPath(); ctx.arc(px, py, 9 * d, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+        }
       }
-      if (!seg.done) {
-        ctx.fillStyle = '#fff'; ctx.shadowColor = '#3CDBE9'; ctx.shadowBlur = 18 * d;
-        ctx.beginPath(); ctx.arc(px, py, 9 * d, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-      }
-      cPhoto.textContent = visits; cStep.textContent = Math.round(visits / 90 * 1000).toLocaleString('ko-KR'); cDay.textContent = Math.round(visits / 90 * 105);
+      // 카운터: 고리 시작(노광)부터 장비에 도착할 때마다 실제 경로의 단계·시간 값으로, 이동 중에는 사이를 채움
+      if (cur && cur.i < cur.segs.length) {
+        const ms = R.markSteps[visits], mt = R.markTime[visits], k = cur.i, f = cur.u;
+        cPhoto.textContent = visits + 1;
+        cStep.textContent = Math.round(ms[k] + (ms[k + 1] - ms[k]) * f);
+        cDay.textContent = Math.round((mt[k] + (mt[k + 1] - mt[k]) * f) * R.ctDays);
+      } else { cPhoto.textContent = visits; cStep.textContent = visits ? R.cumSteps[visits - 1] : 0; cDay.textContent = dayAt(visits); }
       if (run && !reduced) raf = requestAnimationFrame(draw);
     };
-    addEventListener('resize', () => run && size());
+    addEventListener('resize', () => { if (run) { size(); calib(); } });
     return {
-      start() { if (run) return; run = true; size(); reset(); t0 = 0; if (reduced) { visits = 90; cPhoto.textContent = 90; cStep.textContent = '약 1,000'; cDay.textContent = '약 105'; return; } raf = requestAnimationFrame(draw); },
+      start() { if (run) return; run = true; size(); calib(); reset(); t0 = 0; if (reduced) { visits = N; cPhoto.textContent = N; cStep.textContent = R.steps; cDay.textContent = dayAt(N); return; } raf = requestAnimationFrame(draw); },
       stop() { run = false; cancelAnimationFrame(raf); }
     };
   }

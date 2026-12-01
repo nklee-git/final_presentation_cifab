@@ -1,10 +1,37 @@
 <div class="pad">
-  <p class="k rv">01 · 시장 동향 · 공급</p>
-  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*22)">칩이 모자라서, 메모리 값이<br>한 분기 만에 <span class="hl">두 배</span>가 됐습니다.</h2>
-  <div class="stack-sm" style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*30);align-items:stretch;margin-top:calc(var(--u)*36)">
+  <p class="k rv">01 · 시장 동향 · 메모리</p>
+  <div class="sh-head">
+    <div>
+      <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*22)">AI 메모리가 웨이퍼 선점<br>→ 범용 메모리 <span class="hl">품귀</span></h2>
+      <p class="p-s rv" style="--i:2;margin-top:calc(var(--u)*12)">매출 급증도, 공급 부족도 중심은 메모리</p>
+    </div>
+    <div class="panel hbm-card rv" style="--i:2">
+      <svg viewBox="0 0 230 150" role="img" aria-label="일반 DRAM은 칩 한 장, HBM은 DRAM 다이 여러 장을 수직으로 쌓고 관통 전극으로 연결한 구조">
+        <rect class="die" x="12" y="110" width="72" height="10" rx="2"/>
+        <text x="48" y="140" text-anchor="middle">일반 DRAM</text>
+        <rect class="base" x="118" y="110" width="100" height="10" rx="2"/>
+        <g class="stack">
+          <rect x="124" y="96" width="88" height="9" rx="2"/><rect x="124" y="84" width="88" height="9" rx="2"/>
+          <rect x="124" y="72" width="88" height="9" rx="2"/><rect x="124" y="60" width="88" height="9" rx="2"/>
+          <rect x="124" y="48" width="88" height="9" rx="2"/><rect x="124" y="36" width="88" height="9" rx="2"/>
+          <rect x="124" y="24" width="88" height="9" rx="2"/><rect x="124" y="12" width="88" height="9" rx="2"/>
+        </g>
+        <path class="tsv" d="M146 14V118M168 14V118M190 14V118"/>
+        <text x="168" y="140" text-anchor="middle">HBM</text>
+      </svg>
+      <div>
+        <p class="fk">HBM = DRAM 수직 적층</p>
+        <ul class="dots">
+          <li>다이 8~12장 + 관통 전극(TSV)</li>
+          <li>같은 용량에 웨이퍼 <b>약 3배</b> (DDR5 대비)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="stack-sm" style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*30);align-items:stretch;margin-top:calc(var(--u)*24)">
     <div class="panel fact rv" style="--i:2;display:flex;flex-direction:column">
       <p class="fk">범용 DRAM 계약가 지수</p>
-      <div style="flex:1;display:flex;align-items:flex-end;gap:calc(var(--u)*40);margin-top:calc(var(--u)*20)">
+      <div style="flex:1;display:flex;align-items:flex-end;gap:calc(var(--u)*24);margin-top:calc(var(--u)*20)">
         <div class="pairs" style="grid-template-columns:1fr;height:calc(var(--u)*260);width:calc(var(--u)*300)">
           <figure><div class="cols">
             <div class="col"><b>100</b><i style="--h:51"></i><span>2025 4Q</span></div>
@@ -12,27 +39,30 @@
           </div></figure>
         </div>
         <div>
-          <p class="fv num hl" style="font-size:calc(var(--u)*72)">+93~98%</p>
-          <p class="p-s" style="margin-top:calc(var(--u)*8)">2배로 올려도 팔린다<br>= <b style="color:var(--ink)">물량이 부족하다</b></p>
+          <p class="fv num hl" style="font-size:calc(var(--u)*72)">+95%</p>
+          <p class="p-s" style="margin-top:calc(var(--u)*8)">한 분기 만에 2배<br>= <b style="color:var(--ink)">수요 폭증</b></p>
         </div>
       </div>
     </div>
     <div class="panel fact rv" style="--i:3;display:flex;flex-direction:column">
       <p class="fk">DRAM 웨이퍼 중 AI용 HBM 비중</p>
-      <div style="flex:1;display:flex;align-items:flex-end;gap:calc(var(--u)*40);margin-top:calc(var(--u)*20)">
-        <div class="pairs" style="grid-template-columns:1fr;height:calc(var(--u)*260);width:calc(var(--u)*300)">
-          <figure><div class="cols">
-            <div class="col"><b>23%</b><i style="--h:77"></i><span>2026</span></div>
-            <div class="col now"><b>약 30%</b><i style="--h:100;--i:1"></i><span>2027 전망</span></div>
-          </div></figure>
-        </div>
+      <div style="flex:1;display:flex;align-items:flex-end;gap:calc(var(--u)*24);margin-top:calc(var(--u)*20)">
+        <svg class="hbm-dots" viewBox="0 0 300 260" role="img" aria-label="DRAM 웨이퍼 중 HBM 비중: 2026년 23%, 2027년 전망 약 30%. 세로축은 20%부터 시작">
+          <g class="grid"><line x1="44" x2="290" y1="226" y2="226"/><line x1="44" x2="290" y1="143" y2="143"/><line x1="44" x2="290" y1="60" y2="60"/></g>
+          <g class="yl"><text x="36" y="232">20%</text><text x="36" y="149">25%</text><text x="36" y="66">30%</text></g>
+          <line class="lnk" x1="105" y1="176" x2="235" y2="60"/>
+          <circle class="d0" cx="105" cy="176" r="11"/><circle class="d1" cx="235" cy="60" r="13"/>
+          <text class="v" x="105" y="156" text-anchor="middle">23%</text>
+          <text class="v hi" x="235" y="36" text-anchor="middle">약 30%</text>
+          <text class="xl" x="105" y="254" text-anchor="middle">2026</text>
+          <text class="xl" x="235" y="254" text-anchor="middle">2027 전망</text>
+        </svg>
         <div>
-          <p class="fv num hl" style="font-size:calc(var(--u)*72)">웨이퍼</p>
-          <p class="p-s" style="margin-top:calc(var(--u)*8)">HBM이 웨이퍼를 더 가져가면<br>나머지 칩은 <b style="color:var(--ink)">더 모자란다</b></p>
+          <p class="fv num hl" style="font-size:calc(var(--u)*72)">+7%p</p>
+          <p class="p-s" style="margin-top:calc(var(--u)*8)">HBM 웨이퍼 비중 증가<br>→ <b style="color:var(--ink);white-space:nowrap">범용 DRAM 비중 감소</b></p>
         </div>
       </div>
     </div>
   </div>
-  <p class="sowhat rv" style="--i:4;margin-top:calc(var(--u)*28)"><span class="mono">SO WHAT</span>병목은 결국 생산능력, 즉 FAB에서 웨이퍼를 얼마나 뽑느냐입니다.</p>
 </div>
-<p class="src">SOURCE · TrendForce (contract price); HBM wafer share via Shattered · 100 = 직전 시점 기준 지수</p>
+<p class="src">SOURCE · TrendForce (DRAM contract price, 1Q26; HBM wafer share, via Shattered); Micron (HBM3E wafer per bit vs DDR5) · 100 = 직전 시점 기준 지수</p>
