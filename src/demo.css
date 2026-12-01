@@ -70,3 +70,19 @@ body.present:not(.hud-on) .cinematic-demo .gd-footer:not(:focus-within) {opacity
 .cinematic-demo,.presenter-view {--font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;--mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"Noto Sans CJK KR","Malgun Gothic",monospace;font-family:var(--font)}
 body.present:has(.scene.is-current .cinematic-demo) .hud-bar {bottom:2px;padding:2px 5px;gap:2px}
 body.present:has(.scene.is-current .cinematic-demo) .hud-bar button {min-height:30px;padding:3px 8px;font-size:12px}
+
+
+/* Continuous original-video demo. Focus is a camera movement, never an annotation box. */
+.video-demo .gd-viewport{background:#081018;isolation:isolate}
+.video-demo .gd-plane{position:absolute;left:0;top:0;transform-origin:0 0;transition:none!important;will-change:transform;display:block}
+.video-demo .gd-plane video{display:block;width:100%;height:100%;object-fit:fill}
+.video-demo .gd-footer{opacity:1;pointer-events:auto;justify-content:flex-end;max-width:none}
+body.present:not(.hud-on) .video-demo .gd-footer:not(:focus-within){opacity:1;pointer-events:auto}
+.video-demo .gd-footer input{flex:1;min-width:0;accent-color:var(--cyan)}
+.video-demo .gd-time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.video-demo .gd-caption.is-focus{border-color:var(--cyan)}
+.video-demo .gd-caption.is-focus.is-signal{border-color:var(--signal)}
+.video-demo .gd-watermark{max-width:calc(var(--u)*550)}
+.video-demo .gd-start{position:absolute;inset:0;display:grid;place-content:center;gap:calc(var(--u)*12);text-align:center;background:rgba(4,8,12,.13);pointer-events:none}
+.video-demo .gd-start span{margin:auto;padding:calc(var(--u)*10) calc(var(--u)*20);border-radius:99px;background:rgba(4,8,12,.86);border:1px solid var(--cyan);font-size:calc(var(--u)*25);font-weight:700;color:var(--ink)}
+.video-demo [hidden]{display:none!important}

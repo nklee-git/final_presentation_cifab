@@ -236,7 +236,9 @@ for extra in ("scenes.css", "scenes2.css", "scenes3.css", "scenes4.css", "demo.c
     if os.path.exists(os.path.join(ROOT, "src", extra)):
         css += "\n" + open(os.path.join(ROOT, "src", extra), encoding="utf-8").read()
 demo_cues = json.load(open(os.path.join(ROOT, "data", "demo-cues.json"), encoding="utf-8"))
+focus_tracks = json.load(open(os.path.join(ROOT, "data", "demo-focus-tracks.json"), encoding="utf-8"))
 js = ("window.SIFAB_DEMO_CUES = " + json.dumps(demo_cues, ensure_ascii=False) + ";\n"
+      + "window.SIFAB_FOCUS_TRACKS = " + json.dumps(focus_tracks, ensure_ascii=False) + ";\n"
       + open(os.path.join(ROOT, "src", "demo.js"), encoding="utf-8").read() + "\n"
       + open(os.path.join(ROOT, "src", "app.js"), encoding="utf-8").read()).replace("</script", "<\\/script")
 shell = shell.replace('<link rel="stylesheet" href="src/style.css">', f"<style>\n{css}\n</style>")
