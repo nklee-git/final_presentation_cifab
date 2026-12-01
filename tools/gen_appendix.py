@@ -228,18 +228,26 @@ P["app-68"] = page("DB 설계", "PostgreSQL 한 서버, 용도가 다른 DB 4개
                    src="테이블명: 팀 저장소 database/migrations, services/rag/sql, analytics/ab-gold DDL 기준 · incident_app은 앱 백엔드 스키마 요약")
 
 
-# ---------------------------------------------------------------- 현장 앱 (큰 폰 한 대에서 화면 전환)
-def bigphone(screens, steps, title, sub, meta_every=2600, sowhat=""):
+# ---------------------------------------------------------------- 현장 앱 (3D 폰 목업 · nk-phone-mockup)
+# 폰은 src/phone.css·phone.js 가 그리는 3D 물체: 들어올 때 움직임(data-from), 떠 있기(float), 마우스 기울기(tilt),
+# 발표 단계(→ 키)마다 화면 전환(data-only) + 각도 전환(data-step-angles), 탭 위치 표시(ph-tap)
+def bigphone(screens, steps, title, sub, meta_every=2600, sowhat="", angles="hero", enter="rise", finish="black", back=None):
     imgs = "".join('<img data-only="' + ",".join(map(str, only)) + '" src="assets/media/' + img + '" alt="' + alt + '">' for img, alt, only in screens)
-    taps = "".join('<i class="tap" data-only="' + str(k) + '" style="--x:' + str(x) + ';--y:' + str(y) + '"></i>' for k, (x, y) in enumerate(s[2] for s in steps) if x is not None)
+    taps = "".join('<i class="ph-tap" data-only="' + str(k) + '" style="--x:' + str(x) + ';--y:' + str(y) + '"></i>' for k, (x, y) in enumerate(s[2] for s in steps) if x is not None)
     lst = "".join('<button class="clue" type="button" data-goto="' + str(i) + '"><span class="no">' + str(i + 1) + '</span><span><small class="mono who">' + who + '</small><b>' + t + '</b><small>' + d + '</small></span></button>'
                   for i, (who, (t, d), _) in enumerate((s[0], s[1], s[2]) for s in steps))
+    first = angles.split(",")[0].strip()
+    # 뒤에 한 대 더(분위기용): 다른 각도의 은색 폰, 첫 화면 고정
+    behind = ('<div class="ph app-ph-back" data-angle="' + back[1] + '" data-from="far" data-delay="500" data-motion="float" data-finish="silver" data-shadow="none" aria-hidden="true">'
+              '<img src="assets/media/' + back[0] + '" alt=""></div>') if back else ''
     return ("<!--\nsteps: " + str(len(steps) - 1) + "\nevery: " + str(meta_every) + "\n-->\n"
-            '<div class="pad ap"><p class="k rv">APPENDIX · 현장 앱</p><h2 class="h-m rv ap-title" style="--i:1">' + title + '</h2>'
+            '<div class="pad ap app-phone"><p class="k rv">APPENDIX · 현장 앱</p><h2 class="h-m rv ap-title" style="--i:1">' + title + '</h2>'
             '<p class="p-s rv ap-sub" style="--i:2">' + sub + '</p>'
             '<div class="clues phone-steps rv" style="--i:3">' + lst + '</div>' +
             (('<p class="sowhat rv" style="--i:4;margin-top:auto;max-width:calc(var(--u)*780)"><span class="mono">SO WHAT</span>' + sowhat + '</p>') if sowhat else '') +
-            '</div><div class="bigphone" aria-hidden="true"><div class="bp-screen">' + imgs + taps + '</div></div>')
+            '</div>' + behind +
+            '<div class="ph app-ph" data-angle="' + first + '" data-step-angles="' + angles + '" data-from="' + enter + '" data-tilt="10" data-motion="float" '
+            'data-finish="' + finish + '" data-change="slide" aria-hidden="true">' + imgs + taps + '</div>')
 
 
 P["app-69"] = bigphone(
@@ -249,7 +257,8 @@ P["app-69"] = bigphone(
      ("작업자", ("장애 이벤트 목록", "설비 · 고장 유형 · 경과 시간"), (None, None)),
      ("작업자 · 관리자", ("사후정비 · 예방정비", "같은 앱에서 두 흐름 모두"), (50, 30))],
     "설비 고장 감지에서 현장 정비 업무까지, 폰 하나로", "모바일 기반 설비 정비 관리 · SwiftUI · Auth0",
-    sowhat="대시보드는 관리자의 눈, 앱은 현장 작업자의 손입니다.")
+    sowhat="대시보드는 관리자의 눈, 앱은 현장 작업자의 손입니다.",
+    angles="hero, hero-r, hero, front", enter="spinin", back=("image113.webp", "hero-r"))
 
 P["app-70"] = bigphone(
     [("image111.webp", "작업 확인 화면", [0]), ("image112.webp", "설비 위치 화면", [1]), ("image113.webp", "정비 결과 보고 화면", [2]), ("image114.webp", "관리자 승인 화면", [3])],
@@ -258,7 +267,8 @@ P["app-70"] = bigphone(
      ("작업자", ("정비 및 결과 보고", "고장 유형별 체크리스트"), (50, 86)),
      ("관리자", ("승인 · 반려", "장애 조치 내역을 검토"), (50, 86))],
     "사후정비(BM): 고장이 난 뒤, 현장에서 끝까지", "작업자 → 관리자 · 한 장면씩 눌러 넘어갑니다",
-    sowhat="누가, 언제, 무엇을 했는지가 기록으로 남아 인수인계와 검토가 쉬워집니다.")
+    sowhat="누가, 언제, 무엇을 했는지가 기록으로 남아 인수인계와 검토가 쉬워집니다.",
+    angles="hero, hero-r, hero, front", enter="rise")
 
 P["app-71"] = bigphone(
     [("image115.webp", "작업 이력 화면", [0]), ("image116.webp", "예방정비 요청 화면", [1]), ("image117.webp", "정비 일정 등록 화면", [2])],
@@ -266,7 +276,8 @@ P["app-71"] = bigphone(
      ("작업자 · 관리자", ("예방정비 요청", "고장 전에 정비를 요청"), (50, 86)),
      ("관리자", ("승인 · 일정 등록", "정비 일정을 확정"), (None, None))],
     "예방정비(PM): 고장 나기 전에 먼저", "고장 후 대응에서 사전 예방으로",
-    sowhat="본편 A/B에서 이득을 확인한 바로 그 예방정비를, 현장에서 실제로 돌리는 화면입니다.")
+    sowhat="본편 A/B에서 이득을 확인한 바로 그 예방정비를, 현장에서 실제로 돌리는 화면입니다.",
+    angles="hero-r, hero, front", enter="drop", finish="silver")
 
 stack = [("Mobile Client", "SwiftUI", "장애 조회, 작업 수행, 관리자 검토"), ("Authentication", "Auth0", "사용자 인증, 권한 관리, M2M 인증"),
          ("Backend API", "FastAPI", "장애 및 작업 상태 관리"), ("Event Detection", "Python Poller", "PostgreSQL 기반 장애 감지·등록"),
