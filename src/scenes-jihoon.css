@@ -18,6 +18,8 @@
 .jh-local-item small, .jh-mini small { display: block; margin-top: calc(var(--u) * 3); color: var(--ink-2); font-size: calc(var(--u) * 17); }
 .jh-foot { margin: calc(var(--u) * 24) auto 0; color: var(--ink-2); font-size: calc(var(--u) * 24); }
 .jh-migrate { display: grid; grid-template-columns: .78fr calc(var(--u) * 140) 1.35fr; align-items: stretch; gap: calc(var(--u) * 18); margin-top: calc(var(--u) * 34); flex: 1; min-height: 0; }
+.jh-migrate-compact { flex: 0 0 auto; }
+.jh-migrate-compact .jh-migrate-col { min-height: calc(var(--u) * 330); }
 .jh-migrate-col { padding: calc(var(--u) * 20); display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
 .jh-mini { padding: calc(var(--u) * 10); }
 .jh-mini .ic { width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
@@ -61,6 +63,9 @@
 .jh-scope { margin: calc(var(--u) * 30) 0 0; display: flex; justify-content: center; gap: calc(var(--u) * 22); align-items: center; }
 .jh-scope b { color: var(--cyan); font-size: calc(var(--u) * 23); }
 .jh-scope span { color: var(--ink-2); font-size: calc(var(--u) * 20); }
+.jh-scope-callout { width: min(100%, calc(var(--u) * 1000)); margin: calc(var(--u) * 26) auto 0; padding: calc(var(--u) * 14) calc(var(--u) * 24); display: grid; justify-items: center; gap: calc(var(--u) * 6); border: 1px solid rgb(60 219 233 / .3); border-radius: calc(var(--u) * 12); background: rgb(255 255 255 / .05); }
+.jh-scope-callout b { font-size: calc(var(--u) * 25); }
+.jh-scope-callout span { color: var(--ink); font-size: calc(var(--u) * 23); font-weight: 600; }
 .jh-scale { width: calc(var(--u) * 760); margin: calc(var(--u) * 44) auto 0; padding: calc(var(--u) * 30); display: grid; justify-items: center; gap: calc(var(--u) * 20); }
 .jh-nodes { display: flex; gap: calc(var(--u) * 18); min-height: calc(var(--u) * 132); align-items: center; }
 .jh-nodes span { width: calc(var(--u) * 120); height: calc(var(--u) * 120); border-radius: calc(var(--u) * 18); display: grid; place-items: center; background: #fff; }
@@ -68,5 +73,4 @@
 .jh-nodes .ic { width: calc(var(--u) * 78); height: calc(var(--u) * 78); }
 .jh-scale-label { width: 100%; min-height: calc(var(--u) * 44); text-align: center; }
 .jh-scale-label b { font-size: calc(var(--u) * 34); color: var(--cyan); }
-.jh-scale > small { font-size: calc(var(--u) * 21); color: var(--ink-2); }
 .jh-pm { margin-top: calc(var(--u) * 24); font-size: calc(var(--u) * 28); font-weight: 700; }

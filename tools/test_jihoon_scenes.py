@@ -61,8 +61,24 @@ class JihoonScenesTest(unittest.TestCase):
         match = re.search(r'<section id="infra-portability"[\s\S]*?</section>', self.output)
         self.assertIsNotNone(match)
         self.assertIn("실제 배포·검증은 Azure AKS", match.group(0))
+        self.assertIn("다른 클라우드·온프레미스는 전환 가능성만 고려", match.group(0))
+        self.assertIn("jh-scope-callout", match.group(0))
         self.assertNotIn("AWS에서 검증", match.group(0))
         self.assertNotIn("GCP에서 검증", match.group(0))
+
+    def test_azure_migration_uses_compact_content_height(self):
+        match = re.search(r'<section id="infra-azure"[\s\S]*?</section>', self.output)
+        self.assertIsNotNone(match)
+        self.assertIn("jh-migrate-compact", match.group(0))
+
+    def test_scale_scene_uses_korean_presentation_labels(self):
+        match = re.search(r'<section id="infra-scale"[\s\S]*?</section>', self.output)
+        self.assertIsNotNone(match)
+        scene = match.group(0)
+        self.assertIn("현재 인프라", scene)
+        self.assertIn("노드 2대 → 4대로 확장", scene)
+        for english in ("CURRENT INFRASTRUCTURE", "Scale-out", "Horizontal Scaling"):
+            self.assertNotIn(english, scene)
 
     def test_azure_services_use_symbol_logos(self):
         match = re.search(r'<section id="infra-azure"[\s\S]*?<div class="stage">([\s\S]*?)</div><aside', self.output)
