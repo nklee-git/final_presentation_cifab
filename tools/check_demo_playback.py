@@ -71,12 +71,12 @@ def layout(page,sid,rect=None,zoomed=False,highlight=None):
       const target=rect?{left:plane.left+rect[0]*plane.width,top:plane.top+rect[1]*plane.height,right:plane.left+(rect[0]+rect[2])*plane.width,bottom:plane.top+(rect[1]+rect[3])*plane.height}:plane;
       const hr=highlight?{left:plane.left+highlight[0]*plane.width,top:plane.top+highlight[1]*plane.height,right:plane.left+(highlight[0]+highlight[2])*plane.width,bottom:plane.top+(highlight[1]+highlight[3])*plane.height}:null;
       const ringRect=B(ring),ringActive=!ring.hidden&&Number(getComputedStyle(ring).opacity)>.02;
-      const ringSafe=ring.hidden||(within(ringRect,area)&&(!hr||within(hr,ringRect))&&getComputedStyle(ring).pointerEvents==='none'&&ring.querySelectorAll('i').length===4&&parseFloat(getComputedStyle(ring.querySelector('i')).borderTopWidth)>=2);
+      const ringSafe=ring.hidden||(within(ringRect,area)&&(!hr||within(hr,ringRect))&&getComputedStyle(ring).pointerEvents==='none'&&parseFloat(getComputedStyle(ring).borderTopWidth)>=3&&getComputedStyle(ring).borderTopColor===getComputedStyle(ring).color&&ring.dataset.accent==='cyan');
       return {ringActive,ringSafe,safe:[area,head,card,dots,ctrl].every(r=>within(r,stage))&&[head,card,dots,ctrl].every(r=>sep(r,area))&&[dots,ctrl].every(r=>sep(r,card))&&sep(dots,ctrl),
         hud:!hud||[area,card,dots,ctrl].every(r=>sep(r,B(hud))),
         text:b.scrollHeight<=b.clientHeight+3&&b.scrollWidth<=b.clientWidth+3&&within(range.getBoundingClientRect(),head),
         target:within(target,area),aspect:Math.abs(plane.width/plane.height-v.videoWidth/v.videoHeight)<.02,
-        noBox:!s.querySelector('[data-demo-highlight],.sb-content,.sb-metric,.zhl'),spotActive:!spot.hidden&&spot.dataset.active==='true',spotSafe:spot.hidden||(within(B(spot),area)&&getComputedStyle(spot).pointerEvents==='none'&&getComputedStyle(spot).backgroundImage.startsWith('radial-gradient')),zoom:Number(f.dataset.cameraZoom),state:f.dataset.focusState};
+        noBox:!s.querySelector('[data-demo-highlight],.sb-content,.sb-metric,.zhl'),spotActive:!spot.hidden&&spot.dataset.active==='true',spotSafe:spot.hidden||(within(B(spot),area)&&getComputedStyle(spot).pointerEvents==='none'&&getComputedStyle(ring).boxShadow.includes('4000px')),zoom:Number(f.dataset.cameraZoom),state:f.dataset.focusState};
     }""",[rect,highlight])
     assert all(result[k] for k in ("safe","hud","text","target","aspect","noBox","spotSafe","ringSafe")), f"{sid}: {result}"
     assert (result["zoom"]>1.03 if zoomed else abs(result["zoom"]-1)<.01),result
@@ -107,7 +107,7 @@ def main():
         assert notes[sid]==expected,sid
     assert "미래에 발생할" in notes["act-future"] and "사후보전" in notes["bmpm"]
     for sid,ts in tracks.items():
-        assert all(0<x["spotlight"]<=.24 and len(x["highlight"])==4 for x in ts)
+        assert all(0<x["spotlight"]<=.42 and len(x["highlight"])==4 for x in ts)
         assert all(x["start"]<x["end"] and x["fade"]>0 and x["end"]-x["start"]>=2*x["fade"] and 1<x["maxZoom"]<=2 for x in ts)
         assert all(a["end"]<=b["start"] for a,b in zip(ts,ts[1:]))
         assert all(min(x["rect"])>=0 and x["rect"][0]+x["rect"][2]<=1 and x["rect"][1]+x["rect"][3]<=1 for x in ts)

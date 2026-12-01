@@ -190,3 +190,9 @@ body.present:not(.hud-on) .video-demo .gd-footer:not(:focus-within){opacity:1;po
 .os-bmpm .lane-l span:not(.ab-tag){line-height:1.35;word-break:keep-all}
 .os-bmpm .sowhat{line-height:1.42;word-break:keep-all}
 @media(prefers-reduced-motion:reduce){.os-bmpm .lane[data-step] .lev,.scene.in .os-bmpm .lane[data-step].on .lev{transition:none!important;transition-delay:0s!important}}
+
+/* Match the preceding dashboard's .zhl treatment, only on the two owned video scenes. */
+.video-demo .gd-focus-ring,.video-demo .gd-focus-ring[data-accent="signal"]{border:4px solid var(--cyan);border-radius:10px;color:var(--cyan);background:transparent;pointer-events:none;transition:none}
+.video-demo .gd-focus-ring i{display:none}
+.video-demo .gd-caption.is-signal,.video-demo .gd-caption.is-focus.is-signal{border-color:var(--cyan)}
+.video-demo .gd-caption.is-signal .zn,.video-demo .gd-caption.is-focus.is-signal .zn,.video-demo .gd-caption.is-focus.is-signal b{color:var(--cyan)}
