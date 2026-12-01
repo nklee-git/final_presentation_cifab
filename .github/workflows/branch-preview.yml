@@ -1,0 +1,64 @@
+name: Branch preview (download)
+
+# main 이 아닌 브랜치에 푸시할 때마다 발표 페이지를 빌드해서
+# Actions 실행 화면의 Artifacts 에 zip 으로 남긴다. 공개 사이트(GitHub Pages)는 건드리지 않는다.
+# 받는 법: 저장소 Actions 탭 → "Branch preview" 실행 하나 → 맨 아래 Artifacts → preview-<브랜치> 내려받기
+#          → 압축을 풀고 index.html 을 크롬·엣지로 연다 (assets 폴더를 같은 위치에 두어야 영상이 나온다)
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build index.html (공개 사이트와 같은 방법)
+        run: |
+          python tools/gen_appendix.py
+          python tools/build.py
+
+      - name: Collect preview files
+        run: |
+          mkdir -p _preview/assets
+          cp index.html _preview/
+          cp -r assets/video _preview/assets/video
+          {
+            echo "Si:FAB 발표 미리보기"
+            echo "브랜치: ${GITHUB_REF_NAME}"
+            echo "커밋: ${GITHUB_SHA::7}"
+            echo
+            echo "index.html 을 크롬이나 엣지로 여세요. assets 폴더를 같은 위치에 두어야 영상이 나옵니다."
+            echo "발표: P 시작/종료 · ← → 이동 · F 전체화면 · 숫자+Enter 장면 이동 · Esc 문서로"
+          } > _preview/README.txt
+          echo "NAME=preview-$(echo "${GITHUB_REF_NAME}" | tr '/' '-')" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: _preview/
+          retention-days: 14
+
+      - name: Summary
+        run: |
+          {
+            echo "### 미리보기 준비됨: \`${GITHUB_REF_NAME}\`"
+            echo
+            echo "아래 **Artifacts** 에서 \`${NAME}\` 을 내려받아 압축을 풀고 \`index.html\` 을 여세요."
+            echo "공개 사이트는 이 브랜치가 main 에 합쳐질 때만 바뀝니다."
+          } >> "$GITHUB_STEP_SUMMARY"
