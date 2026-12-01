@@ -1,17 +1,23 @@
-<div class="pad" style="padding:calc(var(--u)*35) calc(var(--u)*44) calc(var(--u)*58);gap:calc(var(--u)*10)" data-demo-frame>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*12)">
-    <p class="k" style="margin:0">03 · 추적 · ACTUAL DEMO</p>
-    <span class="chip mono">2:50 · 무음 · 현장 설명</span>
+<div class="guided-demo cinematic-demo" data-demo-frame data-demo-id="agent-demo">
+  <div class="zoom gd-viewport" data-demo-viewport>
+    <div class="zshot">
+      <div class="zin gd-plane" data-demo-plane>
+        <video data-demo-video preload="metadata" playsinline muted aria-label="FAB Agent AI 실제 시연"><source src="assets/video/fab-agent-ai.mp4" type="video/mp4"></video>
+        <i class="zhl gd-highlight" data-demo-highlight hidden></i>
+      </div>
+    </div>
   </div>
-  <h2 class="h-m">FAB Agent AI · 최장 처리 LOT 조사</h2>
-  <div style="flex:1;min-height:0;position:relative;overflow:hidden;display:grid;place-items:center;border:1px solid var(--line);border-radius:calc(var(--u)*12);background:#02060A">
-    <video data-demo-video controls playsinline muted preload="metadata" aria-label="FAB Agent AI 최장 처리 LOT 실제 화면 시연" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block">
-      <source src="assets/video/fab-agent-ai.mp4" type="video/mp4">
-      브라우저에서 MP4 재생을 지원하지 않습니다.
-    </video>
-  </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*14)">
-    <p class="mono" style="margin:0;color:var(--ink-2);font-size:calc(var(--u)*18)">Dataset 4 · 95일차 23:59:59 · 녹화된 실제 분석 · 인과관계 확정 아님<br><span data-demo-status role="status">영상 재생 버튼을 눌러 시작하세요.</span></p>
-    <button type="button" data-demo-toggle style="flex:none;border:1px solid var(--cyan);border-radius:99px;background:transparent;color:var(--ink);padding:calc(var(--u)*10) calc(var(--u)*22);font-size:calc(var(--u)*23);cursor:pointer">영상 재생</button>
+  <div class="zscrim"></div>
+  <div class="zhead"><p class="k rv">03 · 추적 · FAB Agent AI</p><h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*16)">같은 조사, 이제 <span class="hl">AI에게 맡깁니다.</span></h2></div>
+  
+  <div class="zcap gd-caption" data-demo-card aria-live="off"><span class="zn" data-demo-count></span><b data-demo-title></b><p data-demo-caption></p></div>
+  <div class="zsteps gd-steps" data-demo-chapters aria-label="시연 설명 단계"></div>
+  <span class="gd-watermark mono">ACTUAL RECORDING · DATASET 4</span>
+  <div class="gd-footer">
+    <button type="button" data-demo-action="toggle" data-demo-toggle aria-label="영상 재생 또는 일시정지">▶ 재생 V</button>
+    <button type="button" data-demo-action="restart" aria-label="영상 처음으로">↺ R</button>
+    <button type="button" data-demo-action="zoom" aria-pressed="true">확대 Z</button>
+    <span class="gd-time mono" data-demo-time>00:00 / 2:50</span><input type="range" data-demo-seek min="0" max="1" step="0.1" value="0" aria-label="영상 위치">
+    <span data-demo-status role="status" class="gd-status">← → 단계 이동 · V 재생/정지</span>
   </div>
 </div>

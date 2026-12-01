@@ -180,3 +180,55 @@
 .sim-pad .sim-note { position: static; width: auto; padding: 0; margin-top: calc(var(--u) * 22); background: none; }
 .sim-box { position: absolute; left: calc(var(--u) * 560); right: calc(var(--u) * 30); top: calc(var(--u) * 30); bottom: calc(var(--u) * 30); border-radius: calc(var(--u) * 16); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 calc(var(--u) * 20) calc(var(--u) * 60) rgb(0 0 0 / .5); }
 .sim-box .sim-frame { position: absolute; inset: 0; }
+
+/* ── ML 예측 단계 장면 · 정리 장면 (PPT 모핑 흐름 반영) ── */
+.mlstage { position: relative; flex: 1; min-height: 0; margin-top: calc(var(--u) * 26); margin-bottom: calc(var(--u) * 100); }
+.mlp { position: absolute; inset: 0; display: grid; gap: calc(var(--u) * 30); transition: opacity .55s var(--ease), transform .55s var(--ease); }
+.mlp[data-only]:not(.on) { opacity: 0; transform: translateY(calc(var(--u) * 18)); pointer-events: none; }
+.mlp-intro { grid-template-columns: 1fr 1fr; align-items: stretch; }
+.mlp-intro .mlcard img { width: 100%; aspect-ratio: 2.1; object-fit: contain; background: #fff; border-radius: calc(var(--u) * 10); }
+.mlp-detail { grid-template-columns: 1fr calc(var(--u) * 540); align-items: stretch; }
+.mlcard { padding: calc(var(--u) * 26); display: flex; flex-direction: column; gap: calc(var(--u) * 16); align-items: flex-start; }
+.mlcard b { font-size: calc(var(--u) * 36); font-weight: 800; letter-spacing: -.025em; }
+.mlcard img { width: 100%; border-radius: calc(var(--u) * 12); background: #fff; }
+.mlshot { display: grid; place-items: center; padding: calc(var(--u) * 18); background: #fff; }
+.mlshot img { width: 100%; max-height: 100%; object-fit: contain; border-radius: calc(var(--u) * 10); }
+.mlside { padding: calc(var(--u) * 28); display: flex; flex-direction: column; justify-content: center; }
+.mlk { margin: 0; font-size: calc(var(--u) * 18); letter-spacing: .12em; color: var(--cyan); }
+.mlbig { margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 62); white-space: nowrap; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.mlbig i { font-style: normal; font-size: .6em; color: var(--ink-3); margin: 0 .25em; }
+.mlbig small { font-size: .45em; margin-left: .1em; color: var(--ink-2); }
+.mlbig em { font-style: normal; font-size: calc(var(--u) * 24); font-weight: 600; color: var(--ink-2); margin-left: calc(var(--u) * 16); letter-spacing: 0; }
+.mlsub { margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 24); color: var(--ink-2); line-height: 1.4; }
+.mlverdict { align-self: flex-start; margin-top: calc(var(--u) * 20); padding: calc(var(--u) * 12) calc(var(--u) * 24); border-radius: 99px; background: var(--signal); color: var(--void); font-weight: 800; font-size: calc(var(--u) * 26); }
+.mlrows { list-style: none; margin: calc(var(--u) * 12) 0 0; padding: 0; display: grid; gap: calc(var(--u) * 12); }
+.mlrows li { display: flex; justify-content: space-between; gap: calc(var(--u) * 12); font-size: calc(var(--u) * 23); }
+.mlrows b { color: var(--signal); font-weight: 800; white-space: nowrap; }
+.mlwafer { width: calc(var(--u) * 140); height: calc(var(--u) * 140); object-fit: contain; margin-bottom: calc(var(--u) * 18); }
+.mlname { margin: calc(var(--u) * 6) 0 0; font-size: calc(var(--u) * 56); font-weight: 800; letter-spacing: -.03em; }
+.mlbar { height: calc(var(--u) * 14); border-radius: 99px; background: rgb(255 255 255 / .1); margin-top: calc(var(--u) * 14); overflow: hidden; }
+.mlbar i { display: block; height: 100%; background: var(--cyan); border-radius: 99px; }
+
+.rcwrap { position: relative; flex: 1; min-height: 0; margin-top: calc(var(--u) * 22); display: grid; grid-template-rows: auto auto auto 1fr; gap: calc(var(--u) * 26); align-content: start; }
+.rc[data-step] { transition: opacity .55s var(--ease), transform .55s var(--ease); }
+.rc[data-step]:not(.on), .rcgo[data-step]:not(.on) { opacity: 0; transform: translateY(calc(var(--u) * 18)); }
+.rccards { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 24); }
+.rccard { padding: calc(var(--u) * 24) calc(var(--u) * 30); border-radius: calc(var(--u) * 18); background: rgb(60 219 233 / .09); border: 1px solid var(--line); }
+.rccard.dark { background: rgb(14 38 51 / .9); }
+.rccard b { font-size: calc(var(--u) * 33); font-weight: 800; letter-spacing: -.02em; }
+.rccard p { margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 23); color: var(--ink-2); }
+.rcline { text-align: center; }
+.rcline span { font-size: calc(var(--u) * 30); font-weight: 700; margin-right: calc(var(--u) * 14); }
+.rcline b { font-size: calc(var(--u) * 40); font-weight: 800; }
+.rcline p { margin: calc(var(--u) * 6) 0 0; font-size: calc(var(--u) * 24); color: var(--ink-2); }
+.rcflow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--u) * 14); }
+.rcflow i { font-style: normal; color: var(--ink-3); font-size: calc(var(--u) * 30); }
+.rcflow .chip { font-size: calc(var(--u) * 24); padding: calc(var(--u) * 14) calc(var(--u) * 26); font-family: var(--font); font-weight: 700; color: var(--ink); }
+.rcflow p { flex-basis: 100%; margin: calc(var(--u) * 6) 0 0; text-align: center; color: var(--signal); font-size: calc(var(--u) * 22); font-weight: 700; }
+.rcband { align-self: end; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--u) * 28) calc(var(--u) * 340) calc(var(--u) * 28) calc(var(--u) * 44); border-radius: calc(var(--u) * 22); background: rgb(14 38 51 / .95); border: 1px solid var(--line); }
+.rcband b { font-size: calc(var(--u) * 32); font-weight: 800; letter-spacing: -.025em; }
+.rcgo { font-style: normal; font-size: calc(var(--u) * 40); font-weight: 800; color: var(--cyan); transition: opacity .55s var(--ease), transform .55s var(--ease); }
+/* 모델 이름 강조 */
+.mlp-intro[data-only="0"] .mlcard > .chip { font-size: calc(var(--u) * 32); font-weight: 800; padding: calc(var(--u) * 6) calc(var(--u) * 24); color: #3CDBE9; letter-spacing: -.01em; }
+.mlp-intro[data-only="0"] .mlcard > b { font-size: calc(var(--u) * 28); font-weight: 600; }
+.mlp-intro[data-only="1"] .mlcard > b { color: #3CDBE9; font-size: calc(var(--u) * 44); }

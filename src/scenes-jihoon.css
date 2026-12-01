@@ -1,4 +1,4 @@
-/* 지훈 파트 본편 9개 장면 전용 스타일 */
+/* 지훈 파트 본편 인프라 6개 장면 전용 스타일 */
 .jh-scene .h-l { margin-top: calc(var(--u) * 18); }
 .jh-label { margin: 0; color: var(--cyan); font-size: calc(var(--u) * 17); letter-spacing: .08em; }
 .jh-team { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 24); margin-top: calc(var(--u) * 64); }
@@ -31,8 +31,10 @@
 .jh-aks p .ic { width: calc(var(--u) * 32); height: calc(var(--u) * 32); }
 .jh-aks p b { font-size: calc(var(--u) * 22); }
 .jh-aks p small { color: var(--ink-2); }
-.jh-aks div { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 6); }
-.jh-aks div span { padding: calc(var(--u) * 7); text-align: center; border-radius: calc(var(--u) * 7); background: rgb(255 255 255 / .05); font-size: calc(var(--u) * 16); }
+.jh-service-logos { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 6); }
+.jh-logo { min-width: 0; display: grid; place-items: center; padding: calc(var(--u) * 7); border: 1px solid var(--line-2); border-radius: calc(var(--u) * 9); background: rgb(255 255 255 / .05); }
+.jh-service-logos .jh-logo .ic { width: calc(var(--u) * 38); height: calc(var(--u) * 38); object-fit: contain; }
+.jh-kafka-white .ic { filter: brightness(0) invert(1); }
 .jh-cost { display: grid; grid-template-columns: 1.4fr calc(var(--u) * 180) .8fr; align-items: center; gap: calc(var(--u) * 28); margin-top: calc(var(--u) * 62); }
 .jh-cost-box { min-height: calc(var(--u) * 300); padding: calc(var(--u) * 28); display: grid; place-items: center; text-align: center; gap: calc(var(--u) * 14); }
 .jh-cost-box > .ic { width: calc(var(--u) * 110); height: calc(var(--u) * 110); }
@@ -45,8 +47,8 @@
 .jh-deploy::after { content: ""; display: block; margin-top: calc(var(--u) * 12); height: 2px; background: linear-gradient(90deg, var(--line), var(--cyan)); }
 .jh-port { display: grid; grid-template-columns: 1fr calc(var(--u) * 360) 1.6fr; align-items: center; gap: calc(var(--u) * 30); margin-top: calc(var(--u) * 54); }
 .jh-workloads { display: grid; gap: calc(var(--u) * 12); }
-.jh-workloads span { display: flex; align-items: center; gap: calc(var(--u) * 12); padding: calc(var(--u) * 14); border: 1px solid var(--line); border-radius: calc(var(--u) * 12); font-size: calc(var(--u) * 22); }
-.jh-workloads .ic { width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
+.jh-workloads .jh-logo { min-height: calc(var(--u) * 72); }
+.jh-workloads .ic { width: calc(var(--u) * 48); height: calc(var(--u) * 48); object-fit: contain; }
 .jh-k8s { display: grid; place-items: center; gap: calc(var(--u) * 14); padding: calc(var(--u) * 36); border-color: var(--cyan); }
 .jh-k8s .ic { width: calc(var(--u) * 100); height: calc(var(--u) * 100); }
 .jh-k8s b { font-size: calc(var(--u) * 30); }

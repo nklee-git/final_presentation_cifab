@@ -7,16 +7,13 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENE_IDS = [
+MAIN_SCENE_IDS = [
     "infra-docker",
     "infra-local",
     "infra-azure",
     "infra-cost",
     "infra-portability",
     "infra-scale",
-    "mobile-maintenance",
-    "mobile-bm",
-    "mobile-pm",
 ]
 NOTES = {
     41: "팀원별로 개발 환경이 다르면 실행 결과가 달라질 수 있습니다. 이를 줄이기 위해 Docker 기반 공통 개발 환경을 사용했고, 로컬에서 반복 검증했습니다. 이후 클라우드로 전환할 수 있는 기반도 마련했습니다.",
@@ -36,14 +33,16 @@ class JihoonScenesTest(unittest.TestCase):
         cls.output = (ROOT / "index.html").read_text(encoding="utf-8")
         cls.scene_ids = re.findall(r'<section id="([^"]+)"', cls.output)
 
-    def test_nine_scenes_are_contiguous_before_close(self):
-        positions = [self.scene_ids.index(scene_id) for scene_id in SCENE_IDS]
-        self.assertEqual(positions, list(range(positions[0], positions[0] + 9)))
+    def test_six_infrastructure_scenes_are_contiguous_before_close(self):
+        positions = [self.scene_ids.index(scene_id) for scene_id in MAIN_SCENE_IDS]
+        self.assertEqual(positions, list(range(positions[0], positions[0] + 6)))
         self.assertLess(positions[-1], self.scene_ids.index("field"))
         self.assertNotIn("cloud", self.scene_ids)
 
-    def test_appendix_app_scenes_remain_available(self):
+    def test_app_scenes_are_appendix_only(self):
         self.assertTrue((ROOT / "src/scenes/cloud.html").is_file())
+        for scene_id in ("mobile-maintenance", "mobile-bm", "mobile-pm"):
+            self.assertNotIn(scene_id, self.scene_ids)
         for scene_id in ("app-69", "app-70", "app-71"):
             self.assertIn(scene_id, self.scene_ids)
 
@@ -52,11 +51,11 @@ class JihoonScenesTest(unittest.TestCase):
         for slide_number, expected in NOTES.items():
             self.assertEqual(slides[slide_number]["notes"], expected)
 
-    def test_app_scenes_do_not_invent_speaker_notes(self):
-        for scene_id in SCENE_IDS[-3:]:
-            match = re.search(rf'<section id="{scene_id}"[\s\S]*?<aside class="notes" hidden>(.*?)</aside>', self.output)
-            self.assertIsNotNone(match)
-            self.assertEqual(match.group(1), "")
+    def test_main_infrastructure_scenes_show_everything_immediately(self):
+        for scene_id in MAIN_SCENE_IDS:
+            opening_tag = re.search(rf'<section id="{scene_id}"[^>]*>', self.output)
+            self.assertIsNotNone(opening_tag)
+            self.assertNotIn("data-steps", opening_tag.group(0))
 
     def test_portability_scope_is_visible(self):
         match = re.search(r'<section id="infra-portability"[\s\S]*?</section>', self.output)
@@ -64,6 +63,20 @@ class JihoonScenesTest(unittest.TestCase):
         self.assertIn("실제 배포·검증은 Azure AKS", match.group(0))
         self.assertNotIn("AWS에서 검증", match.group(0))
         self.assertNotIn("GCP에서 검증", match.group(0))
+
+    def test_azure_services_use_symbol_logos(self):
+        match = re.search(r'<section id="infra-azure"[\s\S]*?<div class="stage">([\s\S]*?)</div><aside', self.output)
+        self.assertIsNotNone(match)
+        stage = match.group(1)
+        for label in ("Simulator", "Kafka", "Flink", "FastAPI", "React", "Poller"):
+            self.assertIn(f'aria-label="{label}"', stage)
+            self.assertNotIn(f'>{label}<', stage)
+
+    def test_portability_uses_white_kafka_symbol_without_wordmark(self):
+        match = re.search(r'<section id="infra-portability"[\s\S]*?<div class="stage">([\s\S]*?)</div><aside', self.output)
+        self.assertIsNotNone(match)
+        self.assertIn("jh-kafka-white", match.group(1))
+        self.assertNotIn(">Kafka<", match.group(1))
 
 
 if __name__ == "__main__":

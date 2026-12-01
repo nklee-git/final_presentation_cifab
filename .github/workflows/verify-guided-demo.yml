@@ -1,0 +1,37 @@
+name: Verify guided demos and prompter
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify original recordings and build
+        run: |
+          python tools/prepare_demo_media.py --check
+          python tools/gen_appendix.py
+          python tools/build.py
+          node --check src/app.js
+          node --check src/demo.js
+      - name: Chrome playback and two-window prompter tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          fc-list :lang=ko family | head -n 5 || true
+          python -m pip install playwright
+          google-chrome --version
+          python tools/check_demo_playback.py
+      - name: Upload actual Chrome review screenshots and team audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sifab-presentation-review
+          path: review-output/
+          if-no-files-found: warn

@@ -30,7 +30,7 @@ ACTS = [
     ("open", "00", "콜드 오픈", "", ""),
     ("pressure", "01", "왜 지금, 반도체 공장인가", "AI가 칩을 빨아들이는데, 새 공장은 2028년에야 돈다", "시장"),
     ("enemy", "02", "공장을 더 빨리 돌리기는 왜 어려운가", "1,000단계 공정에는 정답이 없다", "난제"),
-    ("demo", "03", "멈춘 LOT을 끝까지 쫓아가 보면", "대시보드와 AI 에이전트로 원인을 찾는다", "추적"),
+    ("demo", "03", "공장 모니터링, 대시보드 하나로 끝까지", "공장 현황부터 지연 원인, 품질 예측까지 한 흐름으로 시연합니다", "추적"),
     ("future", "04", "결정하기 전에, 미래를 먼저 돌려 본다", "같은 가상 공장에서 정비 정책 A와 B를 비교한다", "시뮬레이션"),
     ("build", "05", "어떻게 만들었나", "시뮬레이터부터 클라우드까지, 하나의 데이터 흐름", "설계"),
     ("close", "06", "마무리", "", ""),
@@ -56,15 +56,16 @@ SCENES = [
     ("twin", "enemy", "미리 돌려보고 고른다", [12, 13]),
     ("act-demo", "demo", "ACT 03", []),
     ("factory3d", "demo", "3D 가상 공장", [14]),
-    ("overview", "demo", "공장 현황", [15, 16]),
+    ("overview", "demo", "공장 현황", [15]),
+    ("qtime", "demo", "Q-time 위반 상세", [16]),
     ("trace", "demo", "LOT 7:355 수사", [17, 18, 19, 20, 21]),
     ("predict", "demo", "두 가지 ML 예측", [22, 23, 24, 25]),
+    ("recap", "demo", "정리", [26]),
     ("agent", "demo", "질문 하나로", [26, 27, 28]),
     ("agent-demo", "demo", "FAB Agent AI 실제 시연", []),
     ("act-future", "future", "ACT 04", []),
     ("bmpm", "future", "BM vs PM", [29, 30, 31]),
-    ("fabtimize", "future", "FAB-timize 정책 비교", [33]),
-    ("fabtimize-demo", "future", "FAB-timize 화면 시연", []),
+    ("fabtimize-demo", "future", "FAB-timize 정책 비교 및 화면 시연", [33]),
     ("result", "future", "+62 LOT", [32]),
     ("report", "future", "보고서로 결정", [33]),
     ("autosend", "future", "보고서 자동 발송", [34, 35]),
@@ -78,9 +79,6 @@ SCENES = [
     ("infra-cost", "build", "반복 검증 비용", [44]),
     ("infra-portability", "build", "인프라 전환", [45]),
     ("infra-scale", "build", "노드 확장", [46]),
-    ("mobile-maintenance", "build", "모바일 설비 정비", [69]),
-    ("mobile-bm", "build", "사후정비", [70]),
-    ("mobile-pm", "build", "예방정비", [71]),
     ("field", "close", "팹 투어에서 배운 것", [47]),
     ("rai", "close", "책임 있는 AI", [48]),
     ("next", "close", "한계와 다음", [49]),
@@ -210,6 +208,9 @@ for sid, act, label, refs in SCENES:
         pos += 1
     notes = "\n\n".join(S[n]["notes"] for n in refs if S[n]["notes"])
     notes = note_overrides.get(sid, notes)
+    _nf = os.path.join(ROOT, "src", "notes", f"{sid}.txt")
+    if os.path.exists(_nf):  # 장면별 발표자 노트 파일이 있으면 우선 사용
+        notes = open(_nf, encoding="utf-8").read().strip()
     notes_html = html.escape(notes).replace("\n", "<br>")
     cls = ["scene"] + (["is-act"] if sid.startswith("act-") else []) + \
         (["is-todo"] if frag is None and not sid.startswith("act-") else []) + \
@@ -231,10 +232,13 @@ import base64
 
 # 한 파일로 묶기: CSS·JS·장면 이미지를 index.html 안에 넣어, 어디서 열어도(더블클릭, 앱 미리보기, 메일 첨부) 깨지지 않게 한다.
 css = open(os.path.join(ROOT, "src", "style.css"), encoding="utf-8").read()
-for extra in ("scenes.css", "scenes2.css", "scenes3.css", "scenes4.css", "scenes-jihoon.css"):
+for extra in ("scenes.css", "scenes2.css", "scenes3.css", "scenes4.css", "demo.css", "scenes-jihoon.css"):
     if os.path.exists(os.path.join(ROOT, "src", extra)):
         css += "\n" + open(os.path.join(ROOT, "src", extra), encoding="utf-8").read()
-js = open(os.path.join(ROOT, "src", "app.js"), encoding="utf-8").read().replace("</script", "<\\/script")
+demo_cues = json.load(open(os.path.join(ROOT, "data", "demo-cues.json"), encoding="utf-8"))
+js = ("window.SIFAB_DEMO_CUES = " + json.dumps(demo_cues, ensure_ascii=False) + ";\n"
+      + open(os.path.join(ROOT, "src", "demo.js"), encoding="utf-8").read() + "\n"
+      + open(os.path.join(ROOT, "src", "app.js"), encoding="utf-8").read()).replace("</script", "<\\/script")
 shell = shell.replace('<link rel="stylesheet" href="src/style.css">', f"<style>\n{css}\n</style>")
 shell = shell.replace('<script src="src/app.js"></script>', f"<script>\n{js}\n</script>")
 out = (shell.replace("{{SCENES}}", "\n".join(parts)).replace("{{NAV}}", nav)

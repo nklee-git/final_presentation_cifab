@@ -1,14 +1,10 @@
-<!--
-steps: 2
-every: 3200
--->
 <div class="pad jh-scene">
   <p class="k rv">05 · 설계 · 인프라 전환</p>
   <h2 class="h-l rv" style="--i:1">Kubernetes를 기준으로<br><span class="hl">전환 가능성을 고려했습니다</span></h2>
   <div class="jh-port rv" style="--i:2">
-    <div class="jh-workloads" data-step="0"><span>{{ICON:kafka}}Kafka</span><span>{{ICON:flink}}Flink</span><span>{{ICON:fastapi}}API</span></div>
-    <div class="jh-k8s panel" data-step="1">{{ICON:k8s}}<b>Kubernetes</b></div>
-    <div class="jh-targets" data-step="2"><span class="verified">{{ICON:aks}}<b>AKS</b><small>Azure</small></span><span><b>EKS</b><small>AWS</small></span><span><b>GKE</b><small>Google Cloud</small></span><span><b>On-prem</b><small>사내 인프라</small></span></div>
+    <div class="jh-workloads"><span class="jh-logo jh-kafka-white" aria-label="Kafka">{{ICON:kafka}}</span><span class="jh-logo" aria-label="Flink">{{ICON:flink}}</span><span class="jh-logo" aria-label="FastAPI">{{ICON:fastapi}}</span></div>
+    <div class="jh-k8s panel">{{ICON:k8s}}<b>Kubernetes</b></div>
+    <div class="jh-targets"><span class="verified">{{ICON:aks}}<b>AKS</b><small>Azure</small></span><span><b>EKS</b><small>AWS</small></span><span><b>GKE</b><small>Google Cloud</small></span><span><b>On-prem</b><small>사내 인프라</small></span></div>
   </div>
   <p class="jh-scope rv" style="--i:3"><b>실제 배포·검증은 Azure AKS</b><span>다른 클라우드와 온프레미스는 전환 가능성을 고려한 설계</span></p>
 </div>
