@@ -230,6 +230,8 @@
     const max = +s.dataset.steps;
     k = Math.max(0, Math.min(max, k));
     s._step = k; s.dataset.curstep = k;
+    // 레이아웃 계산이 끼어들기 전에 지연 클래스를 먼저 정해 둔다(전환 지연이 .on 보다 먼저 반영돼야 함)
+    $$('[data-zslow]', s).forEach(el => el.classList.toggle('zslow', el.dataset.zslow.split(',').filter(Boolean).map(Number).includes(k)));
     $$('[data-step]', s).forEach(el => el.classList.toggle('on', k >= +el.dataset.step));
     $$('[data-only]', s).forEach(el => el.classList.toggle('on', el.dataset.only.split(',').map(Number).includes(k)));
     $$('[data-goto]', s).forEach(el => el.setAttribute('aria-pressed', +el.dataset.goto === k));
@@ -258,31 +260,58 @@
       }
       const left = cw * 0.04, right = cw * 0.96, bottom = ch - 18 * u;
       const sw = right - left, sh = Math.max(bottom - top, ch * 0.4);
-      // 보여줄 영역이 화면 가로를 꽉 채우도록 확대한다(좌우에 캡처 여백이 남지 않게)
-      let sc = sw / (fw * iw);
-      sc = Math.max(fit * 0.5, Math.min(sc, fit * 5));
-      const W = iw * sc, H = ih * sc;
       const hs = shot.dataset['h' + k], hb = hs ? hs.split(/\s+/).map(Number) : null;
-      // 가로: 영역 중심을 화면 중앙에, 이미지 가장자리 밖(어두운 여백)은 보이지 않게 고정
-      const cxf = hb ? hb[0] + hb[2] / 2 : fx + fw / 2;
-      let tx = cw / 2 - cxf * W;
-      tx = W >= cw ? Math.min(0, Math.max(cw - W, tx)) : (cw - W) / 2;
-      // 세로: 영역이 안전 영역에 들어가면 영역 중심, 넘치면 강조 박스(없으면 영역) 중심을 안전 영역 중앙에
-      const cyv = (hb ? hb[1] + hb[3] / 2 : fy + fh / 2) * H;
-      let ty = top + sh / 2 - cyv;
-      if (H >= ch) ty = Math.min(ty, top - 0, ch * 0.3);
-      if (H >= ch) ty = Math.max(ch - H, ty);
+      // 영역(+강조 박스)을 안전 영역 가운데에 놓는 변환을 계산
+      const place = (fx, fy, fw, fh, hb) => {
+        // 보여줄 영역이 화면 가로를 꽉 채우도록 확대한다(좌우에 캡처 여백이 남지 않게)
+        let sc = sw / (fw * iw);
+        sc = Math.max(fit * 0.5, Math.min(sc, fit * 5));
+        const W = iw * sc, H = ih * sc;
+        // 가로: 영역 중심을 화면 중앙에, 이미지 가장자리 밖(어두운 여백)은 보이지 않게 고정
+        const cxo = shot.dataset['c' + k];   // 강조 박스가 길 때 가로 중심을 따로 지정(data-c{단계}=0~1)
+        const cxf = (hb && cxo) ? +cxo : hb ? hb[0] + hb[2] / 2 : fx + fw / 2;
+        let tx = cw / 2 - cxf * W;
+        tx = W >= cw ? Math.min(0, Math.max(cw - W, tx)) : (cw - W) / 2;
+        // 세로: 영역이 안전 영역에 들어가면 영역 중심, 넘치면 강조 박스(없으면 영역) 중심을 안전 영역 중앙에
+        const cyv = (hb ? hb[1] + hb[3] / 2 : fy + fh / 2) * H;
+        let ty = top + sh / 2 - cyv;
+        const ya = shot.dataset['ya' + k];   // 이미지의 세로 위치(0~1)를 안전 영역 맨 위에 맞춤(큰 박스가 제목 밑에 가려지지 않게)
+        if (ya) ty = top + 10 * u - (+ya) * H;
+        if (H >= ch) ty = Math.min(ty, top - 0, ch * 0.3);
+        if (H >= ch) ty = Math.max(ch - H, ty);
+        return { tx, ty, sc, W, H };
+      };
+      const { tx, ty, sc, W, H } = place(fx, fy, fw, fh, hb);
       // 제목 뒤로 화면이 비쳐 보이지 않게 위쪽을 부드럽게 지운다(선으로 끊기지 않도록 그라데이션 마스크)
       const mk = `linear-gradient(180deg, transparent ${Math.max(0, top - 30 * u)}px, #000 ${top + 56 * u}px)`;
       shot.style.webkitMaskImage = mk; shot.style.maskImage = mk;
       sceneEl.style.setProperty('--ztop', top + 'px');
       const zo = (shot.dataset.zout || '').split(',').filter(Boolean).map(Number);
       shot.classList.toggle('zout', zo.includes(k));
+      shot.classList.toggle('zslow', (shot.dataset.zslow || '').split(',').filter(Boolean).map(Number).includes(k));
       inner.style.width = iw + 'px'; inner.style.height = ih + 'px';
-      inner.style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+      const finalT = `translate(${tx}px, ${ty}px) scale(${sc})`;
+      clearTimeout(shot._zt);
+      const pre = shot.dataset['pre' + k];
+      if (pre) {
+        // 두 단계 이동: 먼저 pre 영역(예: 아래로 스크롤해 표를 보여줌)을 보여 준 뒤, 잠시 후 최종 영역으로 옆 이동
+        const [px, py, pw, ph] = pre.split(/\s+/).map(Number), p = place(px, py, pw, ph, null);
+        inner.style.transform = `translate(${p.tx}px, ${p.ty}px) scale(${p.sc})`;
+        inner.style.transitionDuration = '';
+        shot._zt = setTimeout(() => { if (shot.dataset['zt' + k]) inner.style.transitionDuration = shot.dataset['zt' + k] + 's'; inner.style.transform = finalT; }, +(shot.dataset['predelay' + k] || 1500));
+      } else { inner.style.transitionDuration = shot.dataset['zt' + k] ? shot.dataset['zt' + k] + 's' : ''; inner.style.transform = finalT; }
       const hl = $('.zhl', shot), h = shot.dataset['h' + k];
       if (hl) {
-        if (h) { const [x, y, w, hh] = h.split(/\s+/).map(Number); Object.assign(hl.style, { left: x * 100 + '%', top: y * 100 + '%', width: w * 100 + '%', height: hh * 100 + '%' }); hl.classList.add('on'); }
+        clearTimeout(shot._zh);
+        const setBox = () => { const [x, y, w, hh] = h.split(/\s+/).map(Number); Object.assign(hl.style, { left: x * 100 + '%', top: y * 100 + '%', width: w * 100 + '%', height: hh * 100 + '%' }); };
+        if (h && pre && shot.dataset['hlate' + k]) {
+          // 두 단계 이동이면: 기존 포커스를 먼저 풀고, 이동이 끝난 뒤 새 위치에 포커스
+          hl.classList.remove('on');
+          shot._zh = setTimeout(() => {
+            hl.style.transition = 'opacity .4s'; setBox(); void hl.offsetWidth; hl.style.transition = '';
+            hl.classList.add('on');
+          }, +(shot.dataset['predelay' + k] || 1500) + 600);
+        } else if (h) { setBox(); hl.classList.add('on'); }
         else hl.classList.remove('on');
       }
       // 이 단계에 보이는 화면이면, 강조 박스의 화면 위치를 기억
