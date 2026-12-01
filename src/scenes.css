@@ -375,7 +375,10 @@
 #bigtech .fact .dc .logo-chip { width: calc(var(--u) * 116); height: calc(var(--u) * 40); min-width: 0; padding: 0; justify-content: center; }
 #bigtech .fact .dc .logo-naver .logo-img { width: calc(var(--u) * 90); height: auto; }
 #bigtech .fact .dc .logo-skt .logo-img { height: calc(var(--u) * 33); width: auto; }
-#bigtech .fact .mw { margin: calc(var(--u) * 10) 0 0; font: 400 calc(var(--u) * 18)/1.45 var(--mono); color: var(--ink-3); }
+#bigtech .hbar .chip-share { display: block; margin-top: calc(var(--u) * 6); font: 500 calc(var(--u) * 18)/1.2 var(--font); font-style: normal; color: var(--cyan); }
+#bigtech .fact .gpu-split { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 14); font-size: calc(var(--u) * 18); color: var(--ink-3); text-align: center; }
+#bigtech .fact .gpu-split b { display: block; margin-top: calc(var(--u) * 4); font: 700 calc(var(--u) * 22)/1 var(--mono); color: var(--ink); }
+#bigtech .fact .mw {margin: calc(var(--u) * 10) 0 0; font: 400 calc(var(--u) * 18)/1.45 var(--mono); color: var(--ink-3); }
 
 /* ACT 01 · shortage: HBM 적층 카드, HBM 비중 점 그래프 */
 #shortage .sh-head { display: grid; grid-template-columns: 1fr calc(var(--u) * 520); gap: calc(var(--u) * 40); align-items: end; }
