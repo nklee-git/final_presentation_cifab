@@ -153,3 +153,30 @@ body.present:not(.hud-on) .video-demo .gd-footer:not(:focus-within){opacity:1;po
 .video-demo .gd-caption.is-focus b{color:var(--cyan)}
 .video-demo .gd-caption.is-focus.is-signal b{color:var(--signal)}
 @media(prefers-reduced-motion:reduce){.os-manual.on .os-node,.os-bmpm .lane[data-step].on .ev,.os-policy-intro .card{animation:none!important}.os-agent [data-step],.os-bmpm [data-step],.os-future [data-only],.os-policy-intro .os-intro-compare{transition:none!important}}
+
+/* Slide 23: typography and intrinsic chat bubble sizing, scoped to the owned scene (also its preview). */
+.os-agent .os-title>h2 {font-size:calc(var(--u)*57);line-height:1.17;letter-spacing:-.035em;word-break:keep-all}
+.os-agent .os-ai-grid {grid-template-columns:minmax(0,1.78fr) minmax(0,1fr);align-items:stretch;gap:calc(var(--u)*26)}
+.os-agent .os-chat {align-self:stretch;min-width:0;min-height:0;gap:calc(var(--u)*14);padding:calc(var(--u)*23) calc(var(--u)*25);justify-content:space-between}
+.os-agent .os-chat-head {flex:0 0 auto;min-width:0;gap:calc(var(--u)*11);font-size:calc(var(--u)*26);line-height:1.3}
+.os-agent .os-chat-head .chip {flex-shrink:0;font-size:calc(var(--u)*16);padding:calc(var(--u)*5) calc(var(--u)*11)}
+.os-agent .os-chat .msg {box-sizing:border-box;flex:0 0 auto;height:auto;min-height:0;max-width:94%;margin:0;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+.os-agent .os-chat .msg.user {width:94%;padding:calc(var(--u)*15) calc(var(--u)*20);font-size:calc(var(--u)*23.5);line-height:1.43;font-weight:650;border-radius:calc(var(--u)*15) calc(var(--u)*15) calc(var(--u)*5) calc(var(--u)*15)}
+.os-agent .os-chat .msg.bot {padding:calc(var(--u)*13) calc(var(--u)*18);font-size:calc(var(--u)*23);line-height:1.42;border-radius:calc(var(--u)*15) calc(var(--u)*15) calc(var(--u)*15) calc(var(--u)*5)}
+.os-agent .os-chat .tools {flex:0 0 auto;gap:calc(var(--u)*8);min-width:0}
+.os-agent .os-chat .tool {font-family:var(--font);font-size:calc(var(--u)*20);line-height:1.4;letter-spacing:-.015em;align-items:flex-start;word-break:keep-all}
+.os-agent .os-chat .tool::before {flex-shrink:0;margin-top:calc(var(--u)*10)}
+.os-agent .os-ai-side {gap:calc(var(--u)*13)}
+.os-agent .os-ai-side .card {min-width:0;min-height:0;padding:calc(var(--u)*17) calc(var(--u)*23)}
+.os-agent .os-ai-side .card .n {font-size:calc(var(--u)*17);letter-spacing:.12em}
+.os-agent .os-ai-side .card h3 {font-size:calc(var(--u)*32);line-height:1.18;letter-spacing:-.025em;margin:calc(var(--u)*7) 0 0}
+.os-agent .os-ai-side .card p {font-size:calc(var(--u)*21);line-height:1.4;margin:calc(var(--u)*8) 0 0;word-break:keep-all}
+.os-agent .os-manual>p {line-height:1.45;word-break:keep-all}
+.os-agent .os-node b {font-size:calc(var(--u)*36);letter-spacing:-.025em}
+/* Slide 24: a clearer caption hierarchy and room for the extra chapter dot. */
+.video-demo[data-demo-id="agent-demo"] .gd-caption {padding:calc(var(--u)*14) calc(var(--u)*20)}
+.video-demo[data-demo-id="agent-demo"] .gd-caption .zn {font-size:calc(var(--u)*15);line-height:1.2}
+.video-demo[data-demo-id="agent-demo"] .gd-caption b {font-size:calc(var(--u)*28);line-height:1.2;word-break:keep-all}
+.video-demo[data-demo-id="agent-demo"] .gd-caption p {font-size:calc(var(--u)*20);line-height:1.32;word-break:keep-all}
+.video-demo[data-demo-id="agent-demo"] .gd-steps {gap:calc(var(--u)*4)}
+.video-demo[data-demo-id="agent-demo"] .gd-steps button {width:calc(var(--u)*30);height:calc(var(--u)*30);font-size:calc(var(--u)*13.5)}
