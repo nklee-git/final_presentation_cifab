@@ -147,9 +147,9 @@ def main():
                 page.wait_for_function("([id,title])=>document.querySelector('#'+id+' [data-demo-title]').textContent===title",arg=[sid,c["title"]],timeout=15000)
                 popup.wait_for_function("(title)=>document.querySelector('.pv-cue')?.textContent.startsWith(title)",arg=c["title"],timeout=15000)
                 popup.wait_for_function("(note)=>Array.from(document.querySelector('.pv-notes').childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('')===note",arg=c["note"],timeout=15000)
-            for sid,pos in [("agent",23),("agent-demo",24),("act-future",25),("bmpm",26),("fabtimize-demo",27)]:
+            for sid,pos in [("agent",22),("agent-demo",23),("act-future",24),("bmpm",25),("fabtimize-demo",26)]:
                 assert page.locator("#"+sid).get_attribute("data-pos")==str(pos)
-            assert page.locator("#result").get_attribute("data-pos")=="28"
+            assert page.locator("#result").get_attribute("data-pos")=="27"
             # Existing presentation steps are used only for the three owned non-video scenes.
             for width,height in [(1600,900),(1280,720),(1920,1080)]:
                 page.set_viewport_size({"width":width,"height":height})

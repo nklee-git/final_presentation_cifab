@@ -503,106 +503,147 @@
   }
   const floors = new Map();
 
-  /* 재방문(re-entrant) 흐름: LOT이 같은 장비 줄을 돌고 또 돌며 노광 장비로 되돌아감 */
-  function reentrant(canvas, root) {
+  /* 장비군 공유: 제품 A·B가 서로 다른 경로로 같은 장비군을 함께 쓰는 예시
+     작은 대기열 시뮬레이션(먼저 온 순서, 고정 경로, 고정 처리 시간). 단계 1 = 식각 장비 고장(복구 전까지 멈춤).
+     시간 단위: 화면 1초 = 공장 1시간(설명용) */
+  function shareFlow(canvas, root) {
     const ctx = canvas.getContext('2d');
-    const ST = ['노광', '식각', '증착', '이온주입', 'CMP', '세정'];
-    // 실제 경로 데이터(data-route): 노광 방문마다 다음 노광 전까지 지나는 장비 순서, 누적 단계, 누적 시간 비율
-    const R = JSON.parse(canvas.dataset.route);
-    const ROUTES = R.loops, N = ROUTES.length;
-    const dayAt = v => v ? Math.round(R.cumTime[v - 1] * R.ctDays) : 0;
-    const cPhoto = $('.rx-photo', root), cStep = $('.rx-step', root), cDay = $('.rx-day', root);
-    let W = 0, H = 0, d = 1, raf = 0, run = false, t0 = 0, done = [], cur = null, visits = 0;
+    const G = ['노광', '식각', '증착', '이온주입', 'CMP', '세정'];
+    const CAP = [1, 1, 1, 1, 1, 1];                  // 장비군별 장비 수
+    const PT = [1, 1, 1, 1, 1, 1];                   // 처리 시간(고장 전 식각 앞 대기 평균 약 1 LOT, 고장 후 대부분 LOT이 식각 앞에 쌓임)
+    const BG = 1;                                    // 고장 나는 장비군
+    const AMB = '#F5B841', RED = '#FF6B5E';
+    const LOTS = [
+      { name: 'A', col: '#3CDBE9', side: 1, route: [0, 1, 2, 5, 4, 1, 3, 5] },
+      { name: 'B', col: '#B58CFF', side: -1, route: [3, 1, 5, 0, 2, 1, 4] },
+      { side: 1, route: [2, 1, 5] }, { side: -1, route: [0, 1, 4] }, { side: 1, route: [5, 1, 3] },
+      { side: -1, route: [4, 1, 2, 0] }, { side: 1, route: [1, 0, 5] }, { side: -1, route: [2, 5, 1] },
+    ];
+    const el = k => $('.sf-' + k, root);
+    const UI = ['a', 'b'].map(k => ({ step: el(k + '-step'), hr: el(k + '-hr'), wait: el(k + '-wait'), bar: el(k + '-bar'), st: el(k + '-st') }));
+    let W = 0, H = 0, d = 1, raf = 0, run = false, t0 = 0, T = 0, lots, tools, queue;
     const size = () => { d = Math.min(2, devicePixelRatio || 1); W = canvas.width = canvas.clientWidth * d; H = canvas.height = canvas.clientHeight * d; };
-    const sx = i => W * (.08 + i * .168), sy = () => H * .58, bh = () => H * .16;
-    // 고리 하나 = 장비 사이 이동(아래로 휘는 호) 여러 개 + 마지막 장비에서 노광으로 돌아가는 큰 호(위)
-    // 앞으로 가는 이동과 되돌아가는 이동은 깊이를 달리해 겹치지 않게 그림
-    const hop = (a, b) => {
-      const dist = Math.abs(b - a), back = b < a;
-      return { kind: 'hop', a, b, depth: H * (.05 + .028 * dist) * (back ? 1.45 : 1) };
+    const sx = i => W * (.12 + i * .16), sy = () => H * .55, bw = () => W * .1, bh = () => H * .2;
+    const travel = (a, b) => .5 + .12 * Math.abs(a - b);
+    const reset = () => {
+      T = 0;
+      tools = CAP.map(n => Array.from({ length: n }, () => ({ lot: null, down: false })));
+      queue = G.map(() => []);
+      lots = LOTS.map((L, i) => ({ ...L, k: 0, st: 'new', start: i * .6, a: 0, b: 0, t: 0, dur: 0, trail: [], slot: -1, steps: 0, proc: 0, move: 0, wait: 0, qt: 0 }));
     };
-    const build = v => {
-      const r = ROUTES[v], segs = [];
-      for (let i = 0; i + 1 < r.length; i++) segs.push(hop(r[i], r[i + 1]));
-      segs.push({ kind: 'ret', a: r[r.length - 1], b: 0, h: r.length === 1 ? H * .12 : H * (.16 + .2 * ((v * 37) % 10) / 10) });
-      return segs;
-    };
-    const pt = (s, u) => {
-      const ax = sx(s.a), bx = sx(s.b), m = 1 - u;
-      if (s.kind === 'hop') {                       // 2차 베지어: 장비 아래쪽에서 아래로 휘어 다음 장비로
-        const y = sy() + bh() / 2, cx = (ax + bx) / 2, cy = y + s.depth * 2;
-        return [m * m * ax + 2 * m * u * cx + u * u * bx, m * m * y + 2 * m * u * cy + u * u * y];
-      }
-      const y = sy() - bh() / 2, c = y - s.h;       // 3차 베지어: 위로 크게 돌아 노광으로
-      const off = s.a === s.b ? W * .05 : 0;          // 노광 사이에 그릴 장비가 없으면 노광 위 작은 고리
-      const c1 = ax + off, c2 = bx - off;
-      return [m ** 3 * ax + 3 * m * m * u * c1 + 3 * m * u * u * c2 + u ** 3 * bx, m ** 3 * y + 3 * m * m * u * c + 3 * m * u * u * c + u ** 3 * y];
-    };
-    const stroke = (s, upto = 1) => {
-      ctx.beginPath();
-      for (let k = 0; k <= 24; k++) { const [x, y] = pt(s, upto * k / 24); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-      ctx.stroke();
-    };
-    // 속도: 일정한 속도로 이동. 전체 경로 길이를 TOTAL초에 지나도록 맞춤
-    const TOTAL = 90;
-    const len = s => { let L = 0, [x0, y0] = pt(s, 0); for (let k = 1; k <= 24; k++) { const [x, y] = pt(s, k / 24); L += Math.hypot(x - x0, y - y0); x0 = x; y0 = y; } return L; };
-    let speed = 1;
-    const calib = () => { let L = 0; for (let v = 0; v < N; v++) build(v).forEach(s => { L += len(s); }); speed = L / TOTAL; };
-    const segDur = (v, s) => len(s) / speed;
-    const reset = () => { done = []; visits = 0; cur = null; };
-    const draw = now => {
-      if (!t0) t0 = now;
-      const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
-      ctx.clearRect(0, 0, W, H);
-      // 지나간 고리들: 오래될수록 흐리게
-      done.forEach((segs, i) => {
-        const age = done.length - i;
-        ctx.strokeStyle = `rgba(60,219,233,${Math.max(.04, .3 - age * .02)})`; ctx.lineWidth = 1.2 * d;
-        segs.forEach(s => stroke(s));
-      });
-      // 장비 상자
-      ST.forEach((name, i) => {
-        const x = sx(i), y = sy(), bw = W * .1, h = bh();
-        const hot = i === 0;
-        ctx.fillStyle = hot ? 'rgba(60,219,233,.16)' : 'rgba(14,38,51,.95)';
-        ctx.strokeStyle = hot ? '#3CDBE9' : 'rgba(60,219,233,.25)'; ctx.lineWidth = (hot ? 2.5 : 1.2) * d;
-        ctx.beginPath(); ctx.roundRect(x - bw / 2, y - h / 2, bw, h, 10 * d); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = hot ? '#EAF4F6' : '#A9BEC6'; ctx.font = `700 ${H * .052}px Pretendard Variable, Pretendard, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(name, x, y);
-      });
-      if (visits < N) {
-        if (!cur) cur = { segs: build(visits), i: 0, u: 0 };
-        let s = cur.segs[cur.i];
-        cur.u += dt / segDur(visits, s);
-        while (cur.u >= 1 && cur.i < cur.segs.length) { cur.u -= 1; cur.i++; s = cur.segs[cur.i]; }
-        // 이번 고리에서 이미 지난 구간은 바로 흐린 색으로, 지금 지나는 구간만 밝게
-        ctx.strokeStyle = 'rgba(60,219,233,.3)'; ctx.lineWidth = 1.2 * d;
-        for (let k = 0; k < Math.min(cur.i, cur.segs.length); k++) stroke(cur.segs[k]);
-        if (cur.i >= cur.segs.length) { done.push(cur.segs); visits++; cur = null; }
-        else {
-          ctx.strokeStyle = 'rgba(60,219,233,.85)'; ctx.lineWidth = 2.2 * d;
-          stroke(s, cur.u);
-          const [px, py] = pt(s, cur.u);
-          ctx.fillStyle = '#fff'; ctx.shadowColor = '#3CDBE9'; ctx.shadowBlur = 18 * d;
-          ctx.beginPath(); ctx.arc(px, py, 9 * d, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    const free = g => tools[g].findIndex(x => !x.lot && !x.down);
+    const begin = (l, g, s) => { tools[g][s].lot = l; l.st = 'proc'; l.slot = s; l.t = 0; l.dur = PT[g]; l.a = g; };
+    const arrive = (l, g) => { const s = free(g); l.a = g; if (s >= 0) begin(l, g, s); else { l.st = 'queue'; l.qt = 0; queue[g].push(l); } };
+    const pull = g => { let s; while (queue[g].length && (s = free(g)) >= 0) begin(queue[g].shift(), g, s); };
+    const step = (dt, down) => {
+      T += dt;
+      const bd = tools[BG][0];
+      if (bd.down !== down) { bd.down = down; if (!down) pull(BG); }
+      for (const l of lots) {
+        if (l.st === 'new') { if (T >= l.start) arrive(l, l.route[0]); continue; }
+        if (l.st === 'queue') { l.wait += dt; l.qt += dt; continue; }
+        l.t += dt; l[l.st] += dt;
+        if (l.t < l.dur) continue;
+        if (l.st === 'proc') {
+          const g = l.a; tools[g][l.slot].lot = null; l.slot = -1; l.steps++;
+          l.k = (l.k + 1) % l.route.length;
+          l.st = 'move'; l.b = l.route[l.k]; l.t = 0; l.dur = travel(g, l.b);
+          pull(g);
+        } else {
+          if (l.name) { l.trail.push([l.a, l.b]); if (l.trail.length > 5) l.trail.shift(); }
+          arrive(l, l.b);
         }
       }
-      // 카운터: 고리 시작(노광)부터 장비에 도착할 때마다 실제 경로의 단계·시간 값으로, 이동 중에는 사이를 채움
-      if (cur && cur.i < cur.segs.length) {
-        const ms = R.markSteps[visits], mt = R.markTime[visits], k = cur.i, f = cur.u;
-        cPhoto.textContent = visits + 1;
-        cStep.textContent = Math.round(ms[k] + (ms[k + 1] - ms[k]) * f);
-        cDay.textContent = Math.round((mt[k] + (mt[k + 1] - mt[k]) * f) * R.ctDays);
-      } else { cPhoto.textContent = visits; cStep.textContent = visits ? R.cumSteps[visits - 1] : 0; cDay.textContent = dayAt(visits); }
-      if (run && !reduced) raf = requestAnimationFrame(draw);
     };
-    addEventListener('resize', () => { if (run) { size(); calib(); } });
+    // 호: A(와 회색 일부)는 장비 줄 아래로, B(와 회색 일부)는 위로 → 두 경로는 장비 상자 안에서만 만남
+    const pt = (a, b, side, u) => {
+      const ax = sx(a), bx = sx(b), y = sy() + side * bh() / 2, dep = H * (.06 + .03 * Math.abs(a - b)), cy = y + side * dep * 2, cx = (ax + bx) / 2, m = 1 - u;
+      return [m * m * ax + 2 * m * u * cx + u * u * bx, m * m * y + 2 * m * u * cy + u * u * y];
+    };
+    const arc = (a, b, side, upto = 1) => { ctx.beginPath(); for (let k = 0; k <= 24; k++) { const [x, y] = pt(a, b, side, upto * k / 24); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); };
+    const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
+    const font = (w, px) => `${w} ${px}px Pretendard Variable, Pretendard, sans-serif`;
+    const R = () => 9 * d, GAP = () => 24 * d;
+    const dot = (l, x, y) => {
+      const r = l.name ? R() : R() * .75;
+      ctx.fillStyle = l.name ? l.col : 'rgba(169,190,198,.5)';
+      if (l.name) { ctx.shadowColor = l.col; ctx.shadowBlur = 14 * d; }
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+      if (l.st === 'queue') {                         // 기다린 시간만큼 주황 테두리가 시계처럼 차오름(1바퀴 = 3시간)
+        ctx.strokeStyle = rgba(AMB, .25); ctx.lineWidth = 3 * d; ctx.beginPath(); ctx.arc(x, y, r + 4 * d, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = AMB; ctx.beginPath(); ctx.arc(x, y, r + 4 * d, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, l.qt / 3)); ctx.stroke();
+      }
+      if (l.name) { ctx.fillStyle = '#06131A'; ctx.font = font(800, 11 * d); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(l.name, x, y + .5 * d); }
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      lots.filter(l => l.name).forEach(l => l.trail.forEach(([a, b], i) => { ctx.strokeStyle = rgba(l.col, .07 + .05 * i); ctx.lineWidth = 1.4 * d; arc(a, b, l.side); }));
+      G.forEach((name, g) => {
+        const x = sx(g), y = sy(), w = bw(), h = bh(), q = queue[g], broken = tools[g].some(s => s.down);
+        const busy = tools[g].some(s => s.lot) || q.length;
+        ctx.fillStyle = broken ? rgba(RED, .08) : 'rgba(14,38,51,.95)';
+        ctx.strokeStyle = broken ? rgba(RED, .7) : busy ? 'rgba(60,219,233,.45)' : 'rgba(60,219,233,.15)';
+        ctx.lineWidth = 1.4 * d;
+        ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 10 * d); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = busy ? '#EAF4F6' : 'rgba(169,190,198,.45)';
+        ctx.font = font(700, H * .04); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(name, x, y - h * .22);
+        const n = tools[g].length, sw = w * .34, gap = w * .06, x0 = x - (n * sw + (n - 1) * gap) / 2;
+        tools[g].forEach((s, i) => {
+          const cx = x0 + i * (sw + gap), cy = y + h * .05, sh = h * .34;
+          ctx.fillStyle = s.down ? rgba(RED, .35) : 'rgba(60,219,233,.06)';
+          ctx.strokeStyle = s.down ? RED : 'rgba(60,219,233,.3)'; ctx.lineWidth = 1.2 * d;
+          ctx.beginPath(); ctx.roundRect(cx, cy, sw, sh, 5 * d); ctx.fill(); ctx.stroke();
+          if (s.down) { ctx.strokeStyle = RED; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.moveTo(cx + sw * .25, cy + sh * .25); ctx.lineTo(cx + sw * .75, cy + sh * .75); ctx.moveTo(cx + sw * .75, cy + sh * .25); ctx.lineTo(cx + sw * .25, cy + sh * .75); ctx.stroke(); }
+          if (s.lot) dot(s.lot, cx + sw / 2, cy + sh / 2);
+        });
+        // 대기열: 상자 왼쪽에 줄을 서서 아래에서 위로 쌓임. 줄 테두리와 "대기 n" 표시
+        const qx = x - w / 2 - 17 * d, base = y + h / 2 - 12 * d;
+        if (q.length) {
+          const top = base - (q.length - 1) * GAP();
+          ctx.strokeStyle = rgba(AMB, .55); ctx.lineWidth = 1.2 * d; ctx.setLineDash([4 * d, 4 * d]);
+          ctx.beginPath(); ctx.roundRect(qx - 15 * d, top - 15 * d, 30 * d, base - top + 30 * d, 15 * d); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = AMB; ctx.font = font(700, H * .032); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          ctx.fillText(`대기 ${q.length}`, qx, Math.min(top - 20 * d, y - h / 2 - 8 * d));
+        }
+        q.forEach((l, i) => dot(l, qx, base - i * GAP()));
+        if (broken) {
+          ctx.fillStyle = RED; ctx.font = font(700, H * .036); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText(`${name} 장비 고장`, x, y + h / 2 + 10 * d);
+        }
+      });
+      lots.filter(l => l.st === 'move').forEach(l => {
+        const u = Math.min(1, l.t / l.dur);
+        if (l.name) { ctx.strokeStyle = rgba(l.col, .85); ctx.lineWidth = 2.2 * d; arc(l.a, l.b, l.side, u); }
+        const [x, y] = pt(l.a, l.b, l.side, u); dot(l, x, y);
+      });
+      // 오른쪽 카드: 공정 단계, 경과 시간, 처리·이동·대기 비율 막대
+      lots.slice(0, 2).forEach((l, i) => {
+        const u = UI[i], tot = l.proc + l.move + l.wait;
+        if (u.step) u.step.textContent = l.steps;
+        if (u.hr) u.hr.textContent = Math.floor(tot);
+        if (u.wait) u.wait.textContent = Math.floor(l.wait);
+        if (u.st) { u.st.textContent = l.st === 'queue' ? `${G[l.a]} 대기 중` : l.st === 'proc' ? `${G[l.a]} 처리 중` : l.st === 'move' ? `이동 중 → ${G[l.b]}` : '투입 전'; u.st.classList.toggle('is-wait', l.st === 'queue'); }
+        if (u.bar && tot) { const [p, m, w] = u.bar.children; p.style.width = 100 * l.proc / tot + '%'; m.style.width = 100 * l.move / tot + '%'; w.style.width = 100 * l.wait / tot + '%'; }
+      });
+    };
+    const frame = now => {
+      if (!t0) t0 = now;
+      const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
+      step(dt, (root._step || 0) >= 1); draw();
+      if (run) raf = requestAnimationFrame(frame);
+    };
+    addEventListener('resize', () => { if (run) { size(); draw(); } });
     return {
-      start() { if (run) return; run = true; size(); calib(); reset(); t0 = 0; if (reduced) { visits = N; cPhoto.textContent = N; cStep.textContent = R.steps; cDay.textContent = dayAt(N); return; } raf = requestAnimationFrame(draw); },
+      start() {
+        if (run) return; run = true; size(); reset(); t0 = 0;
+        if (reduced) { for (let i = 0; i < 900; i++) step(.05, i >= 240); draw(); run = false; return; }
+        raf = requestAnimationFrame(frame);
+      },
       stop() { run = false; cancelAnimationFrame(raf); }
     };
   }
-  const rxs = new Map();
+  const shares = new Map();
 
   /* 웨이퍼맵 불량 패턴 8종 (WM-811K 분류 설명용 합성 그림) */
   const WM = {
@@ -740,7 +781,7 @@
     if (s.dataset.steps) { body.classList.contains('present') ? setStep(s, s._enterStep ?? 0) : autoplaySteps(s); s._enterStep = null; }
     $$('[data-type]', s).forEach(typeText);
     $$('video[data-bg]', s).forEach(v => { if (!reduced) v.play().catch(() => {}); });
-    $$('canvas[data-rx]', s).forEach(cv => { if (!rxs.has(cv)) rxs.set(cv, reentrant(cv, s)); rxs.get(cv).start(); });
+    $$('canvas[data-share]', s).forEach(cv => { if (!shares.has(cv)) shares.set(cv, shareFlow(cv, s)); shares.get(cv).start(); });
     if (s.querySelector('.wm-gallery') && !s.dataset.wmReady) { initWafermaps(s); s.dataset.wmReady = 1; }
     $$('canvas[data-wm]', s).forEach(cv => drawWafer(cv, cv.dataset.wm));
     $$('.dotgrid', s).forEach(initDots);
@@ -756,7 +797,7 @@
     $$('canvas[data-wafer]', s).forEach(cv => wafers.get(cv)?.stop());
     $$('canvas[data-fab]', s).forEach(cv => floors.get(cv)?.stop());
     $$('video[data-bg], video[data-demo-video]', s).forEach(v => v.pause());
-    $$('canvas[data-rx]', s).forEach(cv => rxs.get(cv)?.stop());
+    $$('canvas[data-share]', s).forEach(cv => shares.get(cv)?.stop());
     if (s.dataset.steps) stopSteps(s);
   }
 
