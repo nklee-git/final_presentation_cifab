@@ -44,18 +44,16 @@
     d.frame.dataset.cameraZoom=zoom.toFixed(4);
     d.frame.dataset.focusState=blend>.02?'focus':'full';
     d.frame.dataset.focusIndex=k?String(d.track.indexOf(k)):'';
-    // The frame and ring use the same transform. No text is placed over the footage.
+    // Same visual language as the preceding dashboard: cyan rectangle and outside dim.
+    // Use the transformed source plane, not the viewport, for all target coordinates.
     const spot=d.spot,ring=d.ring;
-    if(k&&k.spotlight&&blend>.02){
+    if(k&&blend>.02){
       const [x,y,rw,rh]=k.highlight||k.rect;
       const left=tx+x*w*scale,top=ty+y*h*scale,right=left+rw*w*scale,bottom=top+rh*h*scale;
-      // Expand outside the target. Bounds are clipped only in the surrounding padding.
-      const gap=Math.max(3,Math.min(cw,ch)*.009),l=Math.max(2,left-gap),tt=Math.max(2,top-gap),r=Math.min(cw-2,right+gap),bb=Math.min(ch-2,bottom+gap);
-      const cx=(left+right)/2,cy=(top+bottom)/2;
-      const rx=Math.max(16,(right-left)*.77),ry=Math.max(16,(bottom-top)*.77);
-      spot.style.background='radial-gradient(ellipse '+rx+'px '+ry+'px at '+cx+'px '+cy+'px, transparent 0%, transparent 93%, rgba(4,8,12,'+(k.spotlight*blend).toFixed(4)+') 145%)';
-      spot.hidden=false;spot.dataset.active='true';
-      if(ring){Object.assign(ring.style,{left:l+'px',top:tt+'px',width:(r-l)+'px',height:(bb-tt)+'px',opacity:String(blend)});ring.style.setProperty('--corner',Math.max(8,Math.min(25,(r-l)*.22,(bb-tt)*.38))+'px');ring.dataset.accent=k.accent||'cyan';ring.hidden=false;}
+      const gap=Math.max(3,Math.min(cw,ch)*.007),l=Math.max(1,left-gap),tt=Math.max(1,top-gap),r=Math.min(cw-1,right+gap),bb=Math.min(ch-1,bottom+gap);
+      const alpha=(.42*blend).toFixed(4);
+      if(spot){spot.style.background='none';spot.style.boxShadow='none';spot.hidden=false;spot.dataset.active='true';}
+      if(ring){Object.assign(ring.style,{left:l+'px',top:tt+'px',width:(r-l)+'px',height:(bb-tt)+'px',opacity:String(blend),boxShadow:'0 0 0 4000px rgba(4,8,12,.42), 0 0 24px var(--cyan-glow)'});ring.dataset.accent='cyan';ring.hidden=false;}
     }else{
       if(spot){spot.hidden=true;spot.dataset.active='false';spot.style.background='none';}
       if(ring)ring.hidden=true;

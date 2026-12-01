@@ -187,3 +187,6 @@ Agent를 이용했을 때와 유사하게, 왼쪽에 FAB-timize 탭을 클릭합
 - [AR68 운영 검증 기록](https://github.com/aletheia-ops/fab-downstream-platform/blob/96a3e8bef6ae846512793df027479cf541dddcf6/docs/rag-agent/agentic/verification-ar68-production.json)
 
 이 자료는 운영 검증 기록과 녹화 시점의 값에 근거하며, 현재 운영 서버에서 질문을 새로 실행한 결과는 아닙니다.
+
+
+강조 연출: 24·27번은 앞 발표자의 청록색 실선 사각형과 외부 음영을 사용합니다. 영상과 프롬프터 타임라인은 변경하지 않습니다.
