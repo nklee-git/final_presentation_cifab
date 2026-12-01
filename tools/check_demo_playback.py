@@ -191,7 +191,7 @@ def main():
                 print(f"PASS 10 non-video reveal stages and prompter at {width}x{height}",flush=True)
             page.set_viewport_size({"width":1600,"height":900})
             print("PASS presenter slides 23–27 and revised narration",flush=True)
-            for sid,duration,filename in [("agent-demo",169.77,"fab-agent-ai.mp4"),("fabtimize-demo",70.93,"fab-timize.mp4")]:
+            for sid,duration,filename in [("agent-demo",175.37,"fab-agent-ai-presentation.mp4"),("fabtimize-demo",70.93,"fab-timize.mp4")]:
                 jump(sid);scene=page.locator("#"+sid);video=scene.locator("video")
                 assert video.locator("source").get_attribute("src")=="assets/video/"+filename
                 page.keyboard.press("r");expect(sid,0)
@@ -222,7 +222,25 @@ def main():
                     layout(page,sid,tracks[sid][4]["rect"],True,tracks[sid][4]["highlight"])
                     seek(page,sid,97);expect(sid,8)
                     layout(page,sid,tracks[sid][5]["rect"],True,tracks[sid][5]["highlight"])
-                    print("PASS evidence narration: early right-side focus, 13-second detail cue, conclusion after 96s",flush=True)
+                    # Read actual decoded video pixels, not just the overlay state.
+                    def frame_signature(t):
+                        seek(page,sid,t)
+                        return video.evaluate("""v=>{const c=document.createElement('canvas');c.width=480;c.height=212;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,0,0,c.width,c.height);return Array.from(g.getImageData(0,0,c.width,c.height).data).filter((_,i)=>i%4===0)}""")
+                    still=frame_signature(84.2)
+                    for t in [88,92,95.5]:
+                        current=frame_signature(t)
+                        assert sum(abs(a-b) for a,b in zip(still,current))/len(still)<.65,"actual held video frame moved"
+                        expect(sid,7)
+                    # Play naturally across the edit and ensure motion and narration resume together.
+                    seek(page,sid,95.4)
+                    page.keyboard.press("v")
+                    page.wait_for_function("(id)=>{const v=document.querySelector('#'+id+' video');return !v.paused&&v.currentTime>=96.8}",arg=sid,timeout=10000)
+                    expect(sid,8)
+                    page.keyboard.press("v")
+                    assert video.evaluate("(v)=>v.paused")
+                    layout(page,sid,tracks[sid][5]["rect"],True,tracks[sid][5]["highlight"])
+                    scene.locator(".stage").screenshot(path=str(REPORT/"agent-demo-resumed-conclusion.png"))
+                    print("PASS evidence narration: actual frozen pixels, 12-second hold, natural playback and conclusion after 96s",flush=True)
                 k=tracks[sid][0];seek(page,sid,k["start"]-.3)
                 page.keyboard.press("v")
                 page.wait_for_function("([id,t])=>{const v=document.querySelector('#'+id+' video');return !v.paused&&v.currentTime>t}",arg=[sid,k["start"]+k["fade"]+.1],timeout=10000)
