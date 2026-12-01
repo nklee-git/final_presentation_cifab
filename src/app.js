@@ -504,21 +504,20 @@
   const floors = new Map();
 
   /* 장비군 공유: 제품 A·B가 서로 다른 경로로 같은 장비군을 함께 쓰는 예시
-     작은 대기열 시뮬레이션(먼저 온 순서, 고정 경로, 고정 처리 시간). 단계 1 = 식각 장비 1대 고장.
+     작은 대기열 시뮬레이션(먼저 온 순서, 고정 경로, 고정 처리 시간). 단계 1 = 식각 장비 고장(복구 전까지 멈춤).
      시간 단위: 화면 1초 = 공장 1시간(설명용) */
   function shareFlow(canvas, root) {
     const ctx = canvas.getContext('2d');
     const G = ['노광', '식각', '증착', '이온주입', 'CMP', '세정'];
-    const CAP = [2, 2, 2, 1, 1, 2];                  // 장비군별 장비 수
-    const PT = [1.3, 1.2, 1.3, 1.0, 1.0, 0.8];        // 처리 시간(고장 전 식각 앞 대기 평균 약 0.7 LOT, 고장 후 약 5 LOT)
+    const CAP = [1, 1, 1, 1, 1, 1];                  // 장비군별 장비 수
+    const PT = [1, 1, 1, 1, 1, 1];                   // 처리 시간(고장 전 식각 앞 대기 평균 약 1 LOT, 고장 후 대부분 LOT이 식각 앞에 쌓임)
     const BG = 1;                                    // 고장 나는 장비군
     const AMB = '#F5B841', RED = '#FF6B5E';
     const LOTS = [
       { name: 'A', col: '#3CDBE9', side: 1, route: [0, 1, 2, 5, 4, 1, 3, 5] },
       { name: 'B', col: '#B58CFF', side: -1, route: [3, 1, 5, 0, 2, 1, 4] },
       { side: 1, route: [2, 1, 5] }, { side: -1, route: [0, 1, 4] }, { side: 1, route: [5, 1, 3] },
-      { side: -1, route: [4, 1, 2, 0] }, { side: 1, route: [1, 0, 5] }, { side: -1, route: [2, 5, 1] }, { side: 1, route: [3, 1, 0] },
-      { side: -1, route: [4, 1, 5] }, { side: 1, route: [0, 2, 1] },
+      { side: -1, route: [4, 1, 2, 0] }, { side: 1, route: [1, 0, 5] }, { side: -1, route: [2, 5, 1] },
     ];
     const el = k => $('.sf-' + k, root);
     const UI = ['a', 'b'].map(k => ({ step: el(k + '-step'), hr: el(k + '-hr'), wait: el(k + '-wait'), bar: el(k + '-bar'), st: el(k + '-st') }));
@@ -538,7 +537,7 @@
     const pull = g => { let s; while (queue[g].length && (s = free(g)) >= 0) begin(queue[g].shift(), g, s); };
     const step = (dt, down) => {
       T += dt;
-      const bd = tools[BG][1];
+      const bd = tools[BG][0];
       if (bd.down !== down) { bd.down = down; if (!down) pull(BG); }
       for (const l of lots) {
         if (l.st === 'new') { if (T >= l.start) arrive(l, l.route[0]); continue; }
@@ -610,7 +609,7 @@
         q.forEach((l, i) => dot(l, qx, base - i * GAP()));
         if (broken) {
           ctx.fillStyle = RED; ctx.font = font(700, H * .036); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-          ctx.fillText(`${name} 장비 1대 고장`, x, y + h / 2 + 10 * d);
+          ctx.fillText(`${name} 장비 고장`, x, y + h / 2 + 10 * d);
         }
       });
       lots.filter(l => l.st === 'move').forEach(l => {
