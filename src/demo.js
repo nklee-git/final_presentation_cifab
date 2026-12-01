@@ -125,7 +125,7 @@
       if(['agent','act-future','bmpm'].includes(s.id)&&cues&&s.dataset.steps)new MutationObserver(()=>notify(s)).observe(s,{attributes:true,attributeFilter:['data-curstep']});
       return;
     }
-    const d={s,frame:f,cues,track,idx:0,zoom:true,introActive:!!cues[0].intro,started:false,pending:0,raf:0,duration:s.id==='agent-demo'?169.77:70.93,lastTick:-1,notify,
+    const d={s,frame:f,cues,track,idx:0,zoom:true,introActive:!!cues[0].intro,started:false,pending:0,raf:0,duration:s.id==='agent-demo'?175.37:70.93,lastTick:-1,notify,
       video:q(f,'video'),viewport:q(f,'[data-demo-viewport]'),plane:q(f,'[data-demo-plane]'),intro:q(f,'[data-demo-intro]'),start:q(f,'[data-demo-start]'),spot:q(f,'[data-demo-spotlight]'),ring:q(f,'[data-demo-focus-ring]'),card:q(f,'[data-demo-card]'),count:q(f,'[data-demo-count]'),title:q(f,'[data-demo-title]'),caption:q(f,'[data-demo-caption]'),list:q(f,'[data-demo-chapters]'),toggle:q(f,'[data-demo-toggle]'),time:q(f,'[data-demo-time]'),seek:q(f,'[data-demo-seek]'),zoomButton:q(f,'[data-demo-action="zoom"]'),status:q(f,'[data-demo-status]')};
     states.set(s,d);
     cues.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.dataset.demoChapter=i;b.setAttribute('aria-label',(c.intro?'소개':fmt(c.at))+' '+c.title);b.title=c.title;b.textContent=i===0?'·':String(i);d.list.append(b);});

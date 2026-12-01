@@ -16,6 +16,7 @@ jobs:
       - name: Verify original recordings and build
         run: |
           python tools/prepare_demo_media.py --check
+          python tools/prepare_agent_evidence_hold.py --check
           python tools/gen_appendix.py
           python tools/build.py
           node --check src/app.js
