@@ -92,9 +92,13 @@ def main():
     cues=json.loads((ROOT/"data/demo-cues.json").read_text(encoding="utf-8"))
     tracks=json.loads((ROOT/"data/demo-focus-tracks.json").read_text(encoding="utf-8"))
     notes=json.loads((ROOT/"data/demo-notes.json").read_text(encoding="utf-8"))
-    assert "각 근거 버튼을 클릭하면" in cues["agent-demo"][6]["note"]
+    assert "각 근거 버튼을 클릭하면" in cues["agent-demo"][7]["note"]
+    assert cues["agent-demo"][7]["at"]==83 and cues["agent-demo"][8]["at"]==96
+    assert tracks["agent-demo"][3]["start"]<=57 and tracks["agent-demo"][3]["end"]>=82
+    assert tracks["agent-demo"][4]["start"]==83 and tracks["agent-demo"][4]["end"]>=95
+    assert tracks["agent-demo"][4]["highlight"][1]>=.73
     assert all("근거 5" not in x["title"] for x in cues["agent-demo"])
-    assert cues["agent-demo"][11]["title"]=="확인되지 않은 점"
+    assert cues["agent-demo"][12]["title"]=="확인되지 않은 점"
     assert "대상과 시점을" in notes["agent"]
     assert "미래에 발생할" in notes["act-future"] and "사후보전" in notes["bmpm"]
     for sid,ts in tracks.items():
@@ -161,6 +165,24 @@ def main():
                           return {actual,hidden,bounds};
                         }""",i)
                         assert all(result.values()),(sid,i,width,result)
+                        if sid=="agent" and i>=1:
+                            typography=scene.evaluate("""(s)=>{
+                              const q=x=>s.querySelector(x), B=e=>e.getBoundingClientRect();
+                              const chat=q('.os-chat'),side=q('.os-ai-side');
+                              const inside=(a,b,p=0)=>a.left>=b.left+p-1&&a.right<=b.right-p+1&&a.top>=b.top+p-1&&a.bottom<=b.bottom-p+1;
+                              const textInside=e=>{
+                                const rng=document.createRange();rng.selectNodeContents(e);
+                                const rects=[...rng.getClientRects()];const b=B(e);
+                                return rects.every(r=>inside(r,b,3))&&e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2;
+                              };
+                              const nodes=[...chat.children],visible=nodes.filter(e=>getComputedStyle(e).visibility!=='hidden');
+                              const cards=[...side.children];
+                              const fit=visible.every(e=>inside(B(e),B(chat),4))&&cards.every(e=>inside(B(e),B(side)));
+                              return {fit,bubble:textInside(q('.msg.user')),answer:textInside(q('.msg.bot')),cards:cards.every(e=>[...e.querySelectorAll('.n,h3,p')].every(textInside)),equalHeight:Math.abs(B(chat).height-B(side).height)<3,
+                                vertical:visible.slice(1).every((e,j)=>B(visible[j]).bottom<=B(e).top+1)};
+                            }""")
+                            assert all(typography.values()),(sid,i,width,typography)
+
                         if width==1600:scene.locator(".stage").screenshot(path=str(REPORT/f"owned-{sid}-{i}.png"))
                         if i+1<len(cues[sid]):popup.keyboard.press("ArrowRight")
                     popup.keyboard.press("ArrowLeft")
@@ -185,6 +207,20 @@ def main():
                 assert abs(video.evaluate("(v)=>v.duration")-duration)<.5
                 page.keyboard.press("v");assert video.evaluate("(v)=>v.paused")
                 if sid=="fabtimize-demo":assert scene.locator("[data-demo-intro]").is_hidden()
+                if sid=="agent-demo":
+                    # Real playback starts the evidence focus immediately and holds it while narration advances.
+                    seek(page,sid,57.5);expect(sid,5)
+                    layout(page,sid,tracks[sid][3]["rect"],True,tracks[sid][3]["highlight"])
+                    seek(page,sid,82);expect(sid,6)
+                    layout(page,sid,tracks[sid][3]["rect"],True,tracks[sid][3]["highlight"])
+                    seek(page,sid,84);expect(sid,7)
+                    layout(page,sid,tracks[sid][4]["rect"],True,tracks[sid][4]["highlight"])
+                    assert "각 근거 버튼을 클릭하면" in popup.locator(".pv-notes").inner_text()
+                    seek(page,sid,95);expect(sid,7)
+                    layout(page,sid,tracks[sid][4]["rect"],True,tracks[sid][4]["highlight"])
+                    seek(page,sid,97);expect(sid,8)
+                    layout(page,sid,tracks[sid][5]["rect"],True,tracks[sid][5]["highlight"])
+                    print("PASS evidence narration: early right-side focus, 13-second detail cue, conclusion after 96s",flush=True)
                 k=tracks[sid][0];seek(page,sid,k["start"]-.3)
                 page.keyboard.press("v")
                 page.wait_for_function("([id,t])=>{const v=document.querySelector('#'+id+' video');return !v.paused&&v.currentTime>t}",arg=[sid,k["start"]+k["fade"]+.1],timeout=10000)
