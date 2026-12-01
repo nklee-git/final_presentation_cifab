@@ -32,6 +32,14 @@ class AppendixSceneMovesTest(unittest.TestCase):
         scene = re.search(r'<section id="ai"[\s\S]*?</section>', self.output)
         self.assertIn("APPENDIX · RAG 에이전트", scene.group(0))
 
+    def test_kingman_scene_follows_evidence_appendix(self):
+        self.assertEqual(self.scene_ids.index("kingman"), self.scene_ids.index("app-57") + 1)
+        opening = re.search(r'<section id="kingman"[^>]*>', self.output)
+        self.assertIsNotNone(opening)
+        self.assertIn('data-act="appendix"', opening.group(0))
+        scene = re.search(r'<section id="kingman"[\s\S]*?</section>', self.output)
+        self.assertIn("APPENDIX · 근거 자료", scene.group(0))
+
     def test_appendix_toc_has_no_expected_questions_tab(self):
         toc = re.search(r'<section id="app-52"[\s\S]*?</section>', self.output)
         self.assertIsNotNone(toc)
