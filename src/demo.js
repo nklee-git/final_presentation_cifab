@@ -1,4 +1,4 @@
-/* Real continuous MP4 playback with source-time camera tracks. No overlay rectangles.
+/* Continuous MP4 playback with source-time camera tracks and soft, non-occluding emphasis.
  * All motion is a pure function of currentTime, so pause/seek/replay stay consistent.
  */
 (() => {
@@ -37,6 +37,15 @@
     d.frame.dataset.focusState=blend>.02?'focus':'full';
     d.frame.dataset.focusIndex=k?String(d.track.indexOf(k)):'';
     d.card.classList.toggle('is-focus',blend>.02);
+    // Subtle peripheral focus: a feathered ellipse, never a rectangle or simulated click.
+    // The protected center stays completely transparent and all labels stay outside the video.
+    if(k&&k.emphasis&&blend>.02){
+      const [x,y,rw,rh]=k.rect;
+      const cx=tx+(x+rw/2)*w*scale,cy=ty+(y+rh/2)*h*scale;
+      const rx=Math.max(24,rw*w*scale*.82),ry=Math.max(24,rh*h*scale*.82);
+      d.spot.style.background='radial-gradient(ellipse '+rx+'px '+ry+'px at '+cx+'px '+cy+'px, transparent 0%, transparent 76%, rgba(4,8,12,.05) 100%, rgba(4,8,12,.15) 165%)';
+      d.spot.style.opacity=String(blend);d.spot.hidden=false;
+    }else{d.spot.style.opacity='0';d.spot.hidden=true;}
   }
   function stopTick(d){if(d.raf){cancelAnimationFrame(d.raf);d.raf=0;}}
   function tick(d){
@@ -98,7 +107,7 @@
     const f=q(s,'[data-demo-id]'),cues=cuesById[s.id],track=tracks[s.id];
     if(!f||!cues||!track)return;
     const d={s,frame:f,cues,track,idx:0,zoom:true,introActive:!!cues[0].intro,started:false,pending:0,raf:0,duration:s.id==='agent-demo'?169.77:70.93,lastTick:-1,notify,
-      video:q(f,'video'),viewport:q(f,'[data-demo-viewport]'),plane:q(f,'[data-demo-plane]'),intro:q(f,'[data-demo-intro]'),start:q(f,'[data-demo-start]'),card:q(f,'[data-demo-card]'),count:q(f,'[data-demo-count]'),title:q(f,'[data-demo-title]'),caption:q(f,'[data-demo-caption]'),list:q(f,'[data-demo-chapters]'),toggle:q(f,'[data-demo-toggle]'),time:q(f,'[data-demo-time]'),seek:q(f,'[data-demo-seek]'),zoomButton:q(f,'[data-demo-action="zoom"]'),status:q(f,'[data-demo-status]')};
+      video:q(f,'video'),viewport:q(f,'[data-demo-viewport]'),plane:q(f,'[data-demo-plane]'),spot:q(f,'[data-demo-spot]'),intro:q(f,'[data-demo-intro]'),start:q(f,'[data-demo-start]'),card:q(f,'[data-demo-card]'),count:q(f,'[data-demo-count]'),title:q(f,'[data-demo-title]'),caption:q(f,'[data-demo-caption]'),list:q(f,'[data-demo-chapters]'),toggle:q(f,'[data-demo-toggle]'),time:q(f,'[data-demo-time]'),seek:q(f,'[data-demo-seek]'),zoomButton:q(f,'[data-demo-action="zoom"]'),status:q(f,'[data-demo-status]')};
     states.set(s,d);
     cues.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.dataset.demoChapter=i;b.setAttribute('aria-label',(c.intro?'소개':fmt(c.at))+' '+c.title);b.title=c.title;b.textContent=i===0?'·':String(i);d.list.append(b);});
     f.addEventListener('click',e=>{const b=e.target.closest('[data-demo-action],[data-demo-chapter]');if(!b)return;if(b.dataset.demoChapter!==undefined)go(d,+b.dataset.demoChapter,!d.video.paused);else command(s,b.dataset.demoAction);b.blur();});

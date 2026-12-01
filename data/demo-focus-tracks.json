@@ -10,7 +10,8 @@
         0.43
       ],
       "maxZoom": 1.82,
-      "fade": 1
+      "fade": 1,
+      "emphasis": true
     },
     {
       "start": 24,
@@ -22,7 +23,8 @@
         0.18
       ],
       "maxZoom": 1.88,
-      "fade": 1
+      "fade": 1,
+      "emphasis": true
     },
     {
       "start": 49,
@@ -34,7 +36,8 @@
         0.2
       ],
       "maxZoom": 1.72,
-      "fade": 0.65
+      "fade": 0.65,
+      "emphasis": true
     },
     {
       "start": 70,
@@ -46,7 +49,8 @@
         0.7
       ],
       "maxZoom": 1.4,
-      "fade": 1
+      "fade": 1,
+      "emphasis": true
     },
     {
       "start": 92,
@@ -58,7 +62,8 @@
         0.18
       ],
       "maxZoom": 1.87,
-      "fade": 1
+      "fade": 1,
+      "emphasis": true
     },
     {
       "start": 118,
@@ -70,7 +75,8 @@
         0.38
       ],
       "maxZoom": 1.8,
-      "fade": 1
+      "fade": 1,
+      "emphasis": true
     },
     {
       "start": 133,
@@ -82,7 +88,8 @@
         0.135
       ],
       "maxZoom": 1.85,
-      "fade": 0.75
+      "fade": 0.75,
+      "emphasis": true
     },
     {
       "start": 148,
@@ -94,19 +101,8 @@
         0.59
       ],
       "maxZoom": 1.43,
-      "fade": 0.65
-    },
-    {
-      "start": 156,
-      "end": 162.5,
-      "rect": [
-        0.3,
-        0.67,
-        0.49,
-        0.26
-      ],
-      "maxZoom": 1.63,
-      "fade": 0.8
+      "fade": 0.65,
+      "emphasis": true
     },
     {
       "start": 165,
@@ -118,7 +114,8 @@
         0.61
       ],
       "maxZoom": 1.4,
-      "fade": 0.65
+      "fade": 0.65,
+      "emphasis": true
     }
   ],
   "fabtimize-demo": [
@@ -132,7 +129,8 @@
         0.45
       ],
       "maxZoom": 1.22,
-      "fade": 0.8
+      "fade": 0.8,
+      "emphasis": true
     },
     {
       "start": 24,
@@ -144,7 +142,8 @@
         0.3
       ],
       "maxZoom": 1.23,
-      "fade": 0.7
+      "fade": 0.7,
+      "emphasis": true
     },
     {
       "start": 36.7,
@@ -156,7 +155,8 @@
         0.44
       ],
       "maxZoom": 1.65,
-      "fade": 0.75
+      "fade": 0.75,
+      "emphasis": true
     },
     {
       "start": 46,
@@ -168,7 +168,8 @@
         0.38
       ],
       "maxZoom": 1.22,
-      "fade": 0.9
+      "fade": 0.9,
+      "emphasis": true
     },
     {
       "start": 59.4,
@@ -180,7 +181,8 @@
         0.56
       ],
       "maxZoom": 1.55,
-      "fade": 0.85
+      "fade": 0.85,
+      "emphasis": true
     }
   ]
 }

@@ -86,3 +86,11 @@ body.present:not(.hud-on) .video-demo .gd-footer:not(:focus-within){opacity:1;po
 .video-demo .gd-start{position:absolute;inset:0;display:grid;place-content:center;gap:calc(var(--u)*12);text-align:center;background:rgba(4,8,12,.13);pointer-events:none}
 .video-demo .gd-start span{margin:auto;padding:calc(var(--u)*10) calc(var(--u)*20);border-radius:99px;background:rgba(4,8,12,.86);border:1px solid var(--cyan);font-size:calc(var(--u)*25);font-weight:700;color:var(--ink)}
 .video-demo [hidden]{display:none!important}
+
+/* Only the two presenter-owned video scenes: feathered peripheral emphasis, no box. */
+.video-demo .gd-spot{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:none}
+.video-demo .gd-start{z-index:2}
+.video-demo .gd-caption b{transition:color .3s ease}
+.video-demo .gd-caption.is-focus b{color:var(--cyan)}
+.video-demo .gd-caption.is-focus.is-signal b{color:var(--signal)}
+@media(prefers-reduced-motion:reduce){.video-demo .gd-caption b{transition:none}}
