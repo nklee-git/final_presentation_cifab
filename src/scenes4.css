@@ -232,3 +232,24 @@
 .mlp-intro[data-only="0"] .mlcard > .chip { font-size: calc(var(--u) * 32); font-weight: 800; padding: calc(var(--u) * 6) calc(var(--u) * 24); color: #3CDBE9; letter-spacing: -.01em; }
 .mlp-intro[data-only="0"] .mlcard > b { font-size: calc(var(--u) * 28); font-weight: 600; }
 .mlp-intro[data-only="1"] .mlcard > b { color: #3CDBE9; font-size: calc(var(--u) * 44); }
+
+.appendix-qr {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--u) * 48);
+  right: calc(var(--u) * 52);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 10);
+  color: var(--ink);
+  font-size: max(11px, calc(var(--u) * 21));
+  text-decoration: none;
+}
+.appendix-qr img {
+  display: block;
+  width: calc(var(--u) * 236);
+  height: auto;
+  background: #fff;
+}
+.appendix-qr:hover span,
+.appendix-qr:focus-visible span { text-decoration: underline; }
