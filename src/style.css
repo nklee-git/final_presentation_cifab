@@ -363,14 +363,13 @@ body.presenter > :not(.presenter-view):not(script) { display: none !important; }
 .kg-table { display: grid; grid-template-columns: auto auto auto auto auto auto; gap: calc(var(--u) * 8) calc(var(--u) * 14); margin-top: calc(var(--u) * 26); font-size: calc(var(--u) * 20.7); color: var(--ink-3); align-items: baseline; }
 .kg-table b { color: var(--ink); font-size: 1.2em; }
 
-/* 1번 장면 참여형 QR (제목 자리) */
-.hook-join { margin-top: calc(var(--u) * 28); display: flex; align-items: center; gap: calc(var(--u) * 30); }
-.hook-qr-box { width: calc(var(--u) * 230); aspect-ratio: 1; flex: none; display: grid; place-items: center; border-radius: calc(var(--u) * 16); background: #fff; overflow: hidden; box-shadow: 0 0 calc(var(--u) * 50) var(--cyan-glow); }
+/* 1번 장면: 발표 전 인트로 (헤드라인 → 타이머 → 설명 → QR → 주소) */
+.hook-intro { width: calc(var(--u) * 640); }
+.hook-h { margin: calc(var(--u) * 22) 0 0; font-size: calc(var(--u) * 50); font-weight: 800; line-height: 1.22; letter-spacing: -.035em; }
+.hook-intro .timer { margin-top: calc(var(--u) * 22); font-size: calc(var(--u) * 60); }
+.hook-d { margin-top: calc(var(--u) * 20); font-size: calc(var(--u) * 23); line-height: 1.6; }
+.hook-qr-box { margin-top: calc(var(--u) * 30); width: calc(var(--u) * 170); aspect-ratio: 1; border-radius: calc(var(--u) * 14); background: #fff; overflow: hidden; box-shadow: 0 0 calc(var(--u) * 44) var(--cyan-glow); }
 .hook-qr-box img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-.hook-qr-ph { width: 100%; height: 100%; display: grid; place-items: center; background: rgb(255 255 255 / .04); border: calc(var(--u) * 3) dashed var(--cyan); border-radius: inherit; color: var(--cyan); font-size: calc(var(--u) * 44); font-weight: 700; letter-spacing: .1em; }
-.hook-qr-box:has(.hook-qr-ph) { background: transparent; box-shadow: none; }
-.hook-join-k { margin: 0; font-size: calc(var(--u) * 18); color: var(--cyan); letter-spacing: .12em; }
-.hook-join-t b { display: block; margin-top: calc(var(--u) * 12); font-size: calc(var(--u) * 46); font-weight: 800; line-height: 1.15; letter-spacing: -.035em; }
-.hook-url { margin: calc(var(--u) * 16) 0 0; display: inline-block; padding: calc(var(--u) * 10) calc(var(--u) * 18); border-radius: calc(var(--u) * 10); border: 1px solid var(--cyan); background: rgb(60 219 233 / .1); color: var(--cyan); font-size: calc(var(--u) * 22); font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+.hook-open { margin: calc(var(--u) * 18) 0 0; font-size: calc(var(--u) * 30); font-weight: 800; letter-spacing: -.03em; }
+.hook-url { margin: calc(var(--u) * 6) 0 0; font-size: calc(var(--u) * 19); font-weight: 600; color: var(--cyan); white-space: nowrap; }
 .hook-url span { color: var(--ink); }
-.hook-join-s { margin: calc(var(--u) * 12) 0 0; font-size: calc(var(--u) * 19); color: var(--ink-2); }
