@@ -162,6 +162,24 @@
 .arch-legend { position: absolute; left: 0; bottom: 0; display: flex; gap: calc(var(--u) * 20); font: 500 calc(var(--u) * 17.1)/1 var(--font); color: var(--ink-2); }
 .arch-legend i { display: inline-block; width: calc(var(--u) * 22); height: 2px; margin-right: calc(var(--u) * 8); vertical-align: middle; }
 
+/* 32번: 전체 배치를 유지하고 대본에 해당하는 카드만 확대한다. */
+.arch-window { position: relative; flex: 1; min-height: 0; margin-top: calc(var(--u) * 18); clip-path: inset(calc(var(--u) * -15) calc(var(--u) * -28) calc(var(--u) * -13)); }
+.arch-window .arch { position: absolute; inset: 0; margin: 0; transform-origin: 0 0; transition: transform 720ms cubic-bezier(.33, 0, .18, 1); }
+.arch-caption { font: 600 calc(var(--u) * 20)/1.3 var(--font); color: var(--ink-2); letter-spacing: 0; }
+.arch-caption:not(:empty)::before { content: " / "; color: var(--ink-3); }
+.arch .box.db { display: grid; grid-template-rows: auto repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 5); padding: calc(var(--u) * 10) calc(var(--u) * 13); }
+.arch .db .dbh b { font-size: calc(var(--u) * 20); line-height: 1.13; }
+.arch .db .t { min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 calc(var(--u) * 9); }
+.arch .db .t br { display: none; }
+.arch .db .t small { margin: 0; }
+.arch :is(.box, .wire, .arch-legend, .t) { transition: opacity 380ms, border-color 380ms; }
+.arch.is-focused :is(.box, .wire, .arch-legend):not(.in-focus) { opacity: .19; }
+.arch.is-focused .db.in-focus .t:not(.in-focus) { opacity: .34; }
+.arch .db .t.in-focus { border-color: var(--cyan); }
+@media (prefers-reduced-motion: reduce) {
+  .arch-window .arch, .arch-window .arch * { transition: none; animation: none !important; }
+}
+
 /* ACT 05 · 모델 비교 */
 .mbar { display: grid; grid-template-columns: calc(var(--u) * 190) 1fr calc(var(--u) * 60); align-items: center; gap: calc(var(--u) * 12); font-size: calc(var(--u) * 20.7); margin: calc(var(--u) * 9) 0; }
 .mbar .tr { height: calc(var(--u) * 20); border-radius: calc(var(--u) * 5); background: rgb(255 255 255 / .05); overflow: hidden; }

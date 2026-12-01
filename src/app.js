@@ -241,10 +241,45 @@
       if (on && !was) $$('[data-count]', el).forEach(countUp);
     });
     $$('[data-goto]', s).forEach(el => el.setAttribute('aria-pressed', +el.dataset.goto === k));
+    const arch = $('.arch-window', s);
+    if (arch) focusArchitecture(arch, k);
     $$('[data-zoom]', s).forEach(z => zoomTo(z, k));
     $$('canvas[data-synth]', s).forEach(cv => drawSynth(cv, k));
     if (!isPresenter && body.classList.contains('present') && deck[cur] === s) sendPresenter();
     return k;
+  }
+
+  const archLabels = ['', '운영 데이터 처리', '웹 대시보드 · 원인 분석', '유니티 반송 시각화',
+    '머신러닝 결과 저장', '장애관리 앱', 'A/B 보고서 배포'];
+
+  function focusArchitecture(frame, step) {
+    const board = $('.arch', frame);
+    const targets = $$(`[data-arch-focus~="${step}"]`, board);
+    board.classList.toggle('is-focused', targets.length > 0);
+    $$('.in-focus', board).forEach(n => n.classList.remove('in-focus'));
+    $('.arch-caption', frame.closest('.scene')).textContent = archLabels[step];
+    if (!targets.length) { board.style.transform = ''; return; }
+
+    let left = Infinity, top = Infinity, right = 0, bottom = 0;
+    for (const el of targets) {
+      el.classList.add('in-focus');
+      el.closest('.box').classList.add('in-focus');
+      let x = 0, y = 0;
+      for (let n = el; n && n !== board; n = n.offsetParent) {
+        x += n.offsetLeft;
+        y += n.offsetTop;
+      }
+      left = Math.min(left, x); top = Math.min(top, y);
+      right = Math.max(right, x + el.offsetWidth); bottom = Math.max(bottom, y + el.offsetHeight);
+    }
+    $$(`[data-arch-wire="${step}"]`, board).forEach(n => n.classList.add('in-focus'));
+    const w = frame.clientWidth, h = frame.clientHeight;
+    if (!w || !h) return;
+    const scale = Math.min(2.25, .96 * w / (right - left), .92 * h / (bottom - top));
+    // Relative translations also scale with the slide in notes and presenter views.
+    const x = 50 - 50 * (left + right) * scale / w;
+    const y = 50 - 50 * (top + bottom) * scale / h;
+    board.style.transform = `translate(${x}%, ${y}%) scale(${scale})`;
   }
 
   /* 전체 화면 캡처를 단계마다 중요한 부분으로 확대 (data-f{단계}="x y w h", 이미지 대비 비율) */
@@ -351,6 +386,7 @@
   addEventListener('resize', () => $$('.scene.in [data-zoom]').forEach(z => zoomTo(z, z.closest('.scene')._step || 0)));
   const autoSteps = new Map();
   function autoplaySteps(s) {
+    if ($('.arch-window', s)) { setStep(s, 0); return; }
     if (autoSteps.has(s)) return;
     if (reduced) { setStep(s, +s.dataset.steps); return; }
     setStep(s, 0);
@@ -766,6 +802,7 @@
     const s = deck[cur];
     $$('video[data-demo-video]', s).forEach(v => v.pause());
     body.classList.remove('present', 'notes-open', 'hud-on');
+    if ($('.arch-window', s)) setStep(s, 0);
     notesPanel.hidden = true;
     deck.forEach(x => x.classList.remove('is-current'));
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -847,6 +884,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
     if (b && actions[b.dataset.action]) { e.preventDefault(); actions[b.dataset.action](); }
+    else if (body.classList.contains('present') && e.target.closest('.is-current .arch-window')) next();
   });
   addEventListener('message', e => {
     if (!isPeerOrigin(e) || !presenterWin || e.source !== presenterWin || !e.data) return;
@@ -951,7 +989,11 @@
       }
     };
     const cmd = command => { if(opener&&!opener.closed)opener.postMessage({sifab:'command',cmd:command},peerOrigin); };
-    const mode = () => {const b=pv.classList.toggle('pv-prompter');$('[data-pv="mode"]',pv).setAttribute('aria-pressed',String(b));};
+    const mode = () => {
+      const prompter = pv.classList.toggle('pv-prompter');
+      $('[data-pv="mode"]', pv).setAttribute('aria-pressed', String(prompter));
+      if (!prompter) $$('.arch-window', pv).forEach(frame => focusArchitecture(frame, frame.closest('.scene')._step || 0));
+    };
     const mirror = () => {const b=pv.classList.toggle('pv-mirrored');$('[data-pv="mirror"]',pv).setAttribute('aria-pressed',String(b));};
     const font = delta => {psize=Math.max(18,Math.min(76,psize+delta));pv.style.setProperty('--pv-size',psize+'px');};
     const perform = a => {
