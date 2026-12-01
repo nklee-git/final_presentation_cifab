@@ -33,6 +33,7 @@ class JihoonScenesTest(unittest.TestCase):
         cls.output = (ROOT / "index.html").read_text(encoding="utf-8")
         cls.jihoon_css = (ROOT / "src/scenes-jihoon.css").read_text(encoding="utf-8")
         cls.phone_css = (ROOT / "src/phone.css").read_text(encoding="utf-8")
+        cls.pm_scene = (ROOT / "src/scenes/app-71.html").read_text(encoding="utf-8")
         cls.scene_ids = re.findall(r'<section id="([^"]+)"', cls.output)
 
     def test_six_infrastructure_scenes_are_contiguous_before_close(self):
@@ -55,6 +56,11 @@ class JihoonScenesTest(unittest.TestCase):
             self.assertIn("ph-native-shot", match.group(0))
         self.assertIn(".ph-native-shot .ph-slice", self.phone_css)
         self.assertIn(".ph-native-shot .ph-island", self.phone_css)
+
+    def test_pm_step_one_and_two_use_the_correct_screens(self):
+        self.assertRegex(self.pm_scene, r'data-only="0" src="assets/media/image116.webp" alt="작업 이력 화면"')
+        self.assertRegex(self.pm_scene, r'data-only="1" src="assets/media/image115.webp" alt="예방정비 요청 화면"')
+        self.assertRegex(self.pm_scene, r'data-only="2" src="assets/media/image117.webp" alt="정비 일정 등록 화면"')
 
     def test_real_ppt_notes_are_connected(self):
         slides = {slide["n"]: slide for slide in json.loads((ROOT / "data/slides.json").read_text(encoding="utf-8"))}
