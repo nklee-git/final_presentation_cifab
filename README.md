@@ -48,7 +48,7 @@ python tools/build.py          # index.html 생성
 
 | 경로 | 내용 |
 |---|---|
-| `src/scenes/*.html` | 본편 장면 하나당 파일 하나 (예: `title.html` 첫 장면, `trace.html` LOT 수사) |
+| `src/scenes/*.html` | 본편 장면 하나당 파일 하나 (예: `hook.html` 첫 장면, `trace.html` LOT 수사) |
 | `src/scenes/app-*.html` | 부록 장면 — **직접 고치지 말고** `tools/gen_appendix.py`를 고친 뒤 다시 생성 |
 | `src/style.css`, `src/scenes*.css` | 디자인 |
 | `src/app.js` | 발표 모드, 애니메이션, 인터랙션 |
