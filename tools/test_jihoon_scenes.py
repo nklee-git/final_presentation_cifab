@@ -32,6 +32,7 @@ class JihoonScenesTest(unittest.TestCase):
         subprocess.run([sys.executable, "tools/build.py"], cwd=ROOT, check=True)
         cls.output = (ROOT / "index.html").read_text(encoding="utf-8")
         cls.jihoon_css = (ROOT / "src/scenes-jihoon.css").read_text(encoding="utf-8")
+        cls.phone_css = (ROOT / "src/phone.css").read_text(encoding="utf-8")
         cls.scene_ids = re.findall(r'<section id="([^"]+)"', cls.output)
 
     def test_six_infrastructure_scenes_are_contiguous_before_close(self):
@@ -46,6 +47,14 @@ class JihoonScenesTest(unittest.TestCase):
             self.assertNotIn(scene_id, self.scene_ids)
         for scene_id in ("app-69", "app-70", "app-71"):
             self.assertIn(scene_id, self.scene_ids)
+
+    def test_app_screens_do_not_add_a_second_phone_frame(self):
+        for scene_id in ("app-69", "app-70", "app-71"):
+            match = re.search(rf'<section id="{scene_id}"[\s\S]*?</section>', self.output)
+            self.assertIsNotNone(match)
+            self.assertIn("ph-native-shot", match.group(0))
+        self.assertIn(".ph-native-shot .ph-slice", self.phone_css)
+        self.assertIn(".ph-native-shot .ph-island", self.phone_css)
 
     def test_real_ppt_notes_are_connected(self):
         slides = {slide["n"]: slide for slide in json.loads((ROOT / "data/slides.json").read_text(encoding="utf-8"))}

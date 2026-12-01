@@ -244,7 +244,7 @@ def bigphone(screens, steps, title, sub, meta_every=2600, sowhat="", angles="her
                   for i, (who, (t, d), _) in enumerate((s[0], s[1], s[2]) for s in steps))
     first = angles.split(",")[0].strip()
     # 뒤에 한 대 더(분위기용): 다른 각도의 은색 폰, 첫 화면 고정
-    behind = ('<div class="ph app-ph-back" data-angle="' + back[1] + '" data-from="far" data-delay="500" data-motion="float" data-finish="silver" data-shadow="none" aria-hidden="true">'
+    behind = ('<div class="ph ph-native-shot app-ph-back" data-angle="' + back[1] + '" data-from="far" data-delay="500" data-motion="float" data-finish="silver" data-shadow="none" aria-hidden="true">'
               '<img src="assets/media/' + back[0] + '" alt=""></div>') if back else ''
     return ("<!--\nsteps: " + str(len(steps) - 1) + "\nevery: " + str(meta_every) + "\n-->\n"
             '<div class="pad ap app-phone"><p class="k rv">APPENDIX · 현장 앱</p><h2 class="h-m rv ap-title" style="--i:1">' + title + '</h2>'
@@ -252,7 +252,7 @@ def bigphone(screens, steps, title, sub, meta_every=2600, sowhat="", angles="her
             '<div class="clues phone-steps rv" style="--i:3">' + lst + '</div>' +
             (('<p class="sowhat rv" style="--i:4;margin-top:auto;max-width:calc(var(--u)*780)"><span class="mono">SO WHAT</span>' + sowhat + '</p>') if sowhat else '') +
             '</div>' + behind +
-            '<div class="ph app-ph" data-angle="' + first + '" data-step-angles="' + angles + '" data-from="' + enter + '" data-tilt="10" data-motion="float" '
+            '<div class="ph ph-native-shot app-ph" data-angle="' + first + '" data-step-angles="' + angles + '" data-from="' + enter + '" data-tilt="10" data-motion="float" '
             'data-finish="' + finish + '" data-change="slide" aria-hidden="true">' + imgs + taps + '</div>')
 
 
