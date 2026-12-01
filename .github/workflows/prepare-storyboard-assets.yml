@@ -1,0 +1,43 @@
+name: Generate presenter storyboard assets
+on:
+  push:
+    branches: [feature/animated-demo-storyboard]
+    paths:
+      - data/demo-storyboard.json
+      - tools/prepare_demo_storyboard.py
+      - .github/workflows/prepare-storyboard-assets.yml
+permissions:
+  contents: write
+concurrency:
+  group: prepare-presenter-storyboard
+  cancel-in-progress: false
+jobs:
+  assets:
+    if: github.ref == 'refs/heads/feature/animated-demo-storyboard'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate and verify actual screenshot files
+        run: |
+          ffmpeg -version | head -n 1
+          python tools/prepare_demo_media.py --check
+          python tools/prepare_demo_storyboard.py
+          python tools/prepare_demo_storyboard.py --check
+          python tools/gen_appendix.py
+          python tools/build.py
+          node --check src/demo.js
+      - name: Commit generated source crops only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/media/demo-storyboard
+          if ! git diff --cached --quiet; then
+            git commit -m "Track source-verified presenter storyboard frames"
+            git push origin HEAD:feature/animated-demo-storyboard
+          fi
