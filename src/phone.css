@@ -52,6 +52,17 @@
 .ph[data-change="zoom"] .ph-screen > .scr:not(.on) { transform: scale(1.08); }
 .ph-screen > .scr.long { height: auto; object-fit: initial; animation: ph-long 10s ease-in-out 1s infinite alternate; }
 @keyframes ph-long { 0%, 12% { transform: translateY(0); } 88%, 100% { transform: translateY(calc(-100% + var(--ph) * .93)); } }
+
+/* 이미 기기 프레임이 포함된 앱 캡처는 바깥 CSS 폰을 한 번 더 그리지 않는다. */
+.ph-native-shot { --ph: calc(var(--pw) * 2); }
+.ph-native-shot .ph-slice,
+.ph-native-shot .ph-btn,
+.ph-native-shot .ph-back,
+.ph-native-shot .ph-island { display: none; }
+.ph-native-shot .ph-front { padding: 0; background: transparent; box-shadow: none; }
+.ph-native-shot .ph-bezel { padding: 0; border-radius: 0; background: transparent; }
+.ph-native-shot .ph-screen { border-radius: 0; background: transparent; }
+.ph-native-shot .ph-screen > .scr { object-fit: contain; }
 .ph-island { position: absolute; z-index: 3; left: 50%; top: 1.9%; width: 31%; height: 4.3%; transform: translateX(-50%); border-radius: 99px; background: #000; }
 .ph-island::after { content: ""; position: absolute; right: 13%; top: 50%; width: 15%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle at 40% 40%, #2a3350, #07080c 60%); }
 .ph-glare { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen;

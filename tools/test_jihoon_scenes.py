@@ -32,6 +32,7 @@ class JihoonScenesTest(unittest.TestCase):
         subprocess.run([sys.executable, "tools/build.py"], cwd=ROOT, check=True)
         cls.output = (ROOT / "index.html").read_text(encoding="utf-8")
         cls.jihoon_css = (ROOT / "src/scenes-jihoon.css").read_text(encoding="utf-8")
+        cls.phone_css = (ROOT / "src/phone.css").read_text(encoding="utf-8")
         cls.scene_ids = re.findall(r'<section id="([^"]+)"', cls.output)
 
     def test_six_infrastructure_scenes_are_contiguous_before_close(self):
@@ -46,6 +47,14 @@ class JihoonScenesTest(unittest.TestCase):
             self.assertNotIn(scene_id, self.scene_ids)
         for scene_id in ("app-69", "app-70", "app-71"):
             self.assertIn(scene_id, self.scene_ids)
+
+    def test_app_screens_do_not_add_a_second_phone_frame(self):
+        for scene_id in ("app-69", "app-70", "app-71"):
+            match = re.search(rf'<section id="{scene_id}"[\s\S]*?</section>', self.output)
+            self.assertIsNotNone(match)
+            self.assertIn("ph-native-shot", match.group(0))
+        self.assertIn(".ph-native-shot .ph-slice", self.phone_css)
+        self.assertIn(".ph-native-shot .ph-island", self.phone_css)
 
     def test_real_ppt_notes_are_connected(self):
         slides = {slide["n"]: slide for slide in json.loads((ROOT / "data/slides.json").read_text(encoding="utf-8"))}
@@ -62,15 +71,21 @@ class JihoonScenesTest(unittest.TestCase):
         match = re.search(r'<section id="infra-portability"[\s\S]*?</section>', self.output)
         self.assertIsNotNone(match)
         self.assertIn("실제 배포·검증은 Azure AKS", match.group(0))
-        self.assertIn("다른 클라우드·온프레미스는 전환 가능성만 고려", match.group(0))
+        self.assertIn("다른 클라우드는 전환 가능성만 고려", match.group(0))
+        self.assertNotIn("다른 클라우드·온프레미스는", match.group(0))
         self.assertIn("jh-scope-callout", match.group(0))
         self.assertNotIn("AWS에서 검증", match.group(0))
         self.assertNotIn("GCP에서 검증", match.group(0))
 
-    def test_azure_migration_uses_compact_content_height(self):
+    def test_azure_migration_uses_full_width_azure_only_layout(self):
         match = re.search(r'<section id="infra-azure"[\s\S]*?</section>', self.output)
         self.assertIsNotNone(match)
-        self.assertIn("jh-migrate-compact", match.group(0))
+        scene = match.group(0)
+        self.assertIn('class="h-l rv"', scene)
+        self.assertIn("jh-migrate-azure-only", scene)
+        self.assertIn("MICROSOFT AZURE", scene)
+        self.assertNotIn("LOCAL ENVIRONMENT", scene)
+        self.assertNotIn("jh-transfer", scene)
 
     def test_scale_scene_uses_korean_presentation_labels(self):
         match = re.search(r'<section id="infra-scale"[\s\S]*?</section>', self.output)
@@ -102,6 +117,23 @@ class JihoonScenesTest(unittest.TestCase):
         self.assertNotIn("jh-workloads", stage)
         for label in ("Kafka", "Flink", "FastAPI"):
             self.assertNotIn(f'aria-label="{label}"', stage)
+
+    def test_portability_target_labels_are_high_contrast(self):
+        match = re.search(r'<section id="infra-portability"[\s\S]*?</section>', self.output)
+        self.assertIsNotNone(match)
+        self.assertIn("On-premise", match.group(0))
+        self.assertNotIn(">On-prem<", match.group(0))
+        self.assertRegex(
+            match.group(0),
+            r'<span class="verified"[\s\S]*?>AKS<[\s\S]*?<span class="featured"[\s\S]*?>On-premise<[\s\S]*?>EKS<[\s\S]*?>GKE<',
+        )
+        self.assertIn(".jh-targets > span.featured", self.jihoon_css)
+        target_rule = re.search(r"\.jh-targets > span\s*\{([^}]*)\}", self.jihoon_css)
+        small_rule = re.search(r"\.jh-targets small\s*\{([^}]*)\}", self.jihoon_css)
+        self.assertIsNotNone(target_rule)
+        self.assertIsNotNone(small_rule)
+        self.assertIn("color: var(--ink)", target_rule.group(1))
+        self.assertIn("color: var(--cyan)", small_rule.group(1))
 
 
 if __name__ == "__main__":
