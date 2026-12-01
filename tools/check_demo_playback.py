@@ -123,7 +123,7 @@ def main():
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(url+"#agent-demo",wait_until="domcontentloaded")
             page.wait_for_selector("#agent-demo.is-current",state="attached")
-            assert page.locator(".scene").count()==66
+            assert page.locator(".scene").count()==67
             assert page.locator("#fabtimize").count()==0
             assert page.locator("#agent").count()==1
             assert page.locator("#act-future").count()==1
