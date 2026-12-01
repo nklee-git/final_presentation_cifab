@@ -72,11 +72,14 @@ class JihoonScenesTest(unittest.TestCase):
             self.assertIn(f'aria-label="{label}"', stage)
             self.assertNotIn(f'>{label}<', stage)
 
-    def test_portability_uses_white_kafka_symbol_without_wordmark(self):
+    def test_portability_uses_two_column_layout_without_workload_logos(self):
         match = re.search(r'<section id="infra-portability"[\s\S]*?<div class="stage">([\s\S]*?)</div><aside', self.output)
         self.assertIsNotNone(match)
-        self.assertIn("jh-kafka-white", match.group(1))
-        self.assertNotIn(">Kafka<", match.group(1))
+        stage = match.group(1)
+        self.assertIn('class="jh-port jh-port-two-column', stage)
+        self.assertNotIn("jh-workloads", stage)
+        for label in ("Kafka", "Flink", "FastAPI"):
+            self.assertNotIn(f'aria-label="{label}"', stage)
 
 
 if __name__ == "__main__":

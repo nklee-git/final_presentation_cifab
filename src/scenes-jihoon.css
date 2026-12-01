@@ -46,14 +46,14 @@
 .jh-deploy { text-align: center; font: 700 calc(var(--u) * 18)/1.2 var(--mono); color: var(--cyan); }
 .jh-deploy::after { content: ""; display: block; margin-top: calc(var(--u) * 12); height: 2px; background: linear-gradient(90deg, var(--line), var(--cyan)); }
 .jh-port { display: grid; grid-template-columns: 1fr calc(var(--u) * 360) 1.6fr; align-items: center; gap: calc(var(--u) * 30); margin-top: calc(var(--u) * 54); }
-.jh-workloads { display: grid; gap: calc(var(--u) * 12); }
-.jh-workloads .jh-logo { min-height: calc(var(--u) * 72); }
-.jh-workloads .ic { width: calc(var(--u) * 48); height: calc(var(--u) * 48); object-fit: contain; }
+.jh-port-two-column { width: 100%; max-width: calc(var(--u) * 1120); grid-template-columns: calc(var(--u) * 400) minmax(0, 1fr); align-items: stretch; margin-left: auto; margin-right: auto; }
 .jh-k8s { display: grid; place-items: center; gap: calc(var(--u) * 14); padding: calc(var(--u) * 36); border-color: var(--cyan); }
+.jh-port-two-column .jh-k8s { min-height: calc(var(--u) * 260); }
 .jh-k8s .ic { width: calc(var(--u) * 100); height: calc(var(--u) * 100); }
 .jh-k8s b { font-size: calc(var(--u) * 30); }
 .jh-targets { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 12); }
 .jh-targets > span { min-height: calc(var(--u) * 110); display: grid; align-content: center; justify-items: center; padding: calc(var(--u) * 14); border: 1px solid var(--line); border-radius: calc(var(--u) * 12); color: var(--ink-2); }
+.jh-port-two-column .jh-targets > span { min-height: calc(var(--u) * 124); }
 .jh-targets > span.verified { border-color: var(--cyan); color: var(--ink); background: rgb(60 219 233 / .08); }
 .jh-targets .ic { width: calc(var(--u) * 40); height: calc(var(--u) * 40); }
 .jh-targets b { font-size: calc(var(--u) * 23); }
