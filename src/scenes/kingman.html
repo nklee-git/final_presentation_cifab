@@ -1,6 +1,6 @@
 <div class="pad">
-  <p class="k rv">02 · 난제 · 가동률의 함정</p>
-  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">공장을 꽉 채워 돌릴수록,<br>제품은 <span class="hl-sig">더 늦게</span> 나옵니다.</h2>
+  <p class="k rv">02 · FAB 운영 · 가동률의 함정</p>
+  <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">가동률이 높을수록<br>대기 시간 <span class="hl-sig">급증</span></h2>
   <div class="stack-sm" style="flex:1;min-height:0;display:grid;grid-template-columns:1fr calc(var(--u)*420);gap:calc(var(--u)*60);align-items:stretch;margin-top:calc(var(--u)*24)">
     <div class="kg-chart rv" style="--i:2">
       <svg class="curve" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="가동률이 높아질수록 대기 시간이 급격히 늘어나는 곡선: 50%에서 처리 시간의 1배, 80%에서 4배, 90%에서 9배">
@@ -33,8 +33,8 @@
       <div class="kg-table mono">
         <span>50%</span><b>×1</b><span>80%</span><b>×4</b><span>90%</span><b class="hl-sig">×9</b>
       </div>
+      <p class="p-s" style="margin:calc(var(--u)*18) 0 0">예고 없는 고장 → <b style="color:var(--ink)">변동성(V)</b> ↑<br>→ 같은 가동률에서도 대기 ↑</p>
     </div>
   </div>
-  <p class="sowhat rv" style="--i:4;margin-top:calc(var(--u)*22)"><span class="mono">SO WHAT</span>많이 만들기와 빨리 만들기는 부딪힙니다. 정답이 없으니, 결정마다 미리 돌려보고 골라야 합니다.</p>
 </div>
 <p class="src">SOURCE · Kingman (1961) 근사식 wait ≈ V·u/(1−u)·T, V = 1 · Hopp &amp; Spearman, Factory Physics (VUT); FabTime</p>
