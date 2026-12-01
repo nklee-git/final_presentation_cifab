@@ -36,6 +36,18 @@
     d.frame.dataset.cameraZoom=zoom.toFixed(4);
     d.frame.dataset.focusState=blend>.02?'focus':'full';
     d.frame.dataset.focusIndex=k?String(d.track.indexOf(k)):'';
+    // A soft clear ellipse encloses the real target. No rectangle, cursor or fabricated click.
+    // All text inside the target stays at original brightness; surrounding screen dims at most 16%.
+    const spot=d.spot;
+    if(spot){
+      if(k&&k.spotlight&&blend>.02){
+        const [x,y,rw,rh]=k.highlight||k.rect;
+        const cx=tx+(x+rw/2)*w*scale,cy=ty+(y+rh/2)*h*scale;
+        const rx=Math.max(24,rw*w*scale*.75),ry=Math.max(24,rh*h*scale*.75);
+        spot.style.background='radial-gradient(ellipse '+rx+'px '+ry+'px at '+cx+'px '+cy+'px, transparent 0%, transparent 95%, rgba(4,8,12,'+(k.spotlight*blend).toFixed(4)+') 175%)';
+        spot.hidden=false;spot.dataset.active='true';
+      }else{spot.hidden=true;spot.dataset.active='false';spot.style.background='none';}
+    }
     d.card.classList.toggle('is-focus',blend>.02);
   }
   function stopTick(d){if(d.raf){cancelAnimationFrame(d.raf);d.raf=0;}}
@@ -98,7 +110,7 @@
     const f=q(s,'[data-demo-id]'),cues=cuesById[s.id],track=tracks[s.id];
     if(!f||!cues||!track)return;
     const d={s,frame:f,cues,track,idx:0,zoom:true,introActive:!!cues[0].intro,started:false,pending:0,raf:0,duration:s.id==='agent-demo'?169.77:70.93,lastTick:-1,notify,
-      video:q(f,'video'),viewport:q(f,'[data-demo-viewport]'),plane:q(f,'[data-demo-plane]'),intro:q(f,'[data-demo-intro]'),start:q(f,'[data-demo-start]'),card:q(f,'[data-demo-card]'),count:q(f,'[data-demo-count]'),title:q(f,'[data-demo-title]'),caption:q(f,'[data-demo-caption]'),list:q(f,'[data-demo-chapters]'),toggle:q(f,'[data-demo-toggle]'),time:q(f,'[data-demo-time]'),seek:q(f,'[data-demo-seek]'),zoomButton:q(f,'[data-demo-action="zoom"]'),status:q(f,'[data-demo-status]')};
+      video:q(f,'video'),viewport:q(f,'[data-demo-viewport]'),plane:q(f,'[data-demo-plane]'),intro:q(f,'[data-demo-intro]'),start:q(f,'[data-demo-start]'),spot:q(f,'[data-demo-spotlight]'),card:q(f,'[data-demo-card]'),count:q(f,'[data-demo-count]'),title:q(f,'[data-demo-title]'),caption:q(f,'[data-demo-caption]'),list:q(f,'[data-demo-chapters]'),toggle:q(f,'[data-demo-toggle]'),time:q(f,'[data-demo-time]'),seek:q(f,'[data-demo-seek]'),zoomButton:q(f,'[data-demo-action="zoom"]'),status:q(f,'[data-demo-status]')};
     states.set(s,d);
     cues.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.dataset.demoChapter=i;b.setAttribute('aria-label',(c.intro?'소개':fmt(c.at))+' '+c.title);b.title=c.title;b.textContent=i===0?'·':String(i);d.list.append(b);});
     f.addEventListener('click',e=>{const b=e.target.closest('[data-demo-action],[data-demo-chapter]');if(!b)return;if(b.dataset.demoChapter!==undefined)go(d,+b.dataset.demoChapter,!d.video.paused);else command(s,b.dataset.demoAction);b.blur();});

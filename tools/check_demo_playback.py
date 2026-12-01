@@ -65,16 +65,18 @@ def layout(page,sid,rect=None,zoomed=False):
       const within=(a,b,t=3)=>a.left>=b.left-t&&a.top>=b.top-t&&a.right<=b.right+t&&a.bottom<=b.bottom+t;
       const sep=(a,b)=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1;
       const v=q('video'),f=q('[data-demo-frame]'),hud=document.querySelector('.hud-bar');
+      const spot=q('[data-demo-spotlight]');
       const b=q('[data-demo-card]'),h2=q('.zhead h2'),range=document.createRange();range.selectNodeContents(h2);
       const target=rect?{left:plane.left+rect[0]*plane.width,top:plane.top+rect[1]*plane.height,right:plane.left+(rect[0]+rect[2])*plane.width,bottom:plane.top+(rect[1]+rect[3])*plane.height}:plane;
       return {safe:[area,head,card,dots,ctrl].every(r=>within(r,stage))&&[head,card,dots,ctrl].every(r=>sep(r,area))&&[dots,ctrl].every(r=>sep(r,card))&&sep(dots,ctrl),
         hud:!hud||[area,card,dots,ctrl].every(r=>sep(r,B(hud))),
         text:b.scrollHeight<=b.clientHeight+3&&b.scrollWidth<=b.clientWidth+3&&within(range.getBoundingClientRect(),head),
         target:within(target,area),aspect:Math.abs(plane.width/plane.height-v.videoWidth/v.videoHeight)<.02,
-        noBox:!s.querySelector('[data-demo-highlight],.sb-content,.sb-metric,.zhl'),zoom:Number(f.dataset.cameraZoom),state:f.dataset.focusState};
+        noBox:!s.querySelector('[data-demo-highlight],.sb-content,.sb-metric,.zhl'),spotActive:!spot.hidden&&spot.dataset.active==='true',spotSafe:spot.hidden||(within(B(spot),area)&&getComputedStyle(spot).pointerEvents==='none'&&getComputedStyle(spot).backgroundImage.startsWith('radial-gradient')),zoom:Number(f.dataset.cameraZoom),state:f.dataset.focusState};
     }""",rect)
-    assert all(result[k] for k in ("safe","hud","text","target","aspect","noBox")), f"{sid}: {result}"
+    assert all(result[k] for k in ("safe","hud","text","target","aspect","noBox","spotSafe")), f"{sid}: {result}"
     assert (result["zoom"]>1.03 if zoomed else abs(result["zoom"]-1)<.01),result
+    assert result["spotActive"]==zoomed, result
     return result["zoom"]
 
 def seek(page,sid,t):
@@ -85,7 +87,14 @@ def main():
     import json
     cues=json.loads((ROOT/"data/demo-cues.json").read_text(encoding="utf-8"))
     tracks=json.loads((ROOT/"data/demo-focus-tracks.json").read_text(encoding="utf-8"))
+    notes=json.loads((ROOT/"data/demo-notes.json").read_text(encoding="utf-8"))
+    assert "각 근거 버튼을 클릭하면" in cues["agent-demo"][6]["note"]
+    assert all("근거 5" not in x["title"] for x in cues["agent-demo"])
+    assert cues["agent-demo"][11]["title"]=="확인되지 않은 점"
+    assert "대상과 시점을" in notes["agent"]
+    assert "미래에 발생할" in notes["act-future"] and "사후보전" in notes["bmpm"]
     for sid,ts in tracks.items():
+        assert all(0<x["spotlight"]<=.16 and len(x["highlight"])==4 for x in ts)
         assert all(x["start"]<x["end"] and x["fade"]>0 and x["end"]-x["start"]>=2*x["fade"] and 1<x["maxZoom"]<=2 for x in ts)
         assert all(a["end"]<=b["start"] for a,b in zip(ts,ts[1:]))
         assert all(min(x["rect"])>=0 and x["rect"][0]+x["rect"][2]<=1 and x["rect"][1]+x["rect"][3]<=1 for x in ts)
@@ -114,6 +123,13 @@ def main():
                 c=cues[sid][i]
                 page.wait_for_function("([id,title])=>document.querySelector('#'+id+' [data-demo-title]').textContent===title",arg=[sid,c["title"]],timeout=15000)
                 popup.wait_for_function("(title)=>document.querySelector('.pv-cue')?.textContent.startsWith(title)",arg=c["title"],timeout=15000)
+            for sid,pos in [("agent",23),("agent-demo",24),("act-future",25),("bmpm",26),("fabtimize-demo",27)]:
+                assert page.locator("#"+sid).get_attribute("data-pos")==str(pos)
+            assert page.locator("#result").get_attribute("data-pos")=="28"
+            for sid in ["agent","act-future","bmpm"]:
+                jump(sid)
+                popup.wait_for_function("(line)=>document.querySelector('.pv-notes').textContent.includes(line)",arg=notes[sid].splitlines()[0],timeout=15000)
+            print("PASS presenter slides 23–27 and revised narration",flush=True)
             for sid,duration,filename in [("agent-demo",169.77,"fab-agent-ai.mp4"),("fabtimize-demo",70.93,"fab-timize.mp4")]:
                 jump(sid);scene=page.locator("#"+sid);video=scene.locator("video")
                 assert video.locator("source").get_attribute("src")=="assets/video/"+filename
