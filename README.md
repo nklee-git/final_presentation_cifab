@@ -61,46 +61,40 @@ python tools/build.py          # index.html 생성
 
 ## FAB Agent AI / FAB-timize 시연
 
-담당 장면은 세 개입니다: `agent` 소개 → `agent-demo` (실제 녹화) → 기존 ACT 04 및 BM/PM 설명 → `fabtimize-demo` (정책 소개 + 모의 시연). 팀원 장면의 순서는 보존합니다.
+담당 장면만 실제 녹화 원본의 스토리보드로 재구성합니다. 팀원 장면 및 순서는 변경하지 않습니다. **실시간 시스템 실행이 아닌 원본 녹화 화면 기반 단계별 설명**입니다. FAB-timize의 실행과 결과는 발표용 모의 화면·예시입니다.
 
-| 장면 ID | 영상 파일 | 길이 / 단계 |
-|---|---|---|
-| `agent-demo` | `assets/video/fab-agent-ai.mp4` | 2:49.8 / 13단계 |
-| `fabtimize-demo` | `assets/video/fab-timize.mp4` | 1:10.9 / 소개 포함 8단계 |
+- `agent-demo`: 13단계 / `fabtimize-demo`: 소개 포함 8단계
+- 실제 녹화 원본의 고정 프레임과 영역별 원본 크롭을 사용합니다. 화면을 덮는 강조 네모 대신 실제 캡처·확대·수치 카드의 애니메이션으로 전환합니다.
+- 단계별 이미지 출처, 타임코드, 크롭: `data/demo-storyboard.json`, SHA-256 및 픽셀 범위: `assets/media/demo-storyboard/manifest.json`.
+- 화면·대본: `data/demo-cues.json`; [발표자 리허설 대본](docs/demo-rehearsal.md).
+- 빌드된 index.html에 이미지가 포함되므로 기본 시연은 원본 MP4 네트워크 로딩 없이 실행됩니다.
 
-- 영상 원본은 재인코딩하지 않습니다. 공통 디자인을 유지하며 제목·영상·설명·조작을 서로 겹치지 않는 안전 영역에 배치합니다. 정지된 검증 프레임의 강조와 주변 문맥 전체가 화면 안에 들어오도록 확대하며, V로 연속 재생할 때에는 잘못된 강조를 피하기 위해 원본 전체 화면과 동기화된 설명·대본을 표시합니다. [최종 발표 대본](docs/demo-rehearsal.md).
-- 단계 정보·확대 대상·대본: `data/demo-cues.json`. 타임코드는 녹화 화면을 표본 확인해 지정한 설명 기준입니다. 영상과 타이밍을 맞추려면 일시정지 또는 단계 이동을 활용합니다.
-- 발표자 노트: `data/demo-notes.json`; 영상 장면에서는 현재 단계의 cue 대본을 우선 표시합니다.
-- FAB-timize는 발표용 모의 실행과 예시 결과로 명시하며, 뒤의 실제 A/B 보고서와 구분합니다.
-
-### 발표/프롬프터
 | 키 | 동작 |
 |---|---|
-| G | 청중 화면에서 별도 발표자 창 열기 |
-| V | 영상 재생 / 일시정지 |
-| R | 영상 처음으로 (정지 상태) |
-| Z | 현재 단계 확대·강조 / 전체 화면 영상 |
 | ← / →, PgUp / PgDn | 설명 단계 우선 이동 |
-| Shift+← / Shift+→ | 설명 단계를 건너뛰고 이전/다음 장면 |
-| T (발표자 창) | 대본 전용 / 현재·다음 미리보기 전환 |
-| + / − (발표자 창) | 대본 크기 조절 |
-| ↑ / ↓ (발표자 창) | 대본 스크롤 |
-| M (발표자 창) | 대본 좌우 반전 (반사형 프롬프터용, 기본 해제) |
+| G | 별도 발표자 창 (프롬프터) |
+| V | 해당 단계 원본 영상 재생/정지 (선택 사용) |
+| Z | 실제 전체 화면 / 상세 화면 전환 (영상 중에는 스토리보드 복귀) |
+| R | 해당 시연의 처음으로 |
+| Shift+← / Shift+→ | 이전/다음 장면 |
+| T (발표자 창) | 대본 전용 / 미리보기 |
+| + / −, ↑ / ↓ (발표자 창) | 글자 크기 / 스크롤 |
+| M (발표자 창) | 좌우 반전 |
 | F | 현재 창 전체 화면 |
 
-Windows에서 Win+P → 확장. 청중 화면에서 P → G, 새 창을 프롬프트 모니터에 이동한 뒤 F. 팝업 차단 시 허용. 단계·영상 시간은 청중 화면과 발표자 창 사이에서 동기화되며, 별도 창의 방향키와 영상 버튼도 청중 화면을 조작합니다. 발표자 미리보기는 영상 대신 자리표시를 사용하여 중복 재생을 방지합니다. 실제 발표 PC의 모니터 배치·리모컨·팝업·전체 화면은 사전 리허설에서 확인합니다.
+Windows에서 Win+P → 확장. P → G, 새 창을 프롬프트 모니터로 이동. 각각 F로 전체 화면. 팝업이 차단되면 허용합니다.
 
-### 검증 / 오프라인
+### 원본과 빌드 검증
 ```bash
 python tools/prepare_demo_media.py --check
+python tools/prepare_demo_storyboard.py --check
 python tools/gen_appendix.py
 python tools/build.py
-node --check src/app.js
 node --check src/demo.js
 python -m pip install playwright
 python tools/check_demo_playback.py
 ```
-오프라인 백업에서는 생성된 index.html과 assets/video/를 같은 폴더 구조에 둡니다. 기존 폰트 CDN이 차단되면 시스템 글꼴을 사용합니다. 원본 두 영상 해시 검증과 브라우저 테스트는 PR CI에 기록합니다.
+캡처 재생성(원본 MP4 + ffmpeg 필요): `python tools/prepare_demo_storyboard.py`. 생성된 WebP 자산은 Git에 보존하며, 평상시 빌드는 ffmpeg 없이 가능합니다. 원본 영상 재생을 위한 오프라인 백업은 index.html과 assets/video/를 함께 보존합니다.
 
 ## 출처
 - 회사 로고: Wikimedia Commons (`assets/logos/SOURCES.md`)

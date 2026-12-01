@@ -862,17 +862,17 @@
     const note = $('.pv-notes',pv);
     pv.style.setProperty('--pv-size',psize+'px');
     setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('.pv-clock', pv).textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
-    const put = (box,s,step=0) => {
+    const put = (box,s,step=0,demoIndex=0) => {
       $$('.scene',box).forEach(x=>x.remove());
       if(!s)return;
       const c=s.cloneNode(true);c.removeAttribute('id');c.classList.add('in');
       // Preview is only a miniature; avoid duplicating actual video requests or controls.
       $$('video',c).forEach(v=>{const text=document.createElement('div');text.textContent='실제 영상은 청중 화면에서 재생';text.style.cssText='display:grid;place-items:center;width:100%;height:100%;color:#8ddfe0;background:#08151e;font-size:calc(var(--u)*30)';v.replaceWith(text);});
-      box.appendChild(c);if(c.dataset.steps)setStep(c,step);
+      box.appendChild(c);if(c.dataset.steps)setStep(c,step);if(GD.preview)GD.preview(c,s.id,demoIndex);
     };
     const render = (i,step=0,demo=null) => {
       if(!Number.isInteger(i)||i<0||i>=deck.length)return;
-      if(!linked || i!==pi || pstep!==step){put($('.pv-cur',pv),deck[i],step);put($('.pv-next',pv),deck[i+1]);}
+      if(!linked || i!==pi || pstep!==step || (demo && pnote!==i+':'+demo.index)){put($('.pv-cur',pv),deck[i],step,demo?.index||0);put($('.pv-next',pv),deck[i+1]);}
       pi=i;pstep=step;
       $('.pv-pos',pv).textContent=(i+1)+' / '+deck.length+(demo?' · '+(demo.index+1)+'/'+demo.count+' · '+demo.time+'/'+demo.duration+(demo.playing?' ▶':' Ⅱ'):'');
       const key=i+':'+(demo?.index??'all');

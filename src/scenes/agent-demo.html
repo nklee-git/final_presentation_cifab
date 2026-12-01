@@ -1,10 +1,8 @@
-<div class="guided-demo cinematic-demo" data-demo-frame data-demo-id="agent-demo">
+<div class="guided-demo cinematic-demo storyboard-demo" data-demo-frame data-demo-id="agent-demo">
   <div class="zoom gd-viewport" data-demo-viewport>
-    <div class="zshot">
-      <div class="zin gd-plane" data-demo-plane>
-        <video data-demo-video preload="metadata" playsinline muted aria-label="FAB Agent AI 실제 시연"><source src="assets/video/fab-agent-ai.mp4" type="video/mp4"></video>
-        <i class="zhl gd-highlight" data-demo-highlight hidden></i>
-      </div>
+    <div class="sb-content" data-storyboard-content aria-live="off"></div>
+    <div class="sb-video" data-storyboard-video hidden>
+      <video data-demo-video preload="none" playsinline muted aria-label="원본 시연 영상" data-src="assets/video/fab-agent-ai.mp4"></video>
     </div>
   </div>
   <div class="zscrim"></div>
@@ -12,12 +10,12 @@
   
   <div class="zcap gd-caption" data-demo-card aria-live="off"><span class="zn" data-demo-count></span><b data-demo-title></b><p data-demo-caption></p></div>
   <div class="zsteps gd-steps" data-demo-chapters aria-label="시연 설명 단계"></div>
-  <span class="gd-watermark mono">ACTUAL RECORDING · DATASET 4</span>
+  <span class="gd-watermark mono">실제 녹화 화면 · 단계별 재구성</span>
   <div class="gd-footer">
-    <button type="button" data-demo-action="toggle" data-demo-toggle aria-label="영상 재생 또는 일시정지">▶ 재생 V</button>
+    <button type="button" data-demo-action="toggle" data-demo-toggle aria-label="영상 재생 또는 일시정지">원본 영상 V</button>
     <button type="button" data-demo-action="restart" aria-label="영상 처음으로">↺ R</button>
-    <button type="button" data-demo-action="zoom" aria-pressed="true">확대 Z</button>
+    <button type="button" data-demo-action="zoom" aria-pressed="true">전체 Z</button>
     <span class="gd-time mono" data-demo-time>00:00 / 2:50</span><input type="range" data-demo-seek min="0" max="1" step="0.1" value="0" aria-label="영상 위치">
-    <span data-demo-status role="status" class="gd-status">← → 단계 이동 · V 재생/정지</span>
+    <span data-demo-status role="status" class="gd-status">← → 애니메이션 · V 원본 영상</span>
   </div>
 </div>
