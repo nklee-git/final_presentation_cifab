@@ -103,10 +103,18 @@
 .lane .run { position: absolute; top: 50%; height: calc(var(--u) * 10); transform: translateY(-50%); left: 0; right: 0; background: repeating-linear-gradient(90deg, rgb(60 219 233 / .35) 0 calc(var(--u) * 28), transparent calc(var(--u) * 28) calc(var(--u) * 36)); }
 .scene.in .lane .run { animation: flow 2.2s linear infinite; }
 @keyframes flow { to { background-position: calc(var(--u) * 36) 0; } }
-.lane .ev { position: absolute; top: calc(var(--u) * 14); bottom: calc(var(--u) * 14); width: calc(var(--u) * 54); border-radius: calc(var(--u) * 8); display: grid; place-items: center; font: 700 calc(var(--u) * 15.9)/1 var(--mono); opacity: 0; transform: scale(.6); transition: opacity .3s, transform .4s var(--ease); }
-.lane .ev.bad { background: var(--signal); color: var(--void); box-shadow: 0 0 calc(var(--u) * 24) var(--signal-glow); }
-.lane .ev.plan { background: rgb(60 219 233 / .2); border: 1px solid var(--cyan); color: var(--cyan); }
-.scene.in .lane .ev { opacity: 1; transform: none; transition-delay: calc(var(--i) * 450ms + 600ms); }
+.lane { height: calc(var(--u) * 104); }
+.lane .lev { position: absolute; top: 50%; display: inline-flex; align-items: center; gap: calc(var(--u) * 8); white-space: nowrap;
+  padding: calc(var(--u) * 10) calc(var(--u) * 16) calc(var(--u) * 10) calc(var(--u) * 12); border-radius: 99px;
+  font: 800 calc(var(--u) * 21)/1 var(--font); letter-spacing: -.01em; translate: -50% -50%;
+  opacity: 0; transform: scale(.6); transition: opacity .3s, transform .4s var(--ease); }
+.lane .lev i { font-style: normal; font-size: calc(var(--u) * 34); line-height: 1; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.lane .lev.bad { background: rgb(40 10 10 / .92); border: 1px solid var(--signal); color: var(--signal); box-shadow: 0 0 calc(var(--u) * 26) var(--signal-glow); }
+.lane .lev.bad i { animation: alarm 1.2s ease-in-out infinite; }
+@keyframes alarm { 50% { transform: scale(1.18) rotate(-8deg); } }
+.lane .lev.plan { background: rgb(8 29 40 / .9); border: 1px solid var(--cyan); color: var(--cyan); box-shadow: 0 0 calc(var(--u) * 18) rgb(60 219 233 / .18); }
+.scene.in .lane .lev { opacity: 1; transform: none; transition-delay: calc(var(--i) * 450ms + 600ms); }
+@media (prefers-reduced-motion: reduce) { .lane .lev.bad i { animation: none; } }
 .lane-l { display: flex; align-items: baseline; gap: calc(var(--u) * 16); margin: 0 0 calc(var(--u) * 10); }
 .lane-l b { font-size: calc(var(--u) * 33); font-weight: 800; }
 .lane-l span { font-size: calc(var(--u) * 23); color: var(--ink-2); }
