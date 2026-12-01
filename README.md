@@ -2,7 +2,7 @@
 
 반도체 FAB 디지털 트윈 운영 플랫폼 **Si:FAB** (Microsoft Data School 5기 2팀) 최종 발표를 웹 페이지 하나로 만든 저장소입니다.
 
-- **보기:** https://nklee-git.github.io/final_presentation_cifab/
+- **보기:** https://nklee-git.github.io/final_presentation_sifab/
 - 스크롤하면 문서처럼 읽히고, **P** 키를 누르면 발표 모드가 됩니다.
 
 | 키 | 동작 |
