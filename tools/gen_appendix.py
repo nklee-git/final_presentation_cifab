@@ -155,6 +155,34 @@ P["app-58"] = page("ML · 공정 이상 탐지 (ST-AWFD)", "센서 20개가 평�
                    sowhat="불량 웨이퍼가 다음 공정으로 넘어가기 전에, 이상한 공정 실행을 자동으로 걸러 냅니다.",
                    src="UVA+MVA 앙상블 · Furnari et al., Sensors 2021 · STMicroelectronics 공개 데이터 · 위 신호 그래프는 원리 설명용 개념 그림")
 
+# ---------------------------------------------------------------- ML ①-2 ST-AWFD 입출력·구조 명세
+P["app-58b"] = page("ML · 공정 이상 탐지 (ST-AWFD)", "센서 20개를 입력받아 정상 · 이상 · 판정 불가를 출력합니다",
+                    '<div class="awf">'
+                    '<div class="awf-node"><span class="mono">01 입력</span><b>공정 실행 1건</b><small>Step 1·2 센서 기록</small></div><i class="ap-arrow awf-a"></i>'
+                    '<div class="awf-node"><span class="mono">02 전처리</span><b>시간순 정렬</b><small>거의 상수인 변수 제외</small></div><i class="ap-arrow awf-a"></i>'
+                    '<div class="awf-col">'
+                    '<div class="awf-node"><span class="mono">03 UVA · 변수 하나씩</span><b>정상 기준 3σ 이탈 개수</b><small>평균 · 표준편차 · 범위 · 최솟값 · 최댓값</small></div>'
+                    '<div class="awf-node"><span class="mono">03 MVA · 변수 전체</span><b>단계별 One-Class SVM</b><small>영역 밖 행 비율이 정상보다 6σ 초과 시 경보</small></div></div><i class="ap-arrow awf-a"></i>'
+                    '<div class="awf-node"><span class="mono">04 앙상블</span><b>두 결과를 합친 총점</b><small>anomaly_score</small></div><i class="ap-arrow awf-a"></i>'
+                    '<div class="awf-node dec"><span class="mono">05 판정</span><b>총점 &gt; 임계값</b><small>학습 정상의 99% 분위수</small></div><i class="ap-arrow awf-a"></i>'
+                    '<div class="awf-col out"><div class="awf-out bad"><b class="mono">1</b>이상</div><div class="awf-out"><b class="mono">0</b>정상</div></div>'
+                    '</div>'
+                    '<p class="awf-skip"><span class="mono">예외</span>입력에 Step 1 또는 2 기록이 없으면 <b>−1 판정 불가</b>로 처리합니다.</p>'
+                    '<div class="ap-grid2" style="margin-top:calc(var(--u)*18)">'
+                    '<div class="panel" style="padding:calc(var(--u)*14) calc(var(--u)*20)"><span class="n">입력</span>'
+                    '<table class="ap-tbl wide"><thead><tr><th>항목</th><th>뜻</th></tr></thead><tbody>'
+                    '<tr><td>MaterialID</td><td>한 번의 공정 실행 단위 번호 (익명화된 정수)</td></tr>'
+                    '<tr><td>StepID</td><td>공정 단계 (1 또는 2)</td></tr>'
+                    '<tr><td>duration_ms</td><td>공정 전체 기준 0~1로 정규화된 경과 시간</td></tr>'
+                    '<tr><td>feature_1 ~ 20</td><td>센서 변수 20개 (의미 비공개, 표준화된 값)</td></tr></tbody></table></div>'
+                    '<div class="panel" style="padding:calc(var(--u)*14) calc(var(--u)*20)"><span class="n">출력</span>'
+                    '<table class="ap-tbl wide"><thead><tr><th>값</th><th>뜻</th></tr></thead><tbody>'
+                    '<tr><td class="mono">0</td><td>정상</td></tr>'
+                    '<tr><td class="mono">1</td><td>이상</td></tr>'
+                    '<tr><td class="mono">−1</td><td>판정 불가 (Step 1 또는 2 기록 없음)</td></tr></tbody></table></div>'
+                    '</div>',
+                    src="UVA+MVA 앙상블 · Furnari et al., Sensors 2021 · STMicroelectronics 공개 데이터")
+
 # ---------------------------------------------------------------- ML ② 성능 (604건 점)
 P["app-60"] = page("ML · 공정 이상 탐지 (ST-AWFD)", "이상 367건은 하나도 놓치지 않았고, 오경보는 12건이었습니다",
                    '<div class="dots-wrap">'
@@ -163,11 +191,12 @@ P["app-60"] = page("ML · 공정 이상 탐지 (ST-AWFD)", "이상 367건은 하
                    '<div class="dot-legend"><span><i class="tp"></i>이상을 이상으로 · 367</span><span><i class="fn"></i>놓친 이상 · 0</span><span><i class="fp"></i>정상인데 경보 · 12</span><span><i class="tn"></i>정상을 정상으로 · 225</span></div></div>'
                    '<div style="display:grid;gap:calc(var(--u)*14);align-content:center">'
                    '<div class="stat"><p class="v num hl">100<small>%</small></p><p class="l">이상 탐지율 · 모든 시드에서 100%</p></div>'
-                   '<div class="stat"><p class="v num">5.1<small>%</small></p><p class="l">오경보율 12 / 237 (seed 0)</p></div>'
+                   '<div class="stat"><p class="v num">5.1<small>%</small></p><p class="l">오경보율 12 / 237 (seed 0)</p><p class="mono" style="margin:calc(var(--u)*4) 0 0;font-size:calc(var(--u)*17);color:var(--ink-3)">95% 구간 2.9 ~ 8.6%</p></div>'
                    '<div class="panel" style="padding:calc(var(--u)*16) calc(var(--u)*18)"><span class="n">시드 0~7 반복 시 오경보율</span>'
                    '<div class="range"><span class="rg-bar" style="--a:3.8;--b:15.2"></span><span class="rg-med" style="--m:12.7"></span></div>'
-                   '<p class="mono" style="margin:calc(var(--u)*6) 0 0;font-size:calc(var(--u)*17);color:var(--ink-2)">3.8% ─ 중앙값 12.7% ─ 15.2%</p></div>'
-                   '<p class="mono" style="margin:0;font-size:calc(var(--u)*17);color:var(--ink-3)">F1 0.984 · AUROC 0.993 · 정밀도 0.968</p></div>'
+                   '<p class="mono" style="margin:calc(var(--u)*6) 0 0;font-size:calc(var(--u)*17);color:var(--ink-2)">3.8% ─ 중앙값 12.7% ─ 15.2%</p>'
+                   '<p class="mono" style="margin:calc(var(--u)*4) 0 0;font-size:calc(var(--u)*16);color:var(--ink-3)">임계값 81.7 ~ 151.9 · AUROC 0.993 ~ 0.994</p></div>'
+                   '<p class="mono" style="margin:0;font-size:calc(var(--u)*17);color:var(--ink-3)">F1 0.984 · 정확도 0.980<br>AUROC 0.993 · 정밀도 0.968</p></div>'
                    '</div>',
                    sowhat="놓치는 이상은 없게 맞췄고, 대신 생기는 몇 건의 오경보는 담당자가 확인합니다.")
 

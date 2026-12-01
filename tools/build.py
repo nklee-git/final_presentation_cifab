@@ -90,6 +90,7 @@ SCENES = [
     ("app-55", "appendix", "팀원별 타임라인", [55]),
     ("app-57", "appendix", "근거 · 멈춤 줄이기", [57]),
     ("app-58", "appendix", "ST-AWFD 판정 과정", [58, 59]),
+    ("app-58b", "appendix", "ST-AWFD 입출력·구조", []),
     ("app-60", "appendix", "ST-AWFD 성능", [60]),
     ("app-61", "appendix", "WM-811K 판단 과정", [61, 62]),
     ("app-63", "appendix", "웨이퍼맵 합성", [63]),
