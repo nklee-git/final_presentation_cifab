@@ -69,6 +69,19 @@ python tools/build.py          # index.html 생성
 - `{{LOGO:samsung:Samsung}}` — 회사 로고 (`assets/logos/`)
 - 파일 맨 위 `<!-- steps: 3 -->` — 발표 중 → 키로 넘기는 단계 수
 
+### 1번 인트로의 대시보드 주소·QR 바꾸기
+1번 장면(`src/scenes/hook.html`)은 발표 전에 틀어 두는 인트로로, 대시보드 주소와 QR 코드(`assets/media/hook-qr.png`)를 보여 줍니다. 주소가 바뀌면 **둘을 함께** 바꿉니다.
+
+1. QR 이미지 새로 만들기 — 둘 중 하나
+   - 웹: 네이버 QR 등 QR 생성 사이트에서 새 주소로 PNG를 받아 `assets/media/hook-qr.png`에 덮어씁니다.
+   - 파이썬:
+     ```bash
+     pip install qrcode pillow
+     python -c "import qrcode; q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=12, border=2); q.add_data('https://새주소'); q.make(fit=True); q.make_image(fill_color='#04080C', back_color='white').save('assets/media/hook-qr.png')"
+     ```
+2. `src/scenes/hook.html`의 `hook-url` 줄에 적힌 주소 글자도 새 주소로 바꿉니다.
+3. 휴대폰으로 화면의 QR을 찍어 새 주소가 열리는지 확인합니다.
+
 
 ## FAB Agent AI / FAB-timize 시연
 
