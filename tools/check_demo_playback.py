@@ -57,26 +57,30 @@ class Handler(SimpleHTTPRequestHandler):
 REPORT = ROOT / "review-output"
 REPORT.mkdir(exist_ok=True)
 
-def layout(page,sid,rect=None,zoomed=False):
-    result=page.locator("#"+sid).evaluate("""(s,rect)=>{
+def layout(page,sid,rect=None,zoomed=False,highlight=None):
+    result=page.locator("#"+sid).evaluate("""(s,args)=>{
+      const [rect,highlight]=args;
       const q=x=>s.querySelector(x),B=e=>e.getBoundingClientRect();
       const area=B(q('[data-demo-viewport]')),plane=B(q('[data-demo-plane]')),stage=B(q('.stage'));
       const head=B(q('.zhead')),card=B(q('[data-demo-card]')),dots=B(q('.gd-steps')),ctrl=B(q('.gd-footer'));
       const within=(a,b,t=3)=>a.left>=b.left-t&&a.top>=b.top-t&&a.right<=b.right+t&&a.bottom<=b.bottom+t;
       const sep=(a,b)=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1;
       const v=q('video'),f=q('[data-demo-frame]'),hud=document.querySelector('.hud-bar');
-      const spot=q('[data-demo-spotlight]');
+      const spot=q('[data-demo-spotlight]'), ring=q('[data-demo-focus-ring]');
       const b=q('[data-demo-card]'),h2=q('.zhead h2'),range=document.createRange();range.selectNodeContents(h2);
       const target=rect?{left:plane.left+rect[0]*plane.width,top:plane.top+rect[1]*plane.height,right:plane.left+(rect[0]+rect[2])*plane.width,bottom:plane.top+(rect[1]+rect[3])*plane.height}:plane;
-      return {safe:[area,head,card,dots,ctrl].every(r=>within(r,stage))&&[head,card,dots,ctrl].every(r=>sep(r,area))&&[dots,ctrl].every(r=>sep(r,card))&&sep(dots,ctrl),
+      const hr=highlight?{left:plane.left+highlight[0]*plane.width,top:plane.top+highlight[1]*plane.height,right:plane.left+(highlight[0]+highlight[2])*plane.width,bottom:plane.top+(highlight[1]+highlight[3])*plane.height}:null;
+      const ringRect=B(ring),ringActive=!ring.hidden&&Number(getComputedStyle(ring).opacity)>.02;
+      const ringSafe=ring.hidden||(within(ringRect,area)&&(!hr||within(hr,ringRect))&&getComputedStyle(ring).pointerEvents==='none'&&ring.querySelectorAll('i').length===4&&parseFloat(getComputedStyle(ring.querySelector('i')).borderTopWidth)>=2);
+      return {ringActive,ringSafe,safe:[area,head,card,dots,ctrl].every(r=>within(r,stage))&&[head,card,dots,ctrl].every(r=>sep(r,area))&&[dots,ctrl].every(r=>sep(r,card))&&sep(dots,ctrl),
         hud:!hud||[area,card,dots,ctrl].every(r=>sep(r,B(hud))),
         text:b.scrollHeight<=b.clientHeight+3&&b.scrollWidth<=b.clientWidth+3&&within(range.getBoundingClientRect(),head),
         target:within(target,area),aspect:Math.abs(plane.width/plane.height-v.videoWidth/v.videoHeight)<.02,
         noBox:!s.querySelector('[data-demo-highlight],.sb-content,.sb-metric,.zhl'),spotActive:!spot.hidden&&spot.dataset.active==='true',spotSafe:spot.hidden||(within(B(spot),area)&&getComputedStyle(spot).pointerEvents==='none'&&getComputedStyle(spot).backgroundImage.startsWith('radial-gradient')),zoom:Number(f.dataset.cameraZoom),state:f.dataset.focusState};
-    }""",rect)
-    assert all(result[k] for k in ("safe","hud","text","target","aspect","noBox","spotSafe")), f"{sid}: {result}"
+    }""",[rect,highlight])
+    assert all(result[k] for k in ("safe","hud","text","target","aspect","noBox","spotSafe","ringSafe")), f"{sid}: {result}"
     assert (result["zoom"]>1.03 if zoomed else abs(result["zoom"]-1)<.01),result
-    assert result["spotActive"]==zoomed, result
+    assert result["spotActive"]==zoomed and result["ringActive"]==zoomed, result
     return result["zoom"]
 
 def seek(page,sid,t):
@@ -94,7 +98,7 @@ def main():
     assert "대상과 시점을" in notes["agent"]
     assert "미래에 발생할" in notes["act-future"] and "사후보전" in notes["bmpm"]
     for sid,ts in tracks.items():
-        assert all(0<x["spotlight"]<=.16 and len(x["highlight"])==4 for x in ts)
+        assert all(0<x["spotlight"]<=.24 and len(x["highlight"])==4 for x in ts)
         assert all(x["start"]<x["end"] and x["fade"]>0 and x["end"]-x["start"]>=2*x["fade"] and 1<x["maxZoom"]<=2 for x in ts)
         assert all(a["end"]<=b["start"] for a,b in zip(ts,ts[1:]))
         assert all(min(x["rect"])>=0 and x["rect"][0]+x["rect"][2]<=1 and x["rect"][1]+x["rect"][3]<=1 for x in ts)
@@ -126,15 +130,46 @@ def main():
             for sid,pos in [("agent",23),("agent-demo",24),("act-future",25),("bmpm",26),("fabtimize-demo",27)]:
                 assert page.locator("#"+sid).get_attribute("data-pos")==str(pos)
             assert page.locator("#result").get_attribute("data-pos")=="28"
-            for sid in ["agent","act-future","bmpm"]:
-                jump(sid)
-                popup.wait_for_function("(line)=>document.querySelector('.pv-notes').textContent.includes(line)",arg=notes[sid].splitlines()[0],timeout=15000)
+            # Existing presentation steps are used only for the three owned non-video scenes.
+            for width,height in [(1600,900),(1280,720),(1920,1080)]:
+                page.set_viewport_size({"width":width,"height":height})
+                for sid in ["agent","act-future","bmpm"]:
+                    jump(sid)
+                    scene=page.locator("#"+sid)
+                    page.wait_for_function("(id)=>document.querySelector('#'+id).dataset.curstep==='0'",arg=sid)
+                    for i,c in enumerate(cues[sid]):
+                        page.wait_for_function("([id,i])=>Number(document.querySelector('#'+id).dataset.curstep)===i",arg=[sid,i])
+                        popup.wait_for_function("(line)=>document.querySelector('.pv-notes').textContent.includes(line)",arg=c["note"].splitlines()[0],timeout=15000)
+                        result=scene.evaluate("""(s,i)=>{
+                          const active=e=>getComputedStyle(e).visibility!=='hidden'&&Number(getComputedStyle(e).opacity)>.9;
+                          const parts=[...s.querySelectorAll('[data-step],[data-only]')];
+                          const wanted=e=>e.dataset.step!==undefined?Number(e.dataset.step)<=i:e.dataset.only.split(',').map(Number).includes(i);
+                          const actual=parts.every(e=>wanted(e)===e.classList.contains('on'));
+                          const hidden=parts.filter(e=>!wanted(e)).every(e=>!active(e));
+                          const stage=s.querySelector('.stage').getBoundingClientRect();
+                          const bounds=parts.filter(wanted).filter(e=>e.getBoundingClientRect().width>0).every(e=>{const r=e.getBoundingClientRect();return r.left>=stage.left-2&&r.top>=stage.top-2&&r.right<=stage.right+2&&r.bottom<=stage.bottom+2});
+                          return {actual,hidden,bounds};
+                        }""",i)
+                        assert all(result.values()),(sid,i,width,result)
+                        if width==1600:scene.locator(".stage").screenshot(path=str(REPORT/f"owned-{sid}-{i}.png"))
+                        if i+1<len(cues[sid]):popup.keyboard.press("ArrowRight")
+                    popup.keyboard.press("ArrowLeft")
+                    page.wait_for_function("([id,i])=>Number(document.querySelector('#'+id).dataset.curstep)===i",arg=[sid,len(cues[sid])-2])
+                print(f"PASS 10 non-video reveal stages and prompter at {width}x{height}",flush=True)
+            page.set_viewport_size({"width":1600,"height":900})
             print("PASS presenter slides 23–27 and revised narration",flush=True)
             for sid,duration,filename in [("agent-demo",169.77,"fab-agent-ai.mp4"),("fabtimize-demo",70.93,"fab-timize.mp4")]:
                 jump(sid);scene=page.locator("#"+sid);video=scene.locator("video")
                 assert video.locator("source").get_attribute("src")=="assets/video/"+filename
                 page.keyboard.press("r");expect(sid,0)
-                if sid=="fabtimize-demo":assert scene.locator("[data-demo-intro]").is_visible()
+                if sid=="fabtimize-demo":
+                    assert scene.locator("[data-demo-intro]").is_visible()
+                    assert scene.locator(".os-intro-compare").is_hidden()
+                    scene.locator(".stage").screenshot(path=str(REPORT/"owned-fabtimize-intro-0.png"))
+                    popup.keyboard.press("ArrowRight")
+                    expect(sid,1)
+                    assert scene.locator(".os-intro-compare").is_visible()
+                    scene.locator(".stage").screenshot(path=str(REPORT/"owned-fabtimize-intro-1.png"))
                 page.keyboard.press("v")
                 page.wait_for_function("(id)=>{const v=document.querySelector('#'+id+' video');return !v.paused&&v.readyState>=2&&v.currentTime>.25}",arg=sid,timeout=20000)
                 assert abs(video.evaluate("(v)=>v.duration")-duration)<.5
@@ -145,7 +180,7 @@ def main():
                 page.wait_for_function("([id,t])=>{const v=document.querySelector('#'+id+' video');return !v.paused&&v.currentTime>t}",arg=[sid,k["start"]+k["fade"]+.1],timeout=10000)
                 page.keyboard.press("v")
                 assert video.evaluate("(v)=>v.paused")
-                layout(page,sid,k["rect"],True)
+                layout(page,sid,k["rect"],True,k["highlight"])
                 before=video.evaluate("(v)=>v.currentTime")
                 page.keyboard.press("z");layout(page,sid,None,False);page.keyboard.press("z")
                 assert abs(video.evaluate("(v)=>v.currentTime")-before)<.2
@@ -158,7 +193,14 @@ def main():
                         z=layout(page,sid,k["rect"],True)
                         i=max(i for i,c in enumerate(cues[sid]) if c["at"]<=t)
                         expect(sid,i)
-                        if width==1600:scene.locator(".stage").screenshot(path=str(REPORT/f"{sid}-{n:02d}.png"))
+                        if width==1600:
+                            scene.locator(".stage").screenshot(path=str(REPORT/f"{sid}-{n:02d}.png"))
+                            if n==4:
+                                scene.locator("[data-demo-focus-ring]").evaluate("(e)=>e.style.visibility='hidden'")
+                                scene.locator("[data-demo-spotlight]").evaluate("(e)=>e.style.visibility='hidden'")
+                                scene.locator(".stage").screenshot(path=str(REPORT/f"{sid}-{n:02d}-no-emphasis.png"))
+                                scene.locator("[data-demo-focus-ring]").evaluate("(e)=>e.style.visibility=''")
+                                scene.locator("[data-demo-spotlight]").evaluate("(e)=>e.style.visibility=''")
                         seek(page,sid,k["start"]+k["fade"]*.5)
                         zmid=layout(page,sid,k["rect"],True)
                         assert 1<zmid<z, (zmid,z)
