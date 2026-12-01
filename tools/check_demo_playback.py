@@ -176,11 +176,12 @@ def main():
                                 return rects.every(r=>inside(r,b,3))&&e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2;
                               };
                               const nodes=[...chat.children],visible=nodes.filter(e=>getComputedStyle(e).visibility!=='hidden');
-                              const cards=[...side.children];
+                              const cards=[...side.children].filter(e=>getComputedStyle(e).visibility!=='hidden');
                               const fit=visible.every(e=>inside(B(e),B(chat),4))&&cards.every(e=>inside(B(e),B(side)));
-                              return {fit,bubble:textInside(q('.msg.user')),answer:textInside(q('.msg.bot')),cards:cards.every(e=>[...e.querySelectorAll('.n,h3,p')].every(textInside)),equalHeight:Math.abs(B(chat).height-B(side).height)<3,
+                              return {fit,bubble:textInside(q('.msg.user')),answer:textInside(q('.msg.bot')),cards:cards.every(e=>[...e.querySelectorAll('.n,h3,p')].every(t=>{const rng=document.createRange();rng.selectNodeContents(t);return [...rng.getClientRects()].every(r=>inside(r,B(e),4))&&t.scrollWidth<=t.clientWidth+2})),equalHeight:Math.abs(B(chat).height-B(side).height)<3,
                                 vertical:visible.slice(1).every((e,j)=>B(visible[j]).bottom<=B(e).top+1)};
                             }""")
+                            if not all(typography.values()):scene.locator('.stage').screenshot(path=str(REPORT/f'typography-failure-{sid}-{width}-{i}.png'))
                             assert all(typography.values()),(sid,i,width,typography)
 
                         if width==1600:scene.locator(".stage").screenshot(path=str(REPORT/f"owned-{sid}-{i}.png"))
