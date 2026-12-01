@@ -239,3 +239,23 @@
 .scene:has(.app-ph-back) .pad > * { max-width: calc(var(--u) * 760); }
 .scene:has(.app-ph) .pad > * { max-width: calc(var(--u) * 880); }
 .scene:has(.app-ph) .ap-title { font-size: calc(var(--u) * 44); }
+
+.appendix-qr {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--u) * 48);
+  right: calc(var(--u) * 52);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 10);
+  color: var(--ink);
+  font-size: max(11px, calc(var(--u) * 21));
+  text-decoration: none;
+}
+.appendix-qr img {
+  display: block;
+  width: calc(var(--u) * 236);
+  height: auto;
+}
+.appendix-qr:hover span,
+.appendix-qr:focus-visible span { text-decoration: underline; }

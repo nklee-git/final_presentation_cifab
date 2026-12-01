@@ -1,24 +1,29 @@
-<div class="pad">
+<!--
+steps: 3
+every: 4500
+-->
+<div class="pad os-bmpm">
   <p class="k rv">04 · 시뮬레이션 · 질문</p>
   <h2 class="h-l rv" style="--i:1;margin-top:calc(var(--u)*20)">고장 나고 고칠까, <span class="hl">고장 나기 전에</span> 고칠까?<br>정답은 돌려 봐야 압니다.</h2>
   <div style="margin-top:auto;display:grid;gap:calc(var(--u)*26)">
-    <div class="rv" style="--i:2">
-      <p class="lane-l"><span class="ab-tag a">A</span><b>고장 후 정비 (BM)</b><span>지금 그대로 · 언제 멈출지 모릅니다</span></p>
-      <div class="lane" role="img" aria-label="A안: 작업 중 예고 없이 고장이 세 번 발생">
+    <div class="os-bm">
+      <p class="lane-l"><span class="ab-tag a">A</span><b>사후보전 (BM)</b><span>고장 후 복구 · 예측하기 어려운 정지</span></p>
+      <div class="lane" data-step="1" role="img" aria-label="A안: 작업 중 예고 없이 고장이 세 번 발생">
         <span class="run"></span>
         <span class="lev bad" style="left:14%;--i:0"><i aria-hidden="true">🚨</i>고장</span><span class="lev bad" style="left:47%;--i:1"><i aria-hidden="true">🚨</i>고장</span><span class="lev bad" style="left:79%;--i:2"><i aria-hidden="true">🚨</i>고장</span>
       </div>
-      <p class="p-s" style="margin-top:calc(var(--u)*10)">작업 중 멈추면 안의 웨이퍼는 <b style="color:var(--signal)">불량·폐기</b> 위험, 뒤에 기다리던 LOT은 <b style="color:var(--signal)">Q-time 초과</b></p>
+      <p class="p-s" data-step="1" style="margin-top:calc(var(--u)*10)">작업 중 멈추면 안의 웨이퍼는 <b style="color:var(--signal)">불량·폐기</b> 위험, 뒤에 기다리던 LOT은 <b style="color:var(--signal)">Q-time 초과</b></p>
     </div>
-    <div class="rv" style="--i:3">
-      <p class="lane-l"><span class="ab-tag b">B</span><b>예방정비 (PM)</b><span>Si:FAB 적용 · 멈추는 시점을 고릅니다</span></p>
-      <div class="lane" role="img" aria-label="B안: 진행 중인 LOT이 없을 때 계획 정비 네 번">
+    <div class="os-pm">
+      <p class="lane-l"><span class="ab-tag b">B</span><b>예방보전 (PM)</b><span>고장 전 관리 · 정비 시점을 계획합니다</span></p>
+      <div class="lane" data-step="2" role="img" aria-label="B안: 진행 중인 LOT이 없을 때 계획 정비 네 번">
         <span class="run"></span>
         <span class="lev plan" style="left:9%;--i:3"><i aria-hidden="true">🔧</i>정비</span><span class="lev plan" style="left:33%;--i:4"><i aria-hidden="true">🔧</i>정비</span><span class="lev plan" style="left:58%;--i:5"><i aria-hidden="true">🔧</i>정비</span><span class="lev plan" style="left:83%;--i:6"><i aria-hidden="true">🔧</i>정비</span>
       </div>
-      <p class="p-s" style="margin-top:calc(var(--u)*10)">진행 중인 LOT이 없을 때 정비 · 대신 <b style="color:var(--ink)">계획 정지 시간은 늘어납니다</b></p>
+      <p class="p-s" data-step="2" style="margin-top:calc(var(--u)*10)">진행 중인 LOT이 없을 때 정비 · 대신 <b style="color:var(--ink)">계획 정지 시간은 늘어납니다</b></p>
     </div>
   </div>
-  <p class="sowhat rv" style="--i:4;margin-top:calc(var(--u)*26)"><span class="mono">SO WHAT</span>정지는 늘고 사고는 줄어듭니다. 이득일까요? 같은 가상 공장에서 A와 B를 똑같이 돌려 봤습니다.</p>
+  <p class="sowhat" data-step="3" style="margin-top:calc(var(--u)*26)"><span class="mono">SO WHAT</span>예방보전이 손실을 줄일 수 있을까요? 같은 가상 공장에서 A와 B를 비교합니다.</p>
 </div>
 <p class="src">A = 변경 없음, B = 일부 비정기 고장을 계획정비로 교체 · 실제 설비의 고장 시각 예측은 범위 밖 · 개념도</p>
+<div class="zsteps os-steps" aria-label="발표 설명 단계"><button type="button" data-goto="0" aria-label="1단계">1</button><button type="button" data-goto="1" aria-label="2단계">2</button><button type="button" data-goto="2" aria-label="3단계">3</button><button type="button" data-goto="3" aria-label="4단계">4</button></div>

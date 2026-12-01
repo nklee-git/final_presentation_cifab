@@ -1,4 +1,4 @@
-/* Real continuous MP4 playback with source-time camera tracks. No overlay rectangles.
+/* Continuous MP4 playback: calibrated time-based camera motion and outside-target corner emphasis.
  * All motion is a pure function of currentTime, so pause/seek/replay stay consistent.
  */
 (() => {
@@ -36,6 +36,22 @@
     d.frame.dataset.cameraZoom=zoom.toFixed(4);
     d.frame.dataset.focusState=blend>.02?'focus':'full';
     d.frame.dataset.focusIndex=k?String(d.track.indexOf(k)):'';
+    // The frame and ring use the same transform. No text is placed over the footage.
+    const spot=d.spot,ring=d.ring;
+    if(k&&k.spotlight&&blend>.02){
+      const [x,y,rw,rh]=k.highlight||k.rect;
+      const left=tx+x*w*scale,top=ty+y*h*scale,right=left+rw*w*scale,bottom=top+rh*h*scale;
+      // Expand outside the target. Bounds are clipped only in the surrounding padding.
+      const gap=Math.max(3,Math.min(cw,ch)*.009),l=Math.max(2,left-gap),tt=Math.max(2,top-gap),r=Math.min(cw-2,right+gap),bb=Math.min(ch-2,bottom+gap);
+      const cx=(left+right)/2,cy=(top+bottom)/2;
+      const rx=Math.max(16,(right-left)*.77),ry=Math.max(16,(bottom-top)*.77);
+      spot.style.background='radial-gradient(ellipse '+rx+'px '+ry+'px at '+cx+'px '+cy+'px, transparent 0%, transparent 93%, rgba(4,8,12,'+(k.spotlight*blend).toFixed(4)+') 145%)';
+      spot.hidden=false;spot.dataset.active='true';
+      if(ring){Object.assign(ring.style,{left:l+'px',top:tt+'px',width:(r-l)+'px',height:(bb-tt)+'px',opacity:String(blend)});ring.style.setProperty('--corner',Math.max(8,Math.min(25,(r-l)*.22,(bb-tt)*.38))+'px');ring.dataset.accent=k.accent||'cyan';ring.hidden=false;}
+    }else{
+      if(spot){spot.hidden=true;spot.dataset.active='false';spot.style.background='none';}
+      if(ring)ring.hidden=true;
+    }
     d.card.classList.toggle('is-focus',blend>.02);
   }
   function stopTick(d){if(d.raf){cancelAnimationFrame(d.raf);d.raf=0;}}
@@ -55,7 +71,7 @@
   function render(d,force=false){
     const v=d.video,c=d.cues[d.idx];
     d.frame.classList.toggle('is-intro',d.introActive);
-    if(d.intro)d.intro.hidden=!d.introActive;
+    if(d.intro){d.intro.hidden=!d.introActive;d.intro.dataset.introStage=String(d.idx);}
     d.start.hidden=d.introActive||d.started||!v.paused||v.ended;
     d.count.textContent=c.label||'DEMO';d.title.textContent=c.title;d.caption.textContent=c.short;
     d.card.classList.toggle('is-signal',c.tone==='sig');
@@ -86,7 +102,7 @@
   }
   function command(s,cmd){
     const d=states.get(s);if(!d)return false;
-    if(cmd==='next'){if(d.introActive){play(d);return true;}if(d.video.ended)return false;return go(d,d.idx+1,!d.video.paused);}
+    if(cmd==='next'){if(d.introActive){if(d.cues[d.idx+1]?.intro)return go(d,d.idx+1);play(d);return true;}if(d.video.ended)return false;return go(d,d.idx+1,!d.video.paused);}
     if(cmd==='prev')return go(d,d.idx-1,!d.video.paused);
     if(cmd==='last')return go(d,d.cues.length-1);
     if(cmd==='first'||cmd==='restart'){d.started=false;return go(d,0);}
@@ -96,9 +112,13 @@
   }
   function init(s,notify){
     const f=q(s,'[data-demo-id]'),cues=cuesById[s.id],track=tracks[s.id];
-    if(!f||!cues||!track)return;
+    if(!f||!cues||!track){
+      // Reuse the team's native step engine for only the three owned non-video scenes.
+      if(['agent','act-future','bmpm'].includes(s.id)&&cues&&s.dataset.steps)new MutationObserver(()=>notify(s)).observe(s,{attributes:true,attributeFilter:['data-curstep']});
+      return;
+    }
     const d={s,frame:f,cues,track,idx:0,zoom:true,introActive:!!cues[0].intro,started:false,pending:0,raf:0,duration:s.id==='agent-demo'?169.77:70.93,lastTick:-1,notify,
-      video:q(f,'video'),viewport:q(f,'[data-demo-viewport]'),plane:q(f,'[data-demo-plane]'),intro:q(f,'[data-demo-intro]'),start:q(f,'[data-demo-start]'),card:q(f,'[data-demo-card]'),count:q(f,'[data-demo-count]'),title:q(f,'[data-demo-title]'),caption:q(f,'[data-demo-caption]'),list:q(f,'[data-demo-chapters]'),toggle:q(f,'[data-demo-toggle]'),time:q(f,'[data-demo-time]'),seek:q(f,'[data-demo-seek]'),zoomButton:q(f,'[data-demo-action="zoom"]'),status:q(f,'[data-demo-status]')};
+      video:q(f,'video'),viewport:q(f,'[data-demo-viewport]'),plane:q(f,'[data-demo-plane]'),intro:q(f,'[data-demo-intro]'),start:q(f,'[data-demo-start]'),spot:q(f,'[data-demo-spotlight]'),ring:q(f,'[data-demo-focus-ring]'),card:q(f,'[data-demo-card]'),count:q(f,'[data-demo-count]'),title:q(f,'[data-demo-title]'),caption:q(f,'[data-demo-caption]'),list:q(f,'[data-demo-chapters]'),toggle:q(f,'[data-demo-toggle]'),time:q(f,'[data-demo-time]'),seek:q(f,'[data-demo-seek]'),zoomButton:q(f,'[data-demo-action="zoom"]'),status:q(f,'[data-demo-status]')};
     states.set(s,d);
     cues.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.dataset.demoChapter=i;b.setAttribute('aria-label',(c.intro?'소개':fmt(c.at))+' '+c.title);b.title=c.title;b.textContent=i===0?'·':String(i);d.list.append(b);});
     f.addEventListener('click',e=>{const b=e.target.closest('[data-demo-action],[data-demo-chapter]');if(!b)return;if(b.dataset.demoChapter!==undefined)go(d,+b.dataset.demoChapter,!d.video.paused);else command(s,b.dataset.demoAction);b.blur();});
@@ -114,6 +134,6 @@
     new ResizeObserver(()=>camera(d)).observe(d.viewport);
     render(d,true);
   }
-  function state(s){const d=states.get(s);if(!d)return null;const c=d.cues[d.idx];return {index:d.idx,count:d.cues.length,title:c.title,note:c.note,time:d.introActive?'INTRO':fmt(d.video.currentTime),duration:fmt(d.duration),playing:!d.video.paused,zoom:d.zoom,intro:d.introActive,next:d.cues[d.idx+1]?.title||''};}
+  function state(s){const d=states.get(s);if(!d){const cs=['agent','act-future','bmpm'].includes(s.id)?cuesById[s.id]:null;if(!cs)return null;const i=clamp(s._step||0,0,cs.length-1),c=cs[i];return {index:i,count:cs.length,title:c.title,note:c.note,time:'STEP '+(i+1),duration:String(cs.length),playing:false,next:cs[i+1]?.title||''};}const c=d.cues[d.idx];return {index:d.idx,count:d.cues.length,title:c.title,note:c.note,time:d.introActive?'INTRO':fmt(d.video.currentTime),duration:fmt(d.duration),playing:!d.video.paused,zoom:d.zoom,intro:d.introActive,next:d.cues[d.idx+1]?.title||''};}
   window.SiFabDemo={init,command,state,enter:s=>{const d=states.get(s);if(d){if(s._demoLast){s._demoLast=false;go(d,d.cues.length-1);}else render(d,true);}},leave:s=>{const d=states.get(s);if(d){d.video.pause();stopTick(d);}}};
 })();

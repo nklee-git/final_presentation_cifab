@@ -86,3 +86,70 @@ body.present:not(.hud-on) .video-demo .gd-footer:not(:focus-within){opacity:1;po
 .video-demo .gd-start{position:absolute;inset:0;display:grid;place-content:center;gap:calc(var(--u)*12);text-align:center;background:rgba(4,8,12,.13);pointer-events:none}
 .video-demo .gd-start span{margin:auto;padding:calc(var(--u)*10) calc(var(--u)*20);border-radius:99px;background:rgba(4,8,12,.86);border:1px solid var(--cyan);font-size:calc(var(--u)*25);font-weight:700;color:var(--ink)}
 .video-demo [hidden]{display:none!important}
+
+/* Presenter-owned 24/27 only: feathered emphasis, no covering geometry or hard edges. */
+.video-demo .gd-spotlight {position:absolute;inset:0;z-index:1;pointer-events:none;isolation:isolate}
+.video-demo .gd-start {z-index:2}
+.video-demo .gd-caption {transition:border-color .25s ease,background-color .25s ease}
+.video-demo .gd-caption.is-focus {background:rgb(9 24 32 / .97)}
+.video-demo .gd-caption.is-focus .zn {color:var(--cyan)}
+.video-demo .gd-caption.is-focus.is-signal .zn {color:var(--signal)}
+
+/* Scoped to the five presenter-owned scenes. Native step navigation drives the reveal. */
+#agent .os-title,.pv-cur .os-title,.pv-next .os-title{position:relative;height:calc(var(--u)*166);margin-top:calc(var(--u)*14)}
+.os-title>h2{position:absolute;inset:0;margin:0;font-size:calc(var(--u)*60)}
+.os-agent-body{position:relative;flex:1;min-height:0;margin-top:calc(var(--u)*18);margin-bottom:calc(var(--u)*42)}
+.os-manual,.os-ai-grid{position:absolute;inset:0}
+.os-manual{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*36)}
+.os-manual-k{font-size:calc(var(--u)*20);color:var(--cyan);letter-spacing:.16em}
+.os-manual-flow{display:flex;align-items:center;gap:calc(var(--u)*14)}
+.os-node{flex:1;min-width:0;padding:calc(var(--u)*36) calc(var(--u)*18);display:grid;gap:calc(var(--u)*14)}
+.os-node span{color:var(--cyan);font-size:calc(var(--u)*21)}
+.os-node b{font-size:calc(var(--u)*38);white-space:nowrap}
+.os-arrow{color:var(--cyan);font-size:calc(var(--u)*32)}
+.os-manual>p{margin:0;color:var(--ink-2);font-size:calc(var(--u)*32);line-height:1.5}
+.os-manual>p b{color:var(--ink)}
+.os-ai-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:calc(var(--u)*26)}
+.os-chat{display:flex;flex-direction:column;gap:calc(var(--u)*18);padding:calc(var(--u)*26);min-height:0}
+.os-chat-head{display:flex;align-items:center;gap:calc(var(--u)*12);font-size:calc(var(--u)*27)}
+.os-chat-head .chip{margin-left:auto}
+.os-ai-side{display:grid;grid-template-rows:repeat(3,1fr);gap:calc(var(--u)*14);min-height:0}
+.os-ai-side .card{padding:calc(var(--u)*19) calc(var(--u)*23);display:flex;flex-direction:column;justify-content:center}
+.os-ai-side .card h3{margin:calc(var(--u)*8) 0 0;font-size:calc(var(--u)*34)}
+.os-ai-side .card p{margin:calc(var(--u)*7) 0 0;font-size:calc(var(--u)*22)}
+.os-future-body{position:relative;height:calc(var(--u)*450);margin-top:calc(var(--u)*18)}
+.os-future-phase{position:absolute;inset:0}
+.os-future-phase .act-name{font-size:calc(var(--u)*94);max-width:calc(var(--u)*1220)}
+.os-time-label{font:600 calc(var(--u)*23)/1.2 var(--mono);color:var(--cyan);letter-spacing:.12em}
+.os-steps{right:calc(var(--u)*80);bottom:calc(var(--u)*54);z-index:5}
+.os-steps button{width:calc(var(--u)*39);height:calc(var(--u)*39);min-width:0;min-height:0;font-size:calc(var(--u)*16)}
+.os-agent [data-step]:not(.on),.os-bmpm [data-step]:not(.on){opacity:0;visibility:hidden;transform:translateY(calc(var(--u)*12));pointer-events:none}
+.os-agent [data-only]:not(.on),.os-future [data-only]:not(.on){visibility:hidden}
+.os-agent [data-step].on,.os-bmpm [data-step].on{visibility:visible;transform:none;filter:none;transition:opacity .48s var(--ease),transform .48s var(--ease),visibility 0s}
+.os-agent [data-only].on,.os-future [data-only].on{visibility:visible}
+.os-manual.on .os-node{animation:os-node-in .6s var(--ease) both;animation-delay:calc(var(--os-i)*95ms)}
+@keyframes os-node-in{from{opacity:0;transform:translateY(calc(var(--u)*14))}to{opacity:1;transform:none}}
+.os-bmpm .lane[data-step].on .ev{animation:os-event .42s var(--ease) both;animation-delay:calc(var(--i)*120ms)}
+@keyframes os-event{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.os-bmpm .sowhat{max-width:calc(var(--u)*1190)}
+.os-policy-intro .gd-intro-policies .card{animation:os-node-in .48s var(--ease) both}
+.os-policy-intro .card:nth-child(2){animation-delay:.12s}
+.os-policy-intro .card:nth-child(3){animation-delay:.24s}
+.os-policy-intro .card:nth-child(4){animation-delay:.36s}
+.os-policy-intro .os-intro-compare{padding:calc(var(--u)*16) calc(var(--u)*22);border:1px solid var(--line);border-radius:calc(var(--u)*8);background:rgba(60,219,233,.06);transition:opacity .45s,transform .45s}
+.os-policy-intro[data-intro-stage="0"] .os-intro-compare{opacity:0;visibility:hidden;transform:translateY(calc(var(--u)*14))}
+.os-intro-compare .mono{display:block;font-size:calc(var(--u)*17);color:var(--cyan)}
+.os-intro-compare b{display:block;margin-top:calc(var(--u)*7);font-size:calc(var(--u)*29)}
+.os-intro-compare p{margin:calc(var(--u)*6) 0 0;font-size:calc(var(--u)*20);color:var(--ink-2)}
+/* High contrast brackets sit outside the focused content. The interior is transparent. */
+.video-demo .gd-focus-ring{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;color:#008a94;--corner:22px}
+.video-demo .gd-focus-ring[data-accent="signal"]{color:#e07824}
+.video-demo .gd-focus-ring i{position:absolute;width:var(--corner);height:var(--corner);border:0 solid currentColor;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);box-sizing:border-box}
+.video-demo .gd-focus-ring i:nth-child(1){top:0;left:0;border-top-width:3px;border-left-width:3px;border-radius:5px 0 0 0}
+.video-demo .gd-focus-ring i:nth-child(2){top:0;right:0;border-top-width:3px;border-right-width:3px;border-radius:0 5px 0 0}
+.video-demo .gd-focus-ring i:nth-child(3){bottom:0;left:0;border-bottom-width:3px;border-left-width:3px;border-radius:0 0 0 5px}
+.video-demo .gd-focus-ring i:nth-child(4){bottom:0;right:0;border-bottom-width:3px;border-right-width:3px;border-radius:0 0 5px 0}
+.video-demo .gd-start{z-index:3}
+.video-demo .gd-caption.is-focus b{color:var(--cyan)}
+.video-demo .gd-caption.is-focus.is-signal b{color:var(--signal)}
+@media(prefers-reduced-motion:reduce){.os-manual.on .os-node,.os-bmpm .lane[data-step].on .ev,.os-policy-intro .card{animation:none!important}.os-agent [data-step],.os-bmpm [data-step],.os-future [data-only],.os-policy-intro .os-intro-compare{transition:none!important}}
