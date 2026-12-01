@@ -1,0 +1,519 @@
+{
+  "agent-demo-00-0.webp": {
+    "at": 0,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "bf260bccd753f80cbe34a974762ec96d69290e881e9d591346f5a9ef823e9941",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-00-full.webp": {
+    "at": 0,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "bf260bccd753f80cbe34a974762ec96d69290e881e9d591346f5a9ef823e9941",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-01-0.webp": {
+    "at": 10,
+    "crop": [
+      286,
+      0,
+      976,
+      702
+    ],
+    "sha256": "77e0bb15b354abb9794ce8511e485d41b52991f96400f0c4d05605d41840f4ad",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-01-1.webp": {
+    "at": 10,
+    "crop": [
+      1270,
+      12,
+      632,
+      796
+    ],
+    "sha256": "64af359ca52dc14fcd8ebfd18348c0951d119e2cface223cc73e3a574c052414",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-01-full.webp": {
+    "at": 10,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "88f95c98030c481eec4b646c6c35fe27dcb1ac6fd811744fbe3337b5c3aee93b",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-02-0.webp": {
+    "at": 25,
+    "crop": [
+      300,
+      6,
+      966,
+      364
+    ],
+    "sha256": "41bd1e3c1f1d5b517c5259de5cc09cbf96a5c8e5de6e89dbd49c365d52c7b6b9",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-02-1.webp": {
+    "at": 25,
+    "crop": [
+      1270,
+      14,
+      632,
+      416
+    ],
+    "sha256": "c0f1beedf07c2ccaac1ba46737facdcd4826adfb46e79af23ca09b0e7365521d",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-02-full.webp": {
+    "at": 25,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "ec79b73be0715c92a1b6e190ef052b1d1c84ab264fca5eaf7dcad6bcd0c0ec63",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-03-0.webp": {
+    "at": 40,
+    "crop": [
+      14,
+      10,
+      1872,
+      816
+    ],
+    "sha256": "8970fb028b38ad10e37b6fc1f7a1d80b6bd629b16186974c9cc5e4cae7a7f1b3",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-03-full.webp": {
+    "at": 40,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "80a29697af1a4092199f9269017d879a7ac434c1b6cfae2ef07fc6d8d0f78a8f",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-04-0.webp": {
+    "at": 53,
+    "crop": [
+      538,
+      646,
+      1008,
+      148
+    ],
+    "sha256": "8761b50207b5d148d8e7bc189d46f5c8f478f103e52709869019fd081a7251ca",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-04-full.webp": {
+    "at": 53,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "8128a7d1af263ac7b25646312acebe91b9c56c8cbc69619becf78c26d9bdd5b2",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-05-0.webp": {
+    "at": 62,
+    "crop": [
+      534,
+      334,
+      1320,
+      510
+    ],
+    "sha256": "0db0c5130d149a8dddea39e65b9853d1f1945a178c6c1c68bc9e7a69fa818629",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-05-full.webp": {
+    "at": 62,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "1f016af0960bd685dcea7e891bd2d65f6a0d7b4a03270dec752459e45600df0b",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-06-0.webp": {
+    "at": 77,
+    "crop": [
+      556,
+      372,
+      944,
+      312
+    ],
+    "sha256": "f28e1a9e14d037af759770ee8d15ceeb6e2b003cece59ddcd2d9f0c406aefb3a",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-06-1.webp": {
+    "at": 77,
+    "crop": [
+      1578,
+      232,
+      282,
+      442
+    ],
+    "sha256": "4dc00b8853c190dfbf7f8f776e20b0bcf4ec961deea413b3928fcd2b96ef3e1d",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-06-full.webp": {
+    "at": 77,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "0076f006f2224197b1f80f02107157889604673b822113a71cda7b3e7b2f75fc",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-07-0.webp": {
+    "at": 100,
+    "crop": [
+      572,
+      470,
+      938,
+      218
+    ],
+    "sha256": "4b04cc49891684b0d0e368e245d9a853356b81cc947169b852480f51f8df555b",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-07-full.webp": {
+    "at": 100,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "6bd23f0900480cd619b69276968ba589adfcb2fd29d68270857c18ec4af1e500",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-08-0.webp": {
+    "at": 121,
+    "crop": [
+      600,
+      364,
+      866,
+      318
+    ],
+    "sha256": "13ba2f14d1bfe9c9e5c3b17bb4a434328ce9bc8e506952dccbc7adc3dcca1949",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-08-full.webp": {
+    "at": 121,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "23f92bfa2edad456e444d75edf90427b7b0c19fdebb1fc7b43bc8067fa3c1d61",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-09-0.webp": {
+    "at": 137,
+    "crop": [
+      598,
+      682,
+      870,
+      108
+    ],
+    "sha256": "f31e84b2f4e5ee08e13fa86703aca11428d6d53f04ad124380c5ccc1bd8d7cf7",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-09-full.webp": {
+    "at": 137,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "d8f9c5e95d1b1d3ebd4b1aaf8e9ce4dc2d3e15ef1528b4fffea8692e9a3f4515",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-10-0.webp": {
+    "at": 150,
+    "crop": [
+      566,
+      328,
+      948,
+      514
+    ],
+    "sha256": "ae6418e6e837cdd7151fab16cf9a15227a2e7820f914a5a8151b69ab129a3654",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-10-full.webp": {
+    "at": 150,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "6ba3a8bcfadfe61d00fbefe6992e4064c4dde41f0076dc23ff9fb27fb82501fe",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-11-0.webp": {
+    "at": 155,
+    "crop": [
+      584,
+      338,
+      896,
+      254
+    ],
+    "sha256": "a9a56f53ff9350896de3ba578f5c464aed6d156f881cee37e947194f50a70803",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-11-1.webp": {
+    "at": 155,
+    "crop": [
+      1576,
+      628,
+      278,
+      214
+    ],
+    "sha256": "645b981e998ac5b43fea7256cd952b48f235c029b00a3d5456b5a2def8c85855",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-11-full.webp": {
+    "at": 155,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "394ba09bf2256ac9f6d6e84ebd4560da9b75b06cddb840d9306389549f236221",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-12-0.webp": {
+    "at": 155,
+    "crop": [
+      586,
+      598,
+      898,
+      132
+    ],
+    "sha256": "3f48c75e574c0e20b1e3dc1bee99ea837dad1b041c2df6e466bb9831161e8f75",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-12-1.webp": {
+    "at": 166,
+    "crop": [
+      570,
+      334,
+      950,
+      502
+    ],
+    "sha256": "31fc1d52720bd11f0e3ca7edc7cba00e45862ae402efbdcc563db8169db24ede",
+    "source": "fab-agent-ai.mp4"
+  },
+  "agent-demo-12-full.webp": {
+    "at": 166,
+    "crop": [
+      0,
+      0,
+      1912,
+      846
+    ],
+    "sha256": "0f480f6b68c672c0b359748f1d7e0590117c0c9e32c6cf47ff7cec615fb78e21",
+    "source": "fab-agent-ai.mp4"
+  },
+  "fabtimize-demo-01-0.webp": {
+    "at": 0,
+    "crop": [
+      10,
+      6,
+      1890,
+      836
+    ],
+    "sha256": "1a274dc59b542bd161b3d78fbbbd06ef9f173c0ae6ec3179b26cc755e38ca26b",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-01-full.webp": {
+    "at": 0,
+    "crop": [
+      0,
+      0,
+      1914,
+      850
+    ],
+    "sha256": "7903db1936f20bd040330bcaff83e486daec1ad13091b2d4cc5c1b32829b8238",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-02-0.webp": {
+    "at": 15,
+    "crop": [
+      322,
+      90,
+      1560,
+      372
+    ],
+    "sha256": "5f3f28a0af99b289dfd8dcd1954c4fb707bfaaa0f8eb803d57e5b3508f3cdb6b",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-02-full.webp": {
+    "at": 15,
+    "crop": [
+      0,
+      0,
+      1914,
+      850
+    ],
+    "sha256": "769bd8bed2d64e52b4e784b813fdb5d7ab9c97bce298bda2b7d057dcd2af39c1",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-03-0.webp": {
+    "at": 25,
+    "crop": [
+      324,
+      164,
+      1556,
+      678
+    ],
+    "sha256": "16fb7b65ac69f6da3f2fe112af02aa83cfe9c49e1ff64fe2007112a8fd9b925f",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-03-full.webp": {
+    "at": 25,
+    "crop": [
+      0,
+      0,
+      1914,
+      850
+    ],
+    "sha256": "e6c5b1ad8c177ac4652929ff6def0950870597208a7831b4ac45ad4b3c07306d",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-04-0.webp": {
+    "at": 40,
+    "crop": [
+      318,
+      182,
+      902,
+      376
+    ],
+    "sha256": "7877fb2a4ac3baadedcb765c610837684c97857207c6f0a2f7d8e10174d7ef89",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-04-1.webp": {
+    "at": 40,
+    "crop": [
+      1224,
+      182,
+      656,
+      288
+    ],
+    "sha256": "b5e78fe92b4f5c7eccf96b64c21eb2f9cdc2d8b0be870e58682d68b34f57a542",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-04-full.webp": {
+    "at": 40,
+    "crop": [
+      0,
+      0,
+      1914,
+      850
+    ],
+    "sha256": "047dc7acb70e6163e17851f99d30295bf27cb3b139471541da058126ab6707a8",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-05-0.webp": {
+    "at": 45,
+    "crop": [
+      324,
+      186,
+      896,
+      342
+    ],
+    "sha256": "6250af1a2d00a1ef645914435e66d631bcbd63d31531d7d09aa321406838469e",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-05-1.webp": {
+    "at": 45,
+    "crop": [
+      1224,
+      184,
+      658,
+      344
+    ],
+    "sha256": "e9987e8557e03cd96def27e0c2276e2c9b2bd3ff0bb13d49171783f0f71f4099",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-05-full.webp": {
+    "at": 45,
+    "crop": [
+      0,
+      0,
+      1914,
+      850
+    ],
+    "sha256": "7a21075f7a4fd672f158866760bcc69dcccd253eaba723ca48c9ab33b5fc9776",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-06-0.webp": {
+    "at": 50,
+    "crop": [
+      316,
+      184,
+      1570,
+      346
+    ],
+    "sha256": "6b6246146b1f0129c06c98279b32fa1d365ab21b08d32b2c91c2b3255c298c89",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-06-full.webp": {
+    "at": 50,
+    "crop": [
+      0,
+      0,
+      1914,
+      850
+    ],
+    "sha256": "338e79160ea85cc8a9a662cc1af2781bd61d81f1b77c52d9c719ae093490389b",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-07-0.webp": {
+    "at": 60,
+    "crop": [
+      320,
+      288,
+      900,
+      468
+    ],
+    "sha256": "bfb9b9cc905b7482006b6769834580f6301abbd9296e5384e3ef0c42abfca571",
+    "source": "fab-timize.mp4"
+  },
+  "fabtimize-demo-07-full.webp": {
+    "at": 60,
+    "crop": [
+      0,
+      0,
+      1914,
+      850
+    ],
+    "sha256": "b8f9690f177f3d230e3776cee6c17451aca63af56308f9cca703c282a06a977a",
+    "source": "fab-timize.mp4"
+  }
+}
