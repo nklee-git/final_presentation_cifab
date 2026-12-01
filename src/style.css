@@ -362,3 +362,26 @@ body.presenter > :not(.presenter-view):not(script) { display: none !important; }
 #kingman.hot .danger-zone { fill: rgb(255 107 94 / .16); }
 .kg-table { display: grid; grid-template-columns: auto auto auto auto auto auto; gap: calc(var(--u) * 8) calc(var(--u) * 14); margin-top: calc(var(--u) * 26); font-size: calc(var(--u) * 20.7); color: var(--ink-3); align-items: baseline; }
 .kg-table b { color: var(--ink); font-size: 1.2em; }
+
+/* 1번 장면: 발표 전 참여형 인트로 (사건 파일 → QR 말풍선) */
+.hook-intro { width: calc(var(--u) * 660); }
+.hook-h { margin: calc(var(--u) * 20) 0 0; font-size: calc(var(--u) * 84); font-weight: 800; line-height: 1.08; letter-spacing: -.04em; }
+.hook-intro .timer { margin-top: calc(var(--u) * 18); font-size: calc(var(--u) * 60); }
+.hook-d { margin-top: calc(var(--u) * 14); font-size: calc(var(--u) * 23); }
+.hook-join { margin-top: calc(var(--u) * 36); display: flex; align-items: center; gap: calc(var(--u) * 34); }
+.hook-qr-box { width: calc(var(--u) * 215); aspect-ratio: 1; flex: none; border-radius: calc(var(--u) * 14); background: #fff; overflow: hidden; box-shadow: 0 0 calc(var(--u) * 44) var(--cyan-glow); }
+.hook-qr-box img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.hook-bubble { position: relative; padding: calc(var(--u) * 20) calc(var(--u) * 24); border-radius: calc(var(--u) * 20); background: var(--ink); color: var(--void); box-shadow: 0 calc(var(--u) * 16) calc(var(--u) * 40) rgb(0 0 0 / .4); }
+.hook-bubble::before { content: ""; position: absolute; left: calc(var(--u) * -14); top: 50%; width: calc(var(--u) * 28); height: calc(var(--u) * 28); background: inherit; transform: translateY(-50%) rotate(45deg); border-radius: calc(var(--u) * 4); }
+.hook-bubble b { position: relative; display: block; font-size: calc(var(--u) * 29); font-weight: 800; line-height: 1.25; letter-spacing: -.03em; }
+.hook-bubble b .hl { color: var(--teal); }
+.hook-bubble p { position: relative; margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 20); color: #34505B; }
+.hook-noai { position: relative; display: inline-block; margin-top: calc(var(--u) * 12); padding: calc(var(--u) * 6) calc(var(--u) * 12); border-radius: 99px; background: rgb(255 107 94 / .14); color: #C23B2F; font-size: calc(var(--u) * 17); font-weight: 700; }
+.sc-hook .hook-join.on .hook-bubble, .scene.in .hook-bubble { animation: hook-wiggle 3.2s ease-in-out 1.6s infinite; transform-origin: 0 50%; }
+@keyframes hook-wiggle { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-2deg); } 94% { transform: rotate(1.5deg); } }
+.hook-open { margin: calc(var(--u) * 30) 0 0; font-size: calc(var(--u) * 24); color: var(--ink-2); }
+.hook-open b { color: var(--ink); }
+.hook-gift { margin: calc(var(--u) * 10) 0 0; font-size: calc(var(--u) * 24); color: var(--ink-2); }
+.hook-gift b { color: var(--cyan); }
+
+@media (prefers-reduced-motion: reduce) { .scene.in .hook-bubble { animation: none; } }
