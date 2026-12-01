@@ -231,19 +231,9 @@ for extra in ("scenes.css", "scenes2.css", "scenes3.css", "scenes4.css", "demo.c
     if os.path.exists(os.path.join(ROOT, "src", extra)):
         css += "\n" + open(os.path.join(ROOT, "src", extra), encoding="utf-8").read()
 demo_cues = json.load(open(os.path.join(ROOT, "data", "demo-cues.json"), encoding="utf-8"))
-story = json.load(open(os.path.join(ROOT, "data", "demo-storyboard.json"), encoding="utf-8"))
-def story_image(name):
-    p = os.path.join(ROOT, "assets", "media", "demo-storyboard", name)
-    return "data:image/webp;base64," + base64.b64encode(open(p, "rb").read()).decode()
-for sid, items in story.items():
-    for item in items:
-        if item.get("full"):
-            item["fullSrc"] = story_image(item["full"])
-        for panel in item["panels"]:
-            panel["src"] = story_image(panel["asset"])
-
+focus_tracks = json.load(open(os.path.join(ROOT, "data", "demo-focus-tracks.json"), encoding="utf-8"))
 js = ("window.SIFAB_DEMO_CUES = " + json.dumps(demo_cues, ensure_ascii=False) + ";\n"
-      + "window.SIFAB_STORYBOARD = " + json.dumps(story, ensure_ascii=False) + ";\n"
+      + "window.SIFAB_FOCUS_TRACKS = " + json.dumps(focus_tracks, ensure_ascii=False) + ";\n"
       + open(os.path.join(ROOT, "src", "demo.js"), encoding="utf-8").read() + "\n"
       + open(os.path.join(ROOT, "src", "app.js"), encoding="utf-8").read()).replace("</script", "<\\/script")
 shell = shell.replace('<link rel="stylesheet" href="src/style.css">', f"<style>\n{css}\n</style>")

@@ -61,40 +61,14 @@ python tools/build.py          # index.html 생성
 
 ## FAB Agent AI / FAB-timize 시연
 
-담당 장면만 실제 녹화 원본의 스토리보드로 재구성합니다. 팀원 장면 및 순서는 변경하지 않습니다. **실시간 시스템 실행이 아닌 원본 녹화 화면 기반 단계별 설명**입니다. FAB-timize의 실행과 결과는 발표용 모의 화면·예시입니다.
+실제 원본 영상 두 편을 연속 재생합니다. 녹화 영상의 안정된 구간에서만 원본 화면을 부드럽게 확대하고 다시 전체로 돌아갑니다. 별도의 네모 강조, 캡처 패널 또는 재구성 화면은 표시하지 않습니다. 제목·짧은 설명·조작은 영상 영역 밖에 배치합니다. FAB-timize는 모의 실행 및 예시 결과입니다.
 
-- `agent-demo`: 13단계 / `fabtimize-demo`: 소개 포함 8단계
-- 실제 녹화 원본의 고정 프레임과 영역별 원본 크롭을 사용합니다. 화면을 덮는 강조 네모 대신 실제 캡처·확대·수치 카드의 애니메이션으로 전환합니다.
-- 단계별 이미지 출처, 타임코드, 크롭: `data/demo-storyboard.json`, SHA-256 및 픽셀 범위: `assets/media/demo-storyboard/manifest.json`.
-- 화면·대본: `data/demo-cues.json`; [발표자 리허설 대본](docs/demo-rehearsal.md).
-- 빌드된 index.html에 이미지가 포함되므로 기본 시연은 원본 MP4 네트워크 로딩 없이 실행됩니다.
-
-| 키 | 동작 |
-|---|---|
-| ← / →, PgUp / PgDn | 설명 단계 우선 이동 |
-| G | 별도 발표자 창 (프롬프터) |
-| V | 해당 단계 원본 영상 재생/정지 (선택 사용) |
-| Z | 실제 전체 화면 / 상세 화면 전환 (영상 중에는 스토리보드 복귀) |
-| R | 해당 시연의 처음으로 |
-| Shift+← / Shift+→ | 이전/다음 장면 |
-| T (발표자 창) | 대본 전용 / 미리보기 |
-| + / −, ↑ / ↓ (발표자 창) | 글자 크기 / 스크롤 |
-| M (발표자 창) | 좌우 반전 |
-| F | 현재 창 전체 화면 |
-
-Windows에서 Win+P → 확장. P → G, 새 창을 프롬프트 모니터로 이동. 각각 F로 전체 화면. 팝업이 차단되면 허용합니다.
-
-### 원본과 빌드 검증
-```bash
-python tools/prepare_demo_media.py --check
-python tools/prepare_demo_storyboard.py --check
-python tools/gen_appendix.py
-python tools/build.py
-node --check src/demo.js
-python -m pip install playwright
-python tools/check_demo_playback.py
-```
-캡처 재생성(원본 MP4 + ffmpeg 필요): `python tools/prepare_demo_storyboard.py`. 생성된 WebP 자산은 Git에 보존하며, 평상시 빌드는 ffmpeg 없이 가능합니다. 원본 영상 재생을 위한 오프라인 백업은 index.html과 assets/video/를 함께 보존합니다.
+- 화면/대본: `data/demo-cues.json`, 영상 시간별 확대: `data/demo-focus-tracks.json`.
+- V 재생/정지, Z 자동 확대 켜기/끄기, R 처음, ←/→ 구간 이동, Shift+→ 다음 장면. G 발표자 창, F 전체화면.
+- 영상이 끝나면 → 다음 장면. 발표자 창 대본은 영상 시간과 동기화됩니다.
+- [연속 시연 대본](docs/demo-rehearsal.md). 원본 영상은 재인코딩하지 않습니다.
+- `python tools/prepare_demo_media.py --check` → `python tools/gen_appendix.py` → `python tools/build.py` → Chrome 검증.
+- 오프라인 발표: 생성된 index.html과 assets/video/를 같은 구조에 보존.
 
 ## 출처
 - 회사 로고: Wikimedia Commons (`assets/logos/SOURCES.md`)

@@ -16,12 +16,11 @@ jobs:
       - name: Verify original recordings and build
         run: |
           python tools/prepare_demo_media.py --check
-          python tools/prepare_demo_storyboard.py --check
           python tools/gen_appendix.py
           python tools/build.py
           node --check src/app.js
           node --check src/demo.js
-      - name: Chrome storyboard, playback and two-window prompter tests
+      - name: Chrome continuous video, camera focus and prompter tests
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
@@ -29,7 +28,7 @@ jobs:
           python -m pip install playwright
           google-chrome --version
           python tools/check_demo_playback.py
-      - name: Upload actual Chrome storyboard review screenshots
+      - name: Upload actual Chrome video review screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
