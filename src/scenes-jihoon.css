@@ -20,6 +20,16 @@
 .jh-migrate { display: grid; grid-template-columns: .78fr calc(var(--u) * 140) 1.35fr; align-items: stretch; gap: calc(var(--u) * 18); margin-top: calc(var(--u) * 34); flex: 1; min-height: 0; }
 .jh-migrate-compact { flex: 0 0 auto; }
 .jh-migrate-compact .jh-migrate-col { min-height: calc(var(--u) * 330); }
+.jh-migrate-azure-only { display: block; width: 100%; margin-top: calc(var(--u) * 28); flex: 0 0 auto; }
+.jh-migrate-azure-only .jh-migrate-col { min-height: calc(var(--u) * 390); padding: calc(var(--u) * 28); gap: calc(var(--u) * 16); }
+.jh-migrate-azure-only .jh-mini { padding: calc(var(--u) * 16); }
+.jh-migrate-azure-only .jh-mini .ic { width: calc(var(--u) * 46); height: calc(var(--u) * 46); }
+.jh-migrate-azure-only .jh-mini b { font-size: calc(var(--u) * 25); }
+.jh-migrate-azure-only .jh-mini small { font-size: calc(var(--u) * 18); }
+.jh-migrate-azure-only .jh-aks { padding: calc(var(--u) * 16); }
+.jh-migrate-azure-only .jh-aks p .ic { width: calc(var(--u) * 40); height: calc(var(--u) * 40); }
+.jh-migrate-azure-only .jh-aks p b { font-size: calc(var(--u) * 25); }
+.jh-migrate-azure-only .jh-service-logos .jh-logo .ic { width: calc(var(--u) * 52); height: calc(var(--u) * 52); }
 .jh-migrate-col { padding: calc(var(--u) * 20); display: flex; flex-direction: column; gap: calc(var(--u) * 10); }
 .jh-mini { padding: calc(var(--u) * 10); }
 .jh-mini .ic { width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
@@ -54,12 +64,12 @@
 .jh-k8s .ic { width: calc(var(--u) * 100); height: calc(var(--u) * 100); }
 .jh-k8s b { font-size: calc(var(--u) * 30); }
 .jh-targets { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 12); }
-.jh-targets > span { min-height: calc(var(--u) * 110); display: grid; align-content: center; justify-items: center; padding: calc(var(--u) * 14); border: 1px solid var(--line); border-radius: calc(var(--u) * 12); color: var(--ink-2); }
+.jh-targets > span { min-height: calc(var(--u) * 110); display: grid; align-content: center; justify-items: center; padding: calc(var(--u) * 14); border: 1px solid var(--line); border-radius: calc(var(--u) * 12); color: var(--ink); }
 .jh-port-two-column .jh-targets > span { min-height: calc(var(--u) * 124); }
 .jh-targets > span.verified { border-color: var(--cyan); color: var(--ink); background: rgb(60 219 233 / .08); }
 .jh-targets .ic { width: calc(var(--u) * 40); height: calc(var(--u) * 40); }
-.jh-targets b { font-size: calc(var(--u) * 23); }
-.jh-targets small { margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 16); }
+.jh-targets b { font-size: calc(var(--u) * 25); }
+.jh-targets small { margin-top: calc(var(--u) * 4); color: var(--cyan); font-size: calc(var(--u) * 18); font-weight: 600; }
 .jh-scope { margin: calc(var(--u) * 30) 0 0; display: flex; justify-content: center; gap: calc(var(--u) * 22); align-items: center; }
 .jh-scope b { color: var(--cyan); font-size: calc(var(--u) * 23); }
 .jh-scope span { color: var(--ink-2); font-size: calc(var(--u) * 20); }

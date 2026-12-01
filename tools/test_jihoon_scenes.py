@@ -67,10 +67,15 @@ class JihoonScenesTest(unittest.TestCase):
         self.assertNotIn("AWS에서 검증", match.group(0))
         self.assertNotIn("GCP에서 검증", match.group(0))
 
-    def test_azure_migration_uses_compact_content_height(self):
+    def test_azure_migration_uses_full_width_azure_only_layout(self):
         match = re.search(r'<section id="infra-azure"[\s\S]*?</section>', self.output)
         self.assertIsNotNone(match)
-        self.assertIn("jh-migrate-compact", match.group(0))
+        scene = match.group(0)
+        self.assertIn('class="h-l rv"', scene)
+        self.assertIn("jh-migrate-azure-only", scene)
+        self.assertIn("MICROSOFT AZURE", scene)
+        self.assertNotIn("LOCAL ENVIRONMENT", scene)
+        self.assertNotIn("jh-transfer", scene)
 
     def test_scale_scene_uses_korean_presentation_labels(self):
         match = re.search(r'<section id="infra-scale"[\s\S]*?</section>', self.output)
@@ -102,6 +107,18 @@ class JihoonScenesTest(unittest.TestCase):
         self.assertNotIn("jh-workloads", stage)
         for label in ("Kafka", "Flink", "FastAPI"):
             self.assertNotIn(f'aria-label="{label}"', stage)
+
+    def test_portability_target_labels_are_high_contrast(self):
+        match = re.search(r'<section id="infra-portability"[\s\S]*?</section>', self.output)
+        self.assertIsNotNone(match)
+        self.assertIn("On-premise", match.group(0))
+        self.assertNotIn(">On-prem<", match.group(0))
+        target_rule = re.search(r"\.jh-targets > span\s*\{([^}]*)\}", self.jihoon_css)
+        small_rule = re.search(r"\.jh-targets small\s*\{([^}]*)\}", self.jihoon_css)
+        self.assertIsNotNone(target_rule)
+        self.assertIsNotNone(small_rule)
+        self.assertIn("color: var(--ink)", target_rule.group(1))
+        self.assertIn("color: var(--cyan)", small_rule.group(1))
 
 
 if __name__ == "__main__":
