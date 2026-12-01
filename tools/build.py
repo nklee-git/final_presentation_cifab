@@ -39,9 +39,8 @@ ACTS = [
 
 # 장면: (id, act, 짧은 이름, 덱 참조 장 번호들)  — id 순서가 곧 발표 순서
 SCENES = [
-    ("hook", "open", "LOT 7:355는 왜 멈췄나", [18]),
-    ("film", "open", "오프닝 영상", [2]),
     ("title", "open", "Si:FAB", [1]),
+    ("film", "open", "오프닝 영상", [2]),
     ("act-pressure", "pressure", "ACT 01", []),
     ("growth", "pressure", "매출 두 배", [3]),
     ("bigtech", "pressure", "빅테크 AI 투자", [4]),
@@ -80,6 +79,7 @@ SCENES = [
     ("field", "close", "팹 투어에서 배운 것", [47]),
     ("rai", "close", "책임 있는 AI", [48]),
     ("next", "close", "한계와 다음", [49]),
+    ("hook", "close", "LOT 7:355는 왜 멈췄나", [18]),
     ("solved", "close", "다시, LOT 7:355", [50]),
     ("thanks", "close", "감사합니다", [50]),
 
