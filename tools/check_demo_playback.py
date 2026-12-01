@@ -124,11 +124,16 @@ def main():
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(url+"#agent-demo", wait_until="domcontentloaded")
             page.wait_for_selector("#agent-demo.is-current", state="attached", timeout=15000)
-            assert page.locator(".scene").count()==61
+            assert page.locator(".scene").count()==66
             assert page.locator("#fabtimize").count()==0
             assert page.locator("#agent").count()==1
             assert page.locator("#act-future").count()==1
             assert page.locator("#bmpm").count()==1
+            assert page.locator("#infra-docker").count()==1
+            assert page.locator("#infra-scale").count()==1
+            assert page.locator("[id^='mobile-']").count()==0
+            assert page.locator("#app-69").count()==1
+            assert page.locator("#app-71").count()==1
             with page.expect_popup() as info:
                 page.keyboard.press("g")
             popup=info.value
