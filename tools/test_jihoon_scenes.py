@@ -122,6 +122,11 @@ class JihoonScenesTest(unittest.TestCase):
         self.assertIsNotNone(match)
         self.assertIn("On-premise", match.group(0))
         self.assertNotIn(">On-prem<", match.group(0))
+        self.assertRegex(
+            match.group(0),
+            r'<span class="verified"[\s\S]*?>AKS<[\s\S]*?<span class="featured"[\s\S]*?>On-premise<[\s\S]*?>EKS<[\s\S]*?>GKE<',
+        )
+        self.assertIn(".jh-targets > span.featured", self.jihoon_css)
         target_rule = re.search(r"\.jh-targets > span\s*\{([^}]*)\}", self.jihoon_css)
         small_rule = re.search(r"\.jh-targets small\s*\{([^}]*)\}", self.jihoon_css)
         self.assertIsNotNone(target_rule)

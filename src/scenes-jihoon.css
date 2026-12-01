@@ -66,7 +66,8 @@
 .jh-targets { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 12); }
 .jh-targets > span { min-height: calc(var(--u) * 110); display: grid; align-content: center; justify-items: center; padding: calc(var(--u) * 14); border: 1px solid var(--line); border-radius: calc(var(--u) * 12); color: var(--ink); }
 .jh-port-two-column .jh-targets > span { min-height: calc(var(--u) * 124); }
-.jh-targets > span.verified { border-color: var(--cyan); color: var(--ink); background: rgb(60 219 233 / .08); }
+.jh-targets > span.verified,
+.jh-targets > span.featured { border-color: var(--cyan); color: var(--ink); background: rgb(60 219 233 / .08); }
 .jh-targets .ic { width: calc(var(--u) * 40); height: calc(var(--u) * 40); }
 .jh-targets b { font-size: calc(var(--u) * 25); }
 .jh-targets small { margin-top: calc(var(--u) * 4); color: var(--cyan); font-size: calc(var(--u) * 18); font-weight: 600; }
