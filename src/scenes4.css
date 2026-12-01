@@ -249,7 +249,6 @@
   display: block;
   width: calc(var(--u) * 236);
   height: auto;
-  background: #fff;
 }
 .appendix-qr:hover span,
 .appendix-qr:focus-visible span { text-decoration: underline; }
