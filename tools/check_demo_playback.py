@@ -217,6 +217,7 @@ def main():
                     seek(page,sid,84);expect(sid,7)
                     layout(page,sid,tracks[sid][4]["rect"],True,tracks[sid][4]["highlight"])
                     assert "각 근거 버튼을 클릭하면" in popup.locator(".pv-notes").inner_text()
+                    assert scene.evaluate("""s=>{const a=s.querySelector('[data-demo-viewport]').getBoundingClientRect(),p=s.querySelector('[data-demo-plane]').getBoundingClientRect();return a.bottom-p.bottom<22}"""),"evidence detail must not leave an excessive bottom gap"
                     seek(page,sid,95);expect(sid,7)
                     layout(page,sid,tracks[sid][4]["rect"],True,tracks[sid][4]["highlight"])
                     seek(page,sid,97);expect(sid,8)

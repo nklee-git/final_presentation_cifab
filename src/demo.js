@@ -25,7 +25,15 @@
       const pos=(size,n,lo,len)=>{
         const l=pad-lo*size,r=n-pad-(lo+len)*size,center=n/2-(lo+len/2)*size;
         const a=Math.max(l,Math.min(0,n-size)),b=Math.min(r,Math.max(0,n-size));
-        return a<=b?clamp(center,a,b):clamp(center,l,r);
+        if(a<=b)return clamp(center,a,b);
+        // For the added bottom evidence detail only, minimize unavoidable letterboxing.
+        // Keep the exact visible evidence inside its safe margin, rather than centering it against empty space.
+        if(d.s.id==='agent-demo'&&k.start===83){
+          const coverMin=Math.min(0,n-size),coverMax=Math.max(0,n-size);
+          if(r<coverMin)return r;
+          if(l>coverMax)return l;
+        }
+        return clamp(center,l,r);
       };
       const dx=pos(dw,cw,x,rw),dy=pos(dh,ch,y,rh);
       tx+=(dx-tx)*blend;ty+=(dy-ty)*blend;zoom+=(z-1)*blend;
