@@ -31,6 +31,7 @@ class JihoonScenesTest(unittest.TestCase):
         subprocess.run([sys.executable, "tools/gen_appendix.py"], cwd=ROOT, check=True)
         subprocess.run([sys.executable, "tools/build.py"], cwd=ROOT, check=True)
         cls.output = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.jihoon_css = (ROOT / "src/scenes-jihoon.css").read_text(encoding="utf-8")
         cls.scene_ids = re.findall(r'<section id="([^"]+)"', cls.output)
 
     def test_six_infrastructure_scenes_are_contiguous_before_close(self):
@@ -79,6 +80,11 @@ class JihoonScenesTest(unittest.TestCase):
         self.assertIn("노드 2대 → 4대로 확장", scene)
         for english in ("CURRENT INFRASTRUCTURE", "Scale-out", "Horizontal Scaling"):
             self.assertNotIn(english, scene)
+
+    def test_cost_supporting_text_uses_label_color(self):
+        rule = re.search(r"\.jh-cost-box > small\s*\{([^}]*)\}", self.jihoon_css)
+        self.assertIsNotNone(rule)
+        self.assertIn("color: var(--cyan)", rule.group(1))
 
     def test_azure_services_use_symbol_logos(self):
         match = re.search(r'<section id="infra-azure"[\s\S]*?<div class="stage">([\s\S]*?)</div><aside', self.output)

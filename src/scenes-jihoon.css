@@ -41,7 +41,7 @@
 .jh-cost-box { min-height: calc(var(--u) * 300); padding: calc(var(--u) * 28); display: grid; place-items: center; text-align: center; gap: calc(var(--u) * 14); }
 .jh-cost-box > .ic { width: calc(var(--u) * 110); height: calc(var(--u) * 110); }
 .jh-cost-box > b { font-size: calc(var(--u) * 30); }
-.jh-cost-box > small { font-size: calc(var(--u) * 20); color: var(--ink-2); }
+.jh-cost-box > small { font-size: calc(var(--u) * 20); color: var(--cyan); font-weight: 600; }
 .jh-cycle { display: flex; align-items: center; gap: calc(var(--u) * 10); }
 .jh-cycle span { padding: calc(var(--u) * 12) calc(var(--u) * 18); border-radius: calc(var(--u) * 10); background: rgb(60 219 233 / .11); font-size: calc(var(--u) * 22); }
 .jh-cycle i { width: calc(var(--u) * 28); height: 2px; background: var(--cyan); }
