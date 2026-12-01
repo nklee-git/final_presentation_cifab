@@ -983,3 +983,16 @@
   const m = location.hash.match(/^#([\w-]+)$/);
   if (m) { const id=m[1]==='fabtimize'?'fabtimize-demo':m[1]; const k = deck.findIndex(s => s.id === id); if (k >= 0 && !id.startsWith('act-')) enter(k); }
 })();
+
+// 구간별 배속: <video data-speed="시작-끝:배속, ...">  (초 단위, 영상이 반복되면 매번 적용)
+(() => {
+  document.querySelectorAll('video[data-speed]').forEach(v => {
+    const segs = v.dataset.speed.split(',').map(s => s.trim().match(/^([\d.]+)-([\d.]+):([\d.]+)$/)).filter(Boolean).map(m => [+m[1], +m[2], +m[3]]);
+    const apply = () => {
+      const t = v.currentTime, seg = segs.find(([a, b]) => t >= a && t < b), r = seg ? seg[2] : 1;
+      if (v.playbackRate !== r) v.playbackRate = r;
+    };
+    ['timeupdate', 'seeked', 'play'].forEach(ev => v.addEventListener(ev, apply));
+    setInterval(() => { if (!v.paused) apply(); }, 100);
+  });
+})();
